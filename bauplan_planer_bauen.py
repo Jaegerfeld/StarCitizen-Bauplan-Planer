@@ -752,6 +752,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .left{position:static;max-height:none}
     .list{max-height:none}
   }
+  .ldstat{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
   .statebar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 14px 12px;border-top:1px dashed var(--line)}
   .statebar .statelbl{font-family:var(--disp);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:4px}
   .cols>*{min-width:0}
@@ -784,6 +785,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <span class="statelbl"><span class="de">Auswahl &amp; Bestand</span><span class="en">Selection &amp; stock</span></span>
           <button class="btn" id="stateBtn" type="button" title="Auswahl + Bestand als JSON speichern">💾 <span class="de">Speichern</span><span class="en">Save</span></button>
           <button class="btn" id="loadStateBtn" type="button" title="Gespeicherten Zustand laden">📂 <span class="de">Laden</span><span class="en">Load</span></button>
+          <span class="ldstat" id="stateStat" role="status"></span>
         </div>
       </div>
 
@@ -812,6 +814,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <option value="yes" data-i18n="ownYes">nur erworben</option>
           <option value="no" data-i18n="ownNo">nur nicht erworben</option>
         </select>
+        <span class="ldstat" id="ownStat" role="status"></span>
         <select id="fSort" class="fopt">
           <option value="name" data-i18n="sortName">Name A–Z</option>
           <option value="mats" data-i18n="sortMats">wenigste Materialien</option>
@@ -854,6 +857,7 @@ const I18N={
     owned:'erworben',added:'hinzugefügt',copied:'in Zwischenablage kopiert',have:'Bestand',
     orphan:'nicht im Katalog',orphanWarn:n=>`⚠ ${n} gewählte(r) Bauplan/Baupläne nicht im Katalog – nicht in der Summe enthalten.`,
     scdlOk:(n,u)=>`${n} erworbene erkannt${u?`, ${u} nicht im Katalog`:''}.`,scdlErr:'Datei nicht lesbar (sc_bp_erledigt.json erwartet).',
+    ldOwn:(f,d,n,u)=>`✓ Erworbene aus „${f}“ (${d}): ${n} erkannt${u?`, ${u} nicht im Katalog`:''}`,ldState:(f,d)=>`✓ Geladen: „${f}“ (${d})`,ldBad:f=>`⚠ „${f}“ nicht lesbar`,
     refOk:'Neuester Stand geladen.',refErr:'GitHub nicht erreichbar – bestehende Daten bleiben.',refSame:'Du hast bereits den neuesten Stand.',stateOk:'Zustand geladen.',stateErr:'Zustand nicht lesbar.',
     results:'Treffer',more:n=>`… ${n} weitere anzeigen`,
     onlySel:'nur ausgewählte',onlySelTip:'Katalog auf die gewählten Baupläne beschränken (andere Filter gelten weiter)',
@@ -865,6 +869,7 @@ const I18N={
     owned:'owned',added:'added',copied:'copied to clipboard',have:'stock',
     orphan:'not in catalog',orphanWarn:n=>`⚠ ${n} selected blueprint(s) not in catalog – excluded from totals.`,
     scdlOk:(n,u)=>`${n} owned detected${u?`, ${u} not in catalog`:''}.`,scdlErr:'File not readable (expected sc_bp_erledigt.json).',
+    ldOwn:(f,d,n,u)=>`✓ Owned from “${f}” (${d}): ${n} detected${u?`, ${u} not in catalog`:''}`,ldState:(f,d)=>`✓ Loaded: “${f}” (${d})`,ldBad:f=>`⚠ “${f}” not readable`,
     refOk:'Latest build loaded.',refErr:'GitHub unreachable – keeping current data.',refSame:'You already have the latest build.',stateOk:'State loaded.',stateErr:'State not readable.',
     results:'results',more:n=>`… show ${n} more`,
     onlySel:'selected only',onlySelTip:'Limit the catalog to your selected blueprints (other filters still apply)',
@@ -1157,7 +1162,7 @@ function exportCsv(){
 /* ---------- SCDL import ---------- */
 // Import owned blueprints from the SCDL export sc_bp_erledigt.json (list or {blueprints}); entries with
 // isDone false are skipped, names matched case-insensitively, default-granted ones always count as owned.
-function importScdl(obj){
+function importScdl(obj,file){
   const list=Array.isArray(obj)?obj:(obj&&obj.blueprints);
   if(!Array.isArray(list)) throw new Error('bad');
   const names=new Map(BP.map(b=>[b.name.toLowerCase(),b.name]));
@@ -1170,12 +1175,20 @@ function importScdl(obj){
     if(real){OWNED[real]=1;matched++;} else unmatched.push(key);
   }
   BP.forEach(b=>{if(b.def)OWNED[b.name]=1;});
-  OWNMETA={ts:new Date().toISOString(),matched,unmatched};
+  OWNMETA={ts:new Date().toISOString(),matched,unmatched,file:file||''};
   save(LS.owned,OWNED);save(LS.ownMeta,OWNMETA);
   fOwned.disabled=false;
-  renderList();renderSel();
+  delete LDERR.own; renderList();renderSel();renderLd();
   toast(t('scdlOk')(matched,unmatched.length));
 }
+// Lasting lines next to the controls: which file was loaded, and when (browsers give no full path).
+const LDKEY='scbp_laststate';
+function fmtD(s){const d=new Date(s);return isNaN(d)?'':d.toLocaleString(LANG==='en'?'en-GB':'de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
+// A failed load stays visible at its control until a file there loads fine.
+const LDERR={};
+function renderLd(err){if(err) Object.assign(LDERR,err); const o=document.getElementById('ownStat'),s=document.getElementById('stateStat'),ls=load(LDKEY);
+  o.textContent=LDERR.own?t('ldBad')(LDERR.own):OWNMETA&&OWNMETA.file?t('ldOwn')(OWNMETA.file,fmtD(OWNMETA.ts),OWNMETA.matched,(OWNMETA.unmatched||[]).length):'';
+  s.textContent=LDERR.state?t('ldBad')(LDERR.state):ls&&ls.f?t('ldState')(ls.f,fmtD(ls.t)):'';}
 
 /* ---------- refresh ---------- */
 // Refresh button: replace the embedded data with the latest published data.json.
@@ -1230,14 +1243,14 @@ document.getElementById('stateBtn').addEventListener('click',()=>down('SC_Baupla
 document.getElementById('loadStateBtn').addEventListener('click',()=>document.getElementById('fileState').click());
 document.getElementById('scdlBtn').addEventListener('click',()=>document.getElementById('fileScdl').click());
 document.getElementById('refreshBtn').addEventListener('click',refresh);
-document.getElementById('fileScdl').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{importScdl(JSON.parse(rd.result));}catch(err){toast(t('scdlErr'));}};rd.readAsText(f);e.target.value='';});
-document.getElementById('fileState').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);SEL=o.sel||{};STOCK=o.stock||{};if(o.owned){OWNED=o.owned;OWNMETA=o.ownMeta||{ts:'',matched:Object.keys(OWNED).length,unmatched:[]};fOwned.disabled=false;}save(LS.sel,SEL);save(LS.stock,STOCK);save(LS.owned,OWNED);save(LS.ownMeta,OWNMETA);renderRes();renderList();renderSel();renderMats();toast(t('stateOk'));}catch(err){toast(t('stateErr'));}};rd.readAsText(f);e.target.value='';});
+document.getElementById('fileScdl').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{importScdl(JSON.parse(rd.result),f.name);}catch(err){toast(t('scdlErr'));renderLd({own:f.name});}};rd.readAsText(f);e.target.value='';});
+document.getElementById('fileState').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);SEL=o.sel||{};STOCK=o.stock||{};if(o.owned){OWNED=o.owned;OWNMETA=o.ownMeta||{ts:'',matched:Object.keys(OWNED).length,unmatched:[]};fOwned.disabled=false;}save(LS.sel,SEL);save(LS.stock,STOCK);save(LS.owned,OWNED);save(LS.ownMeta,OWNMETA);renderRes();renderList();renderSel();renderMats();save(LDKEY,{f:f.name,t:new Date().toISOString()});delete LDERR.state;renderLd();toast(t('stateOk'));}catch(err){toast(t('stateErr'));renderLd({state:f.name});}};rd.readAsText(f);e.target.value='';});
 
 document.getElementById('langBtn').addEventListener('click',e=>{
   const lb=e.target.closest('[data-lang]'); if(!lb||lb.dataset.lang===LANG) return;
   LANG=lb.dataset.lang; save(LS.lang,LANG);
   root.setAttribute('data-lang',LANG); root.setAttribute('lang',LANG);
-  applyI18n();buildClassFilter();renderRes();renderList();renderSel();renderMats();
+  applyI18n();buildClassFilter();renderRes();renderList();renderSel();renderMats();renderLd();
 });
 document.getElementById('themeBtn').addEventListener('click',()=>{
   const next=root.getAttribute('data-theme')==='dark'?'light':'dark';
@@ -1257,7 +1270,7 @@ window.BP_TABS=scPanels(document.getElementById('bpTabs'),[
   root.setAttribute('data-lang',LANG); root.setAttribute('lang',LANG);
   ingest(RAW);
   if(OWNMETA!==null)fOwned.disabled=false;
-  applyI18n();buildClassFilter();renderRes();renderList();renderSel();renderMats();
+  applyI18n();buildClassFilter();renderRes();renderList();renderSel();renderMats();renderLd();
 })();
 /*FH_JS*/
 </script>
