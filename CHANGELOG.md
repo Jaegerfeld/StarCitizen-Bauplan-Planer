@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.10.0] – 2026-11-30
+
+### Geändert
+- **Nach dem Laden steht da, was geladen wurde.** Neben dem Filter „erworben“ steht nach dem SCDL-Import „✓ Erworbene aus „sc_bp_erledigt.json“ (30.11., 21:10): … erkannt“, neben **Laden** „✓ Geladen: „SC_Bauplan_Zustand.json“ (…)“. Beides bleibt auch nach dem Neuladen der Seite stehen; eine unlesbare Datei steht dort mit ⚠ und ihrem Namen. Einen vollständigen Pfad zeigt kein Browser an, sichtbar ist der Dateiname.
+
 ## [1.9.2] – 2026-11-26
 
 ### Geändert
