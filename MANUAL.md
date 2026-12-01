@@ -14,6 +14,7 @@ The Blueprint Planner lists all craftable Star Citizen blueprints with recipe an
 - **selected only:** shows only your selected blueprints. The other filters still apply.
 - **Selection bar** (above the catalog): your selected blueprints with **−**, **+** and **✕**.
 - **Procurement list** (top left): **Material** and **need**. Once you enter stock, the column **left** is added.
+- **Inventory** (from 1.11.0): if you keep an inventory in the trade planner or the player cockpit (Cargo → Inventory), the procurement list shows the column **Inventory** and under each material where it is (e.g. “Levski 20 · Area 18 10”). **left** counts the inventory and your stock here together. With a minimum quality (Q≥500) a quality band counts only when its lower bound reaches it; entries without a band then appear as “+N without quality” and do not count. Q≥1 means any quality. The switch **Include inventory** turns it off.
 - **Available resources** (bottom left): enter what you already own. **reset** sets everything back to 0.
 
 ### Frequent actions

@@ -687,6 +687,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   table.mat td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--disp);font-weight:700}
   table.mat td.need{color:var(--accent2)}
   table.mat td.done{color:var(--ok)}
+  .invpl{font-size:11.5px;color:var(--muted);margin-top:2px}.invnq{color:var(--accent2)}
+  .invsw{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin:0 0 6px;min-height:24px;cursor:pointer}
   .qbadge{font-size:10px;color:var(--accent2);border:1px solid var(--accent2);border-radius:10px;padding:0 5px;margin-left:5px}
   .warnbar{background:rgba(179,69,47,.12);color:var(--bad);border:1px solid var(--bad);border-radius:8px;padding:7px 10px;font-size:13px;margin-bottom:8px}
   .expbar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line)}
@@ -852,7 +854,7 @@ let CUR_GEN=RAW.generated||'';
 /* ---------- i18n ---------- */
 const I18N={
   de:{ownAll:'alle',ownYes:'nur erworben',ownNo:'nur nicht erworben',sortName:'Name A–Z',sortMats:'wenigste Materialien',
-    src:'Quelle',srcNone:'Quelle unbekannt',mat:'Material',need:'benötigt',left:'noch',allClass:'alle Kategorien',allSub:'alle Unterkategorien',allSize:'alle Größen',allGrade:'alle Grade',allKls:'alle Klassen',
+    src:'Quelle',srcNone:'Quelle unbekannt',mat:'Material',need:'benötigt',left:'noch',inv:'Inventar',invUse:'Inventar einbeziehen',invNoQ:n=>`+${n} ohne Qualität`,invTip:'Bestand aus dem Inventar des Handels-Planers bzw. Cockpits (Fracht → Inventar). Ressourcen zählen, wenn ihr Qualitätsband die Mindestqualität erreicht.',allClass:'alle Kategorien',allSub:'alle Unterkategorien',allSize:'alle Größen',allGrade:'alle Grade',allKls:'alle Klassen',
     selEmpty:'Noch keine Baupläne gewählt – im Katalog „+" klicken.',matEmpty:'Wähle Baupläne, um den Materialbedarf zu sehen.',
     owned:'erworben',added:'hinzugefügt',copied:'in Zwischenablage kopiert',have:'Bestand',
     orphan:'nicht im Katalog',orphanWarn:n=>`⚠ ${n} gewählte(r) Bauplan/Baupläne nicht im Katalog – nicht in der Summe enthalten.`,
@@ -864,7 +866,7 @@ const I18N={
     onlySelHidden:n=>`Die übrigen Filter blenden ${n} gewählte(n) Bauplan/Baupläne aus.`,resetFilters:'Filter zurücksetzen',msClear:'Auswahl löschen (alle)',searchPh:'Suchen … (Name / Material)',
     imgWiki:'Bild: Star Citizen Wiki (starcitizen.tools) · © CIG',imgOwn:'Bild: eigene Aufnahme · © CIG'},
   en:{ownAll:'all',ownYes:'owned only',ownNo:'not owned only',sortName:'Name A–Z',sortMats:'fewest materials',
-    src:'Source',srcNone:'source unknown',mat:'Material',need:'need',left:'left',allClass:'all categories',allSub:'all subcategories',allSize:'all sizes',allGrade:'all grades',allKls:'all classes',
+    src:'Source',srcNone:'source unknown',mat:'Material',need:'need',left:'left',inv:'Inventory',invUse:'Include inventory',invNoQ:n=>`+${n} without quality`,invTip:'Stock from the inventory of the trade planner or cockpit (Cargo → Inventory). Resources count when their quality band reaches the minimum quality.',allClass:'all categories',allSub:'all subcategories',allSize:'all sizes',allGrade:'all grades',allKls:'all classes',
     selEmpty:'No blueprints selected yet – click “+” in the catalog.',matEmpty:'Select blueprints to see the material needs.',
     owned:'owned',added:'added',copied:'copied to clipboard',have:'stock',
     orphan:'not in catalog',orphanWarn:n=>`⚠ ${n} selected blueprint(s) not in catalog – excluded from totals.`,
@@ -876,7 +878,7 @@ const I18N={
     onlySelHidden:n=>`The other filters hide ${n} selected blueprint(s).`,resetFilters:'Reset filters',msClear:'Clear selection (all)',searchPh:'Search … (name / material)',
     imgWiki:'Image: Star Citizen Wiki (starcitizen.tools) · © CIG',imgOwn:'Image: own capture · © CIG'}
 };
-const LS={lang:'scbp_lang',theme:'scbp_theme',sel:'scbp_sel',stock:'scbp_stock',owned:'scbp_owned',ownMeta:'scbp_ownmeta',onlySel:'scbp_onlysel'};
+const LS={inv:'scbp_inv',lang:'scbp_lang',theme:'scbp_theme',sel:'scbp_sel',stock:'scbp_stock',owned:'scbp_owned',ownMeta:'scbp_ownmeta',onlySel:'scbp_onlysel'};
 const root=document.documentElement;
 let LANG=(load(LS.lang)==='en')?'en':'de';
 // Look up a UI string (or string function) in the current language.
@@ -885,6 +887,23 @@ function t(k){return I18N[LANG][k];}
 /* ---------- state ---------- */
 let BP=[], CLASS_ORDER=[], SUBS={}, MATS=[], SIZES=[], GRADES=[], KLS=[];
 const GRADE_RANK={A:0,B:1,C:2,D:3};
+// Inventory of the trade planner / cockpit (same origin): English name, count in cSCU, quality band, place.
+// G3-D1: it counts on top of the stock entered here (switch, on); D2: a band counts when its lower bound reaches the
+// minimum quality, entries without a band are shown apart; D4: the places per material. Q≥1 (1371 of the recipe
+// lines) means any quality: there every band and entries without a band count; real minimums are Q≥500 (9 lines).
+let INVUSE=load(LS.inv)!==false;
+const invNorm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function invRead(){try{const o=JSON.parse(localStorage.getItem('sc_inventar_v1')||'null'); return o&&Array.isArray(o.items)?o.items:[];}catch(e){return [];}}
+// Per row (material, minimum quality): inventory counted, without quality, places. Rows of one material share the
+// stock: the highest minimum quality takes the best bands first, so nothing counts twice.
+function invAlloc(rows){const out=new Map(); if(!INVUSE) return out; const by={};
+  for(const y of invRead()){if(!(y.c>0)) continue; (by[invNorm(y.en)]=by[invNorm(y.en)]||[]).push({c:y.c,lo:y.b?y.b[0]:null,ln:y.ln||''});}
+  for(const r of [...rows].sort((a,b)=>b.mq-a.mq)){const pool=by[invNorm(r.n)]; if(!pool) continue; let need=r.q, got=0; const pl={};
+    for(const e of pool.filter(e=>e.lo!=null&&(r.mq<=1||e.lo>=r.mq)).sort((a,b)=>b.lo-a.lo).concat(r.mq<=1?pool.filter(e=>e.lo==null):[])){
+      if(need<=0) break; const d=Math.min(e.c,need); if(d<=0) continue; e.c-=d; need-=d; got+=d; pl[e.ln]=(pl[e.ln]||0)+d;}
+    const noq=r.mq>1?pool.filter(e=>e.lo==null).reduce((a,e)=>a+e.c,0):0;
+    out.set(r.n+'|'+r.mq,{got,noq,pl:Object.entries(pl).sort((a,b)=>b[1]-a[1])});}
+  return out;}
 let SEL=load(LS.sel)||{}, STOCK=load(LS.stock)||{}, OWNED=load(LS.owned)||{}, OWNMETA=load(LS.ownMeta)||null;
 let renderCap=150;
 
@@ -1120,17 +1139,21 @@ function renderMats(){
   document.getElementById('matN').textContent=rows.length?rows.length+' '+t('mat'):'';
   const body=document.getElementById('matBody');
   if(!rows.length){body.innerHTML=warn||`<div class="empty" style="padding:6px 0">${t('matEmpty')}</div>`;return;}
-  const hasStock=rows.some(r=>(STOCK[r.n]||0)>0);
+  const inv=invAlloc(rows), hasInv=[...inv.values()].some(v=>v.got>0||v.noq>0), hasStock=hasInv||rows.some(r=>(STOCK[r.n]||0)>0);
+  const sw=invRead().length?`<label class="invsw" title="${esc(t('invTip'))}"><input type="checkbox" id="invUse"${INVUSE?' checked':''}> ${t('invUse')}</label>`:'';
   let h='<table class="mat"><thead><tr><th>'+t('mat')+'</th><th style="text-align:right">'+t('need')+'</th>';
+  if(hasInv)h+='<th style="text-align:right">'+t('inv')+'</th>';
   if(hasStock)h+='<th style="text-align:right">'+t('left')+'</th>';
   h+='</tr></thead><tbody>';
   for(const r of rows){
-    const have=STOCK[r.n]||0,leftv=Math.max(0,r.q-have);
-    h+=`<tr><td>${esc(r.n)}${r.mq>0?`<span class="qbadge">Q≥${r.mq}</span>`:''}</td><td class="num">${r.q.toLocaleString()}</td>`;
+    const iv=inv.get(r.n+'|'+r.mq)||{got:0,noq:0,pl:[]}, have=(STOCK[r.n]||0)+iv.got, leftv=Math.max(0,r.q-have);
+    const pl=iv.pl.length||iv.noq?`<div class="invpl">${iv.pl.map(([l,n])=>`${esc(l)} ${n.toLocaleString()}`).join(' · ')}${iv.noq?`${iv.pl.length?' · ':''}<span class="invnq">${t('invNoQ')(iv.noq.toLocaleString())}</span>`:''}</div>`:'';
+    h+=`<tr><td>${esc(r.n)}${r.mq>0?`<span class="qbadge">Q≥${r.mq}</span>`:''}${pl}</td><td class="num">${r.q.toLocaleString()}</td>`;
+    if(hasInv)h+=`<td class="num">${iv.got?iv.got.toLocaleString():'–'}</td>`;
     if(hasStock)h+=`<td class="num ${leftv>0?'need':'done'}">${leftv>0?leftv.toLocaleString():'✓'}</td>`;
     h+='</tr>';
   }
-  body.innerHTML=warn+h+'</tbody></table>';
+  body.innerHTML=warn+sw+h+'</tbody></table>';
 }
 // Draw the stock inputs for all materials; materials needed by the selection are highlighted.
 function renderRes(){
@@ -1147,14 +1170,16 @@ function exportText(){
   let s=`SC Beschaffungsliste — ${d}\n\n`+(LANG==='de'?'Baupläne:':'Blueprints:')+'\n';
   for(const [n,c] of Object.entries(SEL).sort((a,b)=>a[0].localeCompare(b[0]))) s+=`  ${c}× ${n}\n`;
   s+='\n'+(LANG==='de'?'Materialien:':'Materials:')+'\n';
-  for(const r of rows){const have=STOCK[r.n]||0,leftv=Math.max(0,r.q-have);
+  const inv=invAlloc(rows);
+  for(const r of rows){const have=(STOCK[r.n]||0)+((inv.get(r.n+'|'+r.mq)||{}).got||0),leftv=Math.max(0,r.q-have);
     s+=`  ${r.q}× ${r.n}${r.mq>0?` (Q≥${r.mq})`:''}${have?`  [${t('have')} ${have} → ${t('left')} ${leftv}]`:''}\n`;}
   return s;
 }
 // Material totals as CSV (material, minimum quality, need, stock, remainder).
 function exportCsv(){
   let s='Material,MinQuality,Need,Stock,Left\n';
-  for(const r of aggregate()){const have=STOCK[r.n]||0,leftv=Math.max(0,r.q-have);
+  const rows=aggregate(), inv=invAlloc(rows);
+  for(const r of rows){const have=(STOCK[r.n]||0)+((inv.get(r.n+'|'+r.mq)||{}).got||0),leftv=Math.max(0,r.q-have);
     s+=`"${r.n}",${r.mq},${r.q},${have},${leftv}\n`;}
   return s;
 }
@@ -1235,6 +1260,10 @@ document.getElementById('resGrid').addEventListener('input',e=>{
   const m=e.target.dataset.mat; if(!m)return; const v=parseInt(e.target.value,10)||0;
   if(v>0)STOCK[m]=v;else delete STOCK[m]; save(LS.stock,STOCK);renderMats();
 });
+// Inventory switch and live updates (other tab: storage event; inside the cockpit: sc:inventar).
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='invUse'){INVUSE=e.target.checked;save(LS.inv,INVUSE);renderMats();}});
+window.addEventListener('storage',e=>{if(e.key==='sc_inventar_v1')renderMats();});
+window.addEventListener('sc:inventar',()=>renderMats());
 document.getElementById('resClear').addEventListener('click',()=>{STOCK={};save(LS.stock,STOCK);renderRes();renderMats();});
 document.getElementById('copyBtn').addEventListener('click',()=>{const s=exportText();navigator.clipboard?.writeText(s).then(()=>toast(t('copied')),()=>down('SC_Beschaffungsliste.txt',s));});
 document.getElementById('txtBtn').addEventListener('click',()=>down('SC_Beschaffungsliste.txt',exportText()));

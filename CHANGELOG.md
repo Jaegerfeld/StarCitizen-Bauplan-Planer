@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.11.0] – 2026-12-01
+
+### Hinzugefügt
+- **Inventar einbeziehen (Stufe G3 des Konzepts „Gegenstände“):** Die Beschaffungsliste liest das Inventar des Handels-Planers bzw. Cockpits (`sc_inventar_v1`, gleiche Herkunft jaegerfeld.github.io, im Cockpit derselbe Speicher). Neue Spalte **Inventar**, je Material die Orte, und **noch** rechnet Inventar und eigenen Bestand zusammen. Das gilt auch für Text- und CSV-Export.
+  - Qualität: Ein Band zählt für eine Mindestqualität, wenn seine Untergrenze sie erreicht. Zeilen desselben Materials teilen sich den Bestand, die höchste Mindestqualität nimmt sich die besten Bänder zuerst, nichts zählt doppelt. Einträge ohne Band stehen bei echter Mindestqualität als „+N ohne Qualität“ daneben.
+  - **Q≥1** (1.371 Rezeptzeilen) gilt als „jede Qualität“, sonst würde das Band 0–399 nicht zählen. Echte Mindestqualität gibt es nur bei Q≥500 (9 Zeilen).
+  - Schalter **Inventar einbeziehen** (vorgegeben: an), er erscheint, sobald ein Inventar da ist. Änderungen im Inventar erscheinen sofort, auch aus einem anderen Tab.
+
 ## [1.10.0] – 2026-11-30
 
 ### Geändert
