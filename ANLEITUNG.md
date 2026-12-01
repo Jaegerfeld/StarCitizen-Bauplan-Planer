@@ -14,6 +14,7 @@ Der Bauplan-Planer zeigt alle craftbaren Baupläne aus Star Citizen mit Rezept u
 - **nur ausgewählte:** zeigt nur deine gewählten Baupläne. Die anderen Filter gelten weiter.
 - **Auswahlleiste** (über dem Katalog): deine gewählten Baupläne mit **−**, **+** und **✕**.
 - **Beschaffungsliste** (links oben): Material und **benötigt**. Hast du Bestand eingetragen, kommt die Spalte **noch** dazu.
+- **Inventar** (ab 1.11.0): Führst du im Handels-Planer oder im Spieler-Cockpit ein Inventar (Fracht → Inventar), zeigt die Beschaffungsliste die Spalte **Inventar** und unter jedem Material, wo es liegt (z. B. „Levski 20 · Area 18 10“). **noch** rechnet Inventar und deinen Bestand hier zusammen. Bei einer Mindestqualität (Q≥500) zählt ein Qualitätsband nur, wenn seine Untergrenze reicht. Einträge ohne Band stehen dann als „+N ohne Qualität“ daneben und zählen nicht mit. Q≥1 heißt „jede Qualität“. Der Schalter **Inventar einbeziehen** schaltet das ab.
 - **Verfügbare Ressourcen** (links unten): trage hier ein, was du schon hast. **alle 0** setzt alles zurück.
 
 ### Häufige Aktionen
