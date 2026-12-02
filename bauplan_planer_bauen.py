@@ -854,7 +854,7 @@ let CUR_GEN=RAW.generated||'';
 /* ---------- i18n ---------- */
 const I18N={
   de:{ownAll:'alle',ownYes:'nur erworben',ownNo:'nur nicht erworben',sortName:'Name A–Z',sortMats:'wenigste Materialien',
-    src:'Quelle',srcNone:'Quelle unbekannt',mat:'Material',need:'benötigt',left:'noch',inv:'Inventar',invUse:'Inventar einbeziehen',invNoQ:n=>`+${n} ohne Qualität`,invTip:'Bestand aus dem Inventar des Handels-Planers bzw. Cockpits (Fracht → Inventar). Ressourcen zählen, wenn ihr Qualitätsband die Mindestqualität erreicht.',allClass:'alle Kategorien',allSub:'alle Unterkategorien',allSize:'alle Größen',allGrade:'alle Grade',allKls:'alle Klassen',
+    src:'Quelle',srcNone:'Quelle unbekannt',mat:'Material',need:'benötigt',left:'noch',inv:'Inventar',invUse:'Inventar einbeziehen',merkUse:'Fehlendes als Merker',merkTip:'Was noch fehlt, steht im Cockpit unter „Zu erledigen“ und am günstigsten Kaufort im Fracht-Logbuch. Die Merker folgen der Liste von selbst; abgehakte bleiben abgehakt.',invNoQ:n=>`+${n} ohne Qualität`,invTip:'Bestand aus dem Inventar des Handels-Planers bzw. Cockpits (Fracht → Inventar). Ressourcen zählen, wenn ihr Qualitätsband die Mindestqualität erreicht.',allClass:'alle Kategorien',allSub:'alle Unterkategorien',allSize:'alle Größen',allGrade:'alle Grade',allKls:'alle Klassen',
     selEmpty:'Noch keine Baupläne gewählt – im Katalog „+" klicken.',matEmpty:'Wähle Baupläne, um den Materialbedarf zu sehen.',
     owned:'erworben',added:'hinzugefügt',copied:'in Zwischenablage kopiert',have:'Bestand',
     orphan:'nicht im Katalog',orphanWarn:n=>`⚠ ${n} gewählte(r) Bauplan/Baupläne nicht im Katalog – nicht in der Summe enthalten.`,
@@ -866,7 +866,7 @@ const I18N={
     onlySelHidden:n=>`Die übrigen Filter blenden ${n} gewählte(n) Bauplan/Baupläne aus.`,resetFilters:'Filter zurücksetzen',msClear:'Auswahl löschen (alle)',searchPh:'Suchen … (Name / Material)',
     imgWiki:'Bild: Star Citizen Wiki (starcitizen.tools) · © CIG',imgOwn:'Bild: eigene Aufnahme · © CIG'},
   en:{ownAll:'all',ownYes:'owned only',ownNo:'not owned only',sortName:'Name A–Z',sortMats:'fewest materials',
-    src:'Source',srcNone:'source unknown',mat:'Material',need:'need',left:'left',inv:'Inventory',invUse:'Include inventory',invNoQ:n=>`+${n} without quality`,invTip:'Stock from the inventory of the trade planner or cockpit (Cargo → Inventory). Resources count when their quality band reaches the minimum quality.',allClass:'all categories',allSub:'all subcategories',allSize:'all sizes',allGrade:'all grades',allKls:'all classes',
+    src:'Source',srcNone:'source unknown',mat:'Material',need:'need',left:'left',inv:'Inventory',invUse:'Include inventory',merkUse:'Missing as reminders',merkTip:'What is still missing appears in the cockpit under “To do” and at the cheapest buy place in the cargo ledger. The reminders follow the list by themselves; ticked ones stay ticked.',invNoQ:n=>`+${n} without quality`,invTip:'Stock from the inventory of the trade planner or cockpit (Cargo → Inventory). Resources count when their quality band reaches the minimum quality.',allClass:'all categories',allSub:'all subcategories',allSize:'all sizes',allGrade:'all grades',allKls:'all classes',
     selEmpty:'No blueprints selected yet – click “+” in the catalog.',matEmpty:'Select blueprints to see the material needs.',
     owned:'owned',added:'added',copied:'copied to clipboard',have:'stock',
     orphan:'not in catalog',orphanWarn:n=>`⚠ ${n} selected blueprint(s) not in catalog – excluded from totals.`,
@@ -878,7 +878,7 @@ const I18N={
     onlySelHidden:n=>`The other filters hide ${n} selected blueprint(s).`,resetFilters:'Reset filters',msClear:'Clear selection (all)',searchPh:'Search … (name / material)',
     imgWiki:'Image: Star Citizen Wiki (starcitizen.tools) · © CIG',imgOwn:'Image: own capture · © CIG'}
 };
-const LS={inv:'scbp_inv',lang:'scbp_lang',theme:'scbp_theme',sel:'scbp_sel',stock:'scbp_stock',owned:'scbp_owned',ownMeta:'scbp_ownmeta',onlySel:'scbp_onlysel'};
+const LS={merk:'scbp_merk',inv:'scbp_inv',lang:'scbp_lang',theme:'scbp_theme',sel:'scbp_sel',stock:'scbp_stock',owned:'scbp_owned',ownMeta:'scbp_ownmeta',onlySel:'scbp_onlysel'};
 const root=document.documentElement;
 let LANG=(load(LS.lang)==='en')?'en':'de';
 // Look up a UI string (or string function) in the current language.
@@ -891,7 +891,21 @@ const GRADE_RANK={A:0,B:1,C:2,D:3};
 // G3-D1: it counts on top of the stock entered here (switch, on); D2: a band counts when its lower bound reaches the
 // minimum quality, entries without a band are shown apart; D4: the places per material. Q≥1 (1371 of the recipe
 // lines) means any quality: there every band and entries without a band count; real minimums are Q≥500 (9 lines).
-let INVUSE=load(LS.inv)!==false;
+let INVUSE=load(LS.inv)!==false, MERK=load(LS.merk)===true;
+// Cheapest buy place per commodity from the trade planner's published data (same origin, also in the cockpit);
+// offline or unreachable: reminders go without a place. kp = aUEC per SCU, ko = shop (place), ks = system.
+let KAUF=null, KAUFP=null;
+function kaufLoad(cb){if(KAUF){cb&&cb(); return;} if(!KAUFP) KAUFP=fetch(location.origin+'/StarCitizen-Handels-Planer/data.json').then(r=>r.ok?r.json():null)
+  .then(d=>{KAUF=new Map(); for(const w of (d&&Array.isArray(d.wares)?d.wares:[])) if(w&&w.w&&w.ko&&w.kp>0) KAUF.set(String(w.w).toLowerCase().replace(/[^a-z0-9]/g,''),w);}).catch(()=>{KAUF=new Map();});
+  KAUFP.then(()=>cb&&cb());}
+const kaufOf=n=>KAUF?KAUF.get(String(n||'').toLowerCase().replace(/[^a-z0-9]/g,''))||null:null;
+// G3-D5: missing materials as reminders (only inside the cockpit, where window.SCData keeps them: "To do" and at
+// the place in the cargo ledger). They follow the procurement list: new gaps come, covered ones go, ticked ones stay.
+function syncMerk(list){if(!window.SCData) return; if(!MERK){SCData.syncAuto('bp',null,[]); return;}
+  if(!KAUF){kaufLoad(()=>renderMats()); return;}
+  SCData.syncAuto('bp',null,list.map(r=>{const k=kaufOf(r.n); return {key:r.n+'|'+r.mq,
+    text:`${r.n}${r.mq>1?` (Q≥${r.mq})`:''}: ${LANG==='de'?'noch':'left'} ${r.left.toLocaleString()} cSCU · ${LANG==='de'?'Bauplan-Planer':'Blueprint planner'}`,
+    ...(k?{shop:`${k.ko} (${k.ks})`,price:Math.round(k.kp*r.left/100)}:{})};}));}
 const invNorm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 function invRead(){try{const o=JSON.parse(localStorage.getItem('sc_inventar_v1')||'null'); return o&&Array.isArray(o.items)?o.items:[];}catch(e){return [];}}
 // Per row (material, minimum quality): inventory counted, without quality, places. Rows of one material share the
@@ -1138,9 +1152,11 @@ function renderMats(){
   const warn=miss.length?`<div class="warnbar">${t('orphanWarn')(miss.length)}</div>`:'';
   document.getElementById('matN').textContent=rows.length?rows.length+' '+t('mat'):'';
   const body=document.getElementById('matBody');
-  if(!rows.length){body.innerHTML=warn||`<div class="empty" style="padding:6px 0">${t('matEmpty')}</div>`;return;}
+  if(!rows.length){body.innerHTML=warn||`<div class="empty" style="padding:6px 0">${t('matEmpty')}</div>`;syncMerk([]);return;}
   const inv=invAlloc(rows), hasInv=[...inv.values()].some(v=>v.got>0||v.noq>0), hasStock=hasInv||rows.some(r=>(STOCK[r.n]||0)>0);
-  const sw=invRead().length?`<label class="invsw" title="${esc(t('invTip'))}"><input type="checkbox" id="invUse"${INVUSE?' checked':''}> ${t('invUse')}</label>`:'';
+  const sw=(invRead().length?`<label class="invsw" title="${esc(t('invTip'))}"><input type="checkbox" id="invUse"${INVUSE?' checked':''}> ${t('invUse')}</label>`:'')
+    +(window.SCData?`<label class="invsw" title="${esc(t('merkTip'))}"><input type="checkbox" id="merkUse"${MERK?' checked':''}> ☑ ${t('merkUse')}</label>`:'');
+  const gaps=[];
   let h='<table class="mat"><thead><tr><th>'+t('mat')+'</th><th style="text-align:right">'+t('need')+'</th>';
   if(hasInv)h+='<th style="text-align:right">'+t('inv')+'</th>';
   if(hasStock)h+='<th style="text-align:right">'+t('left')+'</th>';
@@ -1151,9 +1167,9 @@ function renderMats(){
     h+=`<tr><td>${esc(r.n)}${r.mq>0?`<span class="qbadge">Q≥${r.mq}</span>`:''}${pl}</td><td class="num">${r.q.toLocaleString()}</td>`;
     if(hasInv)h+=`<td class="num">${iv.got?iv.got.toLocaleString():'–'}</td>`;
     if(hasStock)h+=`<td class="num ${leftv>0?'need':'done'}">${leftv>0?leftv.toLocaleString():'✓'}</td>`;
-    h+='</tr>';
+    h+='</tr>'; if(leftv>0) gaps.push({n:r.n,mq:r.mq,left:leftv});
   }
-  body.innerHTML=warn+sw+h+'</tbody></table>';
+  body.innerHTML=warn+sw+h+'</tbody></table>'; syncMerk(gaps);
 }
 // Draw the stock inputs for all materials; materials needed by the selection are highlighted.
 function renderRes(){
@@ -1261,7 +1277,8 @@ document.getElementById('resGrid').addEventListener('input',e=>{
   if(v>0)STOCK[m]=v;else delete STOCK[m]; save(LS.stock,STOCK);renderMats();
 });
 // Inventory switch and live updates (other tab: storage event; inside the cockpit: sc:inventar).
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='invUse'){INVUSE=e.target.checked;save(LS.inv,INVUSE);renderMats();}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='invUse'){INVUSE=e.target.checked;save(LS.inv,INVUSE);renderMats();}
+  if(e.target&&e.target.id==='merkUse'){MERK=e.target.checked;save(LS.merk,MERK);renderMats();}});
 window.addEventListener('storage',e=>{if(e.key==='sc_inventar_v1')renderMats();});
 window.addEventListener('sc:inventar',()=>renderMats());
 document.getElementById('resClear').addEventListener('click',()=>{STOCK={};save(LS.stock,STOCK);renderRes();renderMats();});

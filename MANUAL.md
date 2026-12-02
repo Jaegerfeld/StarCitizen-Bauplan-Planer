@@ -15,6 +15,7 @@ The Blueprint Planner lists all craftable Star Citizen blueprints with recipe an
 - **Selection bar** (above the catalog): your selected blueprints with **−**, **+** and **✕**.
 - **Procurement list** (top left): **Material** and **need**. Once you enter stock, the column **left** is added.
 - **Inventory** (from 1.11.0): if you keep an inventory in the trade planner or the player cockpit (Cargo → Inventory), the procurement list shows the column **Inventory** and under each material where it is (e.g. “Levski 20 · Area 18 10”). **left** counts the inventory and your stock here together. With a minimum quality (Q≥500) a quality band counts only when its lower bound reaches it; entries without a band then appear as “+N without quality” and do not count. Q≥1 means any quality. The switch **Include inventory** turns it off.
+- **Missing as reminders** (from 1.12.0, only in the player cockpit): turned on, every material still missing appears in the cockpit under **To do**, with the cheapest buy place and price from the trade planner (15 of the 23 materials have one), and in the cargo ledger at that place. The reminders follow the list by themselves: new gaps are added, covered ones go; ticked ones stay ticked.
 - **Available resources** (bottom left): enter what you already own. **reset** sets everything back to 0.
 
 ### Frequent actions
