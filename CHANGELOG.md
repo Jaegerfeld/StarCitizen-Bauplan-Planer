@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.12.0] – 2026-12-02
+
+### Hinzugefügt
+- **Fehlendes als Merker (Rest von Stufe G3):** Ein Schalter in der Beschaffungsliste, nur im Spieler-Cockpit, weil nur dort Merker geführt werden. Jedes fehlende Material wird ein Merker: „Iron: noch 140 cSCU · Bauplan-Planer“, mit günstigstem Kaufort (Ort und System) und Preis (aUEC/SCU × Menge / 100) aus den veröffentlichten Daten des Handels-Planers. Für 15 der 23 Materialien gibt es dort einen Kaufort. Die Merker stehen unter „Zu erledigen“ und am Kaufort im Fracht-Logbuch. Sie folgen der Liste wie die Kaufmerker des Komponenten-Planers (`SCData.syncAuto`): Neues kommt dazu, Gedecktes verschwindet, Abgehaktes bleibt. Ausschalten nimmt die offenen Merker weg.
+
 ## [1.11.0] – 2026-12-01
 
 ### Hinzugefügt
