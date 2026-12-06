@@ -10,6 +10,9 @@ Stand 06.12.2026. Der Bauplan-Planer holt fremde Daten **beim Bau** (Python-Skri
 |---|---|---|---|
 | [star-head.de](https://star-head.de) (API `api.star-head.de/blueprint`) | Baupläne mit Rezepten, Quellen laut star-head (Rückfall) | `bauplan_planer_bauen.py` beim Bau | nicht geprüft |
 | Spieldaten von Star Citizen (`Data.p4k` → `Game2.dcb`) | Welcher Auftrag welchen Bauplan-Pool belohnt (`bauplan_quellen.json`) | `werkzeuge/spieldaten/bauplan_quellen_bauen.py`, vom eigenen Spielordner | © Cloud Imperium Games; übernommen sind nur Zahlen, Kennungen und Namen |
+| Spieldaten von Star Citizen (`Data.p4k` → `Game2.dcb` und Objektcontainer) | Wo ein Erz abgebaut wird: Lagerstätten, Gesteine, Orte (`erze_spiel.json`) | `werkzeuge/spieldaten/erze_bauen.py`, vom eigenen Spielordner | © Cloud Imperium Games; übernommen sind nur Zahlen, Kennungen und Namen |
+| Eigene Guides (Hathor OLP, QV Breaker Stations) | Orte von Carinite, Jaclium, Saldynium, Sadaryx | von Hand in `erze_bauen.py` | eigene Arbeit |
+| [SCMDB](https://scmdb.net) | nur zum Gegenprüfen der Erzorte von Hand, nichts übernommen | – | CC BY-NC-ND 4.0 |
 | [Star Citizen Wiki API](https://api.star-citizen.wiki) | Bildadressen der Gegenstände | `bauplan_planer_bauen.py` beim Bau | nicht geprüft |
 | [SC-Deutsch-Launcher](https://sc-deutsch.de) | Typentabelle der Gegenstände (`bp_item_types_v3.json`, mitgeliefert) | im Repo | nicht geprüft |
 

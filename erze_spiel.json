@@ -1,0 +1,5113 @@
+{
+ "patch": "4.10.3",
+ "stand": "2026-12-07",
+ "quelle": "Spieldaten von Star Citizen (Lagerstätten und Gesteine in Game2.dcb, Orte aus den Objektcontainern, Namen aus global.ini); Carinite, Jaclium, Saldynium, Sadaryx aus den eigenen Guides",
+ "gewicht": "Anteil der Gesteinsarten am Ort, die das Erz enthalten, in Prozent – keine Fundmenge",
+ "erze": {
+  "Agricium": {
+   "S": [
+    [
+     "Terminus (Ring)",
+     "Pyro",
+     38.5
+    ],
+    [
+     "Aberdeen",
+     "Stanton",
+     38.5
+    ],
+    [
+     "Yela (Ring)",
+     "Stanton",
+     38.5
+    ],
+    [
+     "Fuego",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L3",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L4",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L5",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L3",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L4",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L5",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L3",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L4",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L5",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L3",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L4",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L5",
+     "Pyro",
+     28.5
+    ],
+    [
+     "ARC L3",
+     "Stanton",
+     28.5
+    ],
+    [
+     "ARC L5",
+     "Stanton",
+     28.5
+    ],
+    [
+     "CRU L1",
+     "Stanton",
+     28.5
+    ],
+    [
+     "CRU L2",
+     "Stanton",
+     28.5
+    ],
+    [
+     "CRU L4",
+     "Stanton",
+     28.5
+    ],
+    [
+     "CRU L5",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Cellin",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Daymar",
+     "Stanton",
+     28.5
+    ],
+    [
+     "HUR L3",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Ita",
+     "Stanton",
+     28.5
+    ],
+    [
+     "MIC L3",
+     "Stanton",
+     28.5
+    ],
+    [
+     "MIC L4",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Yela",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     28.4
+    ],
+    [
+     "Vuur",
+     "Pyro",
+     28.4
+    ],
+    [
+     "Aaron Halo",
+     "Stanton",
+     28.4
+    ],
+    [
+     "Magda",
+     "Stanton",
+     28.4
+    ],
+    [
+     "Arial",
+     "Stanton",
+     10.0
+    ],
+    [
+     "Hurston",
+     "Stanton",
+     10.0
+    ]
+   ]
+  },
+  "Aluminum": {
+   "S": [
+    [
+     "Aberdeen",
+     "Stanton",
+     59.5
+    ],
+    [
+     "CRU L3",
+     "Stanton",
+     47.7
+    ],
+    [
+     "HUR L5",
+     "Stanton",
+     47.7
+    ],
+    [
+     "MIC L1",
+     "Stanton",
+     47.7
+    ],
+    [
+     "MIC L2",
+     "Stanton",
+     47.7
+    ],
+    [
+     "MIC L5",
+     "Stanton",
+     47.7
+    ],
+    [
+     "Arial",
+     "Stanton",
+     44.0
+    ],
+    [
+     "Hurston",
+     "Stanton",
+     44.0
+    ],
+    [
+     "ARC L1",
+     "Stanton",
+     35.7
+    ],
+    [
+     "ARC L2",
+     "Stanton",
+     35.7
+    ],
+    [
+     "ARC L4",
+     "Stanton",
+     35.7
+    ],
+    [
+     "HUR L1",
+     "Stanton",
+     35.7
+    ],
+    [
+     "HUR L2",
+     "Stanton",
+     35.7
+    ],
+    [
+     "HUR L4",
+     "Stanton",
+     35.7
+    ],
+    [
+     "Magda",
+     "Stanton",
+     34.8
+    ],
+    [
+     "Ita",
+     "Stanton",
+     34.7
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR6 L1",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR6 L2",
+     "Pyro",
+     29.8
+    ],
+    [
+     "Keeger Belt",
+     "Nyx",
+     20.8
+    ],
+    [
+     "ARC L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "Aaron Halo",
+     "Stanton",
+     10.3
+    ]
+   ]
+  },
+  "Aphorite": {
+   "H": [
+    [
+     "Bloom",
+     "Pyro",
+     61.1
+    ],
+    [
+     "Fuego",
+     "Pyro",
+     61.1
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     61.1
+    ],
+    [
+     "Calliope",
+     "Stanton",
+     61.1
+    ],
+    [
+     "Clio",
+     "Stanton",
+     61.1
+    ],
+    [
+     "Euterpe",
+     "Stanton",
+     61.1
+    ],
+    [
+     "Lyria",
+     "Stanton",
+     61.1
+    ],
+    [
+     "Wala",
+     "Stanton",
+     61.1
+    ],
+    [
+     "microTech",
+     "Stanton",
+     61.1
+    ],
+    [
+     "Adir",
+     "Pyro",
+     58.6
+    ],
+    [
+     "Fairo",
+     "Pyro",
+     58.6
+    ],
+    [
+     "Ignis",
+     "Pyro",
+     58.6
+    ],
+    [
+     "Monox",
+     "Pyro",
+     58.6
+    ],
+    [
+     "Pyro I",
+     "Pyro",
+     58.6
+    ],
+    [
+     "Pyro IV",
+     "Pyro",
+     58.6
+    ],
+    [
+     "Vatra",
+     "Pyro",
+     58.6
+    ],
+    [
+     "Vuur",
+     "Pyro",
+     58.6
+    ],
+    [
+     "Aberdeen",
+     "Stanton",
+     58.6
+    ],
+    [
+     "Arial",
+     "Stanton",
+     58.6
+    ],
+    [
+     "Cellin",
+     "Stanton",
+     58.6
+    ],
+    [
+     "Daymar",
+     "Stanton",
+     58.6
+    ],
+    [
+     "Hurston",
+     "Stanton",
+     58.6
+    ],
+    [
+     "Ita",
+     "Stanton",
+     58.6
+    ],
+    [
+     "Magda",
+     "Stanton",
+     58.6
+    ],
+    [
+     "Yela",
+     "Stanton",
+     58.6
+    ]
+   ]
+  },
+  "Aslarite": {
+   "S": [
+    [
+     "Fuego",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L3",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L4",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L5",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L3",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L4",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L5",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L3",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L4",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L5",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L3",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L4",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L5",
+     "Pyro",
+     28.5
+    ],
+    [
+     "Terminus (Ring)",
+     "Pyro",
+     28.5
+    ],
+    [
+     "ARC L3",
+     "Stanton",
+     28.5
+    ],
+    [
+     "ARC L5",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Aberdeen",
+     "Stanton",
+     28.5
+    ],
+    [
+     "CRU L1",
+     "Stanton",
+     28.5
+    ],
+    [
+     "CRU L2",
+     "Stanton",
+     28.5
+    ],
+    [
+     "CRU L4",
+     "Stanton",
+     28.5
+    ],
+    [
+     "CRU L5",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Cellin",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Daymar",
+     "Stanton",
+     28.5
+    ],
+    [
+     "HUR L3",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Ita",
+     "Stanton",
+     28.5
+    ],
+    [
+     "MIC L3",
+     "Stanton",
+     28.5
+    ],
+    [
+     "MIC L4",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Yela",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Yela (Ring)",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     28.4
+    ],
+    [
+     "Vuur",
+     "Pyro",
+     28.4
+    ],
+    [
+     "Aaron Halo",
+     "Stanton",
+     28.4
+    ],
+    [
+     "Magda",
+     "Stanton",
+     28.4
+    ]
+   ]
+  },
+  "Beradom": {
+   "R": [
+    [
+     "Bloom",
+     "Pyro",
+     100.0
+    ],
+    [
+     "Fairo",
+     "Pyro",
+     100.0
+    ],
+    [
+     "Pyro I",
+     "Pyro",
+     100.0
+    ],
+    [
+     "Hurston",
+     "Stanton",
+     64.0
+    ],
+    [
+     "Cellin",
+     "Stanton",
+     56.0
+    ],
+    [
+     "Wala",
+     "Stanton",
+     56.0
+    ],
+    [
+     "Vatra",
+     "Pyro",
+     50.0
+    ],
+    [
+     "Daymar",
+     "Stanton",
+     48.0
+    ],
+    [
+     "Lyria",
+     "Stanton",
+     48.0
+    ],
+    [
+     "microTech",
+     "Stanton",
+     28.0
+    ],
+    [
+     "Yela",
+     "Stanton",
+     24.0
+    ],
+    [
+     "Clio",
+     "Stanton",
+     20.0
+    ],
+    [
+     "Arial",
+     "Stanton",
+     16.0
+    ],
+    [
+     "Calliope",
+     "Stanton",
+     12.0
+    ],
+    [
+     "Euterpe",
+     "Stanton",
+     12.0
+    ],
+    [
+     "Aberdeen",
+     "Stanton",
+     4.0
+    ],
+    [
+     "Ita",
+     "Stanton",
+     3.8
+    ],
+    [
+     "Magda",
+     "Stanton",
+     3.7
+    ]
+   ]
+  },
+  "Beryl": {
+   "S": [
+    [
+     "Aaron Halo",
+     "Stanton",
+     20.0
+    ],
+    [
+     "Wala",
+     "Stanton",
+     20.0
+    ],
+    [
+     "ARC L3",
+     "Stanton",
+     18.0
+    ],
+    [
+     "CRU L5",
+     "Stanton",
+     18.0
+    ],
+    [
+     "MIC L4",
+     "Stanton",
+     18.0
+    ],
+    [
+     "ARC L1",
+     "Stanton",
+     2.0
+    ],
+    [
+     "ARC L2",
+     "Stanton",
+     2.0
+    ],
+    [
+     "ARC L4",
+     "Stanton",
+     2.0
+    ],
+    [
+     "ARC L5",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Aberdeen",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Arial",
+     "Stanton",
+     2.0
+    ],
+    [
+     "CRU L1",
+     "Stanton",
+     2.0
+    ],
+    [
+     "CRU L2",
+     "Stanton",
+     2.0
+    ],
+    [
+     "CRU L3",
+     "Stanton",
+     2.0
+    ],
+    [
+     "CRU L4",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Calliope",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Cellin",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Clio",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Daymar",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Euterpe",
+     "Stanton",
+     2.0
+    ],
+    [
+     "HUR L1",
+     "Stanton",
+     2.0
+    ],
+    [
+     "HUR L2",
+     "Stanton",
+     2.0
+    ],
+    [
+     "HUR L3",
+     "Stanton",
+     2.0
+    ],
+    [
+     "HUR L4",
+     "Stanton",
+     2.0
+    ],
+    [
+     "HUR L5",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Hurston",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Ita",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Lyria",
+     "Stanton",
+     2.0
+    ],
+    [
+     "MIC L1",
+     "Stanton",
+     2.0
+    ],
+    [
+     "MIC L2",
+     "Stanton",
+     2.0
+    ],
+    [
+     "MIC L3",
+     "Stanton",
+     2.0
+    ],
+    [
+     "MIC L5",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Magda",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Yela",
+     "Stanton",
+     2.0
+    ],
+    [
+     "microTech",
+     "Stanton",
+     2.0
+    ]
+   ]
+  },
+  "Bexalite": {
+   "S": [
+    [
+     "Glaciem Ring",
+     "Nyx",
+     18.0
+    ],
+    [
+     "Keeger Belt",
+     "Nyx",
+     18.0
+    ],
+    [
+     "Adir",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Bloom",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Fairo",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Fuego",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Ignis",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR1 L3",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR1 L4",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR1 L5",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR2 L3",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR2 L4",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR2 L5",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR3 L3",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR3 L4",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR3 L5",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR5 L3",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR5 L4",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR5 L5",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Pyro IV",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Vatra",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Vuur",
+     "Pyro",
+     18.0
+    ],
+    [
+     "ARC L5",
+     "Stanton",
+     18.0
+    ],
+    [
+     "CRU L1",
+     "Stanton",
+     18.0
+    ],
+    [
+     "CRU L2",
+     "Stanton",
+     18.0
+    ],
+    [
+     "CRU L4",
+     "Stanton",
+     18.0
+    ],
+    [
+     "HUR L1",
+     "Stanton",
+     18.0
+    ],
+    [
+     "HUR L3",
+     "Stanton",
+     18.0
+    ],
+    [
+     "HUR L4",
+     "Stanton",
+     18.0
+    ],
+    [
+     "MIC L3",
+     "Stanton",
+     18.0
+    ]
+   ]
+  },
+  "Borase": {
+   "S": [
+    [
+     "Glaciem Ring",
+     "Nyx",
+     18.0
+    ],
+    [
+     "Keeger Belt",
+     "Nyx",
+     18.0
+    ],
+    [
+     "Adir",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Bloom",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Fairo",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Fuego",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Ignis",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR1 L3",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR1 L4",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR1 L5",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR2 L3",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR2 L4",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR2 L5",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR3 L3",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR3 L4",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR3 L5",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR5 L3",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR5 L4",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR5 L5",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Pyro IV",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Vatra",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Vuur",
+     "Pyro",
+     18.0
+    ],
+    [
+     "ARC L5",
+     "Stanton",
+     18.0
+    ],
+    [
+     "CRU L1",
+     "Stanton",
+     18.0
+    ],
+    [
+     "CRU L2",
+     "Stanton",
+     18.0
+    ],
+    [
+     "CRU L4",
+     "Stanton",
+     18.0
+    ],
+    [
+     "HUR L1",
+     "Stanton",
+     18.0
+    ],
+    [
+     "HUR L3",
+     "Stanton",
+     18.0
+    ],
+    [
+     "HUR L4",
+     "Stanton",
+     18.0
+    ],
+    [
+     "MIC L3",
+     "Stanton",
+     18.0
+    ]
+   ]
+  },
+  "Copper": {
+   "S": [
+    [
+     "Pyro I",
+     "Pyro",
+     65.3
+    ],
+    [
+     "Hurston",
+     "Stanton",
+     44.0
+    ],
+    [
+     "Clio",
+     "Stanton",
+     40.0
+    ],
+    [
+     "Euterpe",
+     "Stanton",
+     40.0
+    ],
+    [
+     "Ignis",
+     "Pyro",
+     36.0
+    ],
+    [
+     "Ita",
+     "Stanton",
+     34.8
+    ],
+    [
+     "Lyria",
+     "Stanton",
+     34.8
+    ],
+    [
+     "Monox",
+     "Pyro",
+     32.6
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR1 L3",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR1 L4",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR1 L5",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR2 L3",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR2 L4",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR2 L5",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR3 L3",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR3 L4",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR3 L5",
+     "Pyro",
+     26.7
+    ],
+    [
+     "Wala",
+     "Stanton",
+     25.8
+    ],
+    [
+     "Pyro IV",
+     "Pyro",
+     25.7
+    ],
+    [
+     "Arial",
+     "Stanton",
+     22.0
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     20.8
+    ],
+    [
+     "Terminus (Ring)",
+     "Pyro",
+     20.5
+    ],
+    [
+     "Yela (Ring)",
+     "Stanton",
+     20.5
+    ],
+    [
+     "ARC L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "Akiro Cluster",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     14.8
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     14.8
+    ],
+    [
+     "PYR6 L1",
+     "Pyro",
+     14.8
+    ],
+    [
+     "PYR6 L2",
+     "Pyro",
+     14.8
+    ],
+    [
+     "Aaron Halo",
+     "Stanton",
+     10.3
+    ]
+   ]
+  },
+  "Corundum": {
+   "S": [
+    [
+     "Aberdeen",
+     "Stanton",
+     59.5
+    ],
+    [
+     "CRU L3",
+     "Stanton",
+     47.7
+    ],
+    [
+     "HUR L5",
+     "Stanton",
+     47.7
+    ],
+    [
+     "MIC L1",
+     "Stanton",
+     47.7
+    ],
+    [
+     "MIC L2",
+     "Stanton",
+     47.7
+    ],
+    [
+     "MIC L5",
+     "Stanton",
+     47.7
+    ],
+    [
+     "Arial",
+     "Stanton",
+     44.0
+    ],
+    [
+     "Hurston",
+     "Stanton",
+     44.0
+    ],
+    [
+     "ARC L1",
+     "Stanton",
+     35.7
+    ],
+    [
+     "ARC L2",
+     "Stanton",
+     35.7
+    ],
+    [
+     "ARC L4",
+     "Stanton",
+     35.7
+    ],
+    [
+     "HUR L1",
+     "Stanton",
+     35.7
+    ],
+    [
+     "HUR L2",
+     "Stanton",
+     35.7
+    ],
+    [
+     "HUR L4",
+     "Stanton",
+     35.7
+    ],
+    [
+     "Magda",
+     "Stanton",
+     34.8
+    ],
+    [
+     "Ita",
+     "Stanton",
+     34.7
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR6 L1",
+     "Pyro",
+     29.8
+    ],
+    [
+     "PYR6 L2",
+     "Pyro",
+     29.8
+    ],
+    [
+     "Keeger Belt",
+     "Nyx",
+     20.8
+    ],
+    [
+     "ARC L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "Aaron Halo",
+     "Stanton",
+     10.3
+    ]
+   ]
+  },
+  "Dolivine": {
+   "H": [
+    [
+     "Bloom",
+     "Pyro",
+     36.9
+    ],
+    [
+     "Fuego",
+     "Pyro",
+     36.9
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     36.9
+    ],
+    [
+     "Calliope",
+     "Stanton",
+     36.9
+    ],
+    [
+     "Clio",
+     "Stanton",
+     36.9
+    ],
+    [
+     "Euterpe",
+     "Stanton",
+     36.9
+    ],
+    [
+     "Lyria",
+     "Stanton",
+     36.9
+    ],
+    [
+     "Wala",
+     "Stanton",
+     36.9
+    ],
+    [
+     "microTech",
+     "Stanton",
+     36.9
+    ],
+    [
+     "Adir",
+     "Pyro",
+     35.4
+    ],
+    [
+     "Fairo",
+     "Pyro",
+     35.4
+    ],
+    [
+     "Ignis",
+     "Pyro",
+     35.4
+    ],
+    [
+     "Monox",
+     "Pyro",
+     35.4
+    ],
+    [
+     "Pyro I",
+     "Pyro",
+     35.4
+    ],
+    [
+     "Pyro IV",
+     "Pyro",
+     35.4
+    ],
+    [
+     "Vatra",
+     "Pyro",
+     35.4
+    ],
+    [
+     "Vuur",
+     "Pyro",
+     35.4
+    ],
+    [
+     "Aberdeen",
+     "Stanton",
+     35.4
+    ],
+    [
+     "Arial",
+     "Stanton",
+     35.4
+    ],
+    [
+     "Cellin",
+     "Stanton",
+     35.4
+    ],
+    [
+     "Daymar",
+     "Stanton",
+     35.4
+    ],
+    [
+     "Hurston",
+     "Stanton",
+     35.4
+    ],
+    [
+     "Ita",
+     "Stanton",
+     35.4
+    ],
+    [
+     "Magda",
+     "Stanton",
+     35.4
+    ],
+    [
+     "Yela",
+     "Stanton",
+     35.4
+    ]
+   ]
+  },
+  "Feynmaline": {
+   "R": [
+    [
+     "Fuego",
+     "Pyro",
+     100.0
+    ],
+    [
+     "Ignis",
+     "Pyro",
+     100.0
+    ],
+    [
+     "Pyro IV",
+     "Pyro",
+     100.0
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     100.0
+    ],
+    [
+     "Aberdeen",
+     "Stanton",
+     64.0
+    ],
+    [
+     "Arial",
+     "Stanton",
+     52.0
+    ],
+    [
+     "Daymar",
+     "Stanton",
+     40.0
+    ],
+    [
+     "Magda",
+     "Stanton",
+     37.0
+    ],
+    [
+     "Ita",
+     "Stanton",
+     26.9
+    ],
+    [
+     "Cellin",
+     "Stanton",
+     12.0
+    ],
+    [
+     "Clio",
+     "Stanton",
+     12.0
+    ],
+    [
+     "Yela",
+     "Stanton",
+     8.0
+    ],
+    [
+     "Calliope",
+     "Stanton",
+     4.0
+    ],
+    [
+     "Hurston",
+     "Stanton",
+     4.0
+    ],
+    [
+     "Lyria",
+     "Stanton",
+     4.0
+    ],
+    [
+     "Wala",
+     "Stanton",
+     4.0
+    ],
+    [
+     "microTech",
+     "Stanton",
+     4.0
+    ],
+    [
+     "Euterpe",
+     "Stanton",
+     0.0
+    ]
+   ]
+  },
+  "Glacosite": {
+   "R": [
+    [
+     "Adir",
+     "Pyro",
+     100.0
+    ],
+    [
+     "Monox",
+     "Pyro",
+     100.0
+    ],
+    [
+     "Vuur",
+     "Pyro",
+     100.0
+    ],
+    [
+     "Euterpe",
+     "Stanton",
+     88.0
+    ],
+    [
+     "Calliope",
+     "Stanton",
+     84.0
+    ],
+    [
+     "Ita",
+     "Stanton",
+     69.2
+    ],
+    [
+     "Clio",
+     "Stanton",
+     68.0
+    ],
+    [
+     "Yela",
+     "Stanton",
+     68.0
+    ],
+    [
+     "microTech",
+     "Stanton",
+     68.0
+    ],
+    [
+     "Magda",
+     "Stanton",
+     59.3
+    ],
+    [
+     "Vatra",
+     "Pyro",
+     50.0
+    ],
+    [
+     "Lyria",
+     "Stanton",
+     48.0
+    ],
+    [
+     "Wala",
+     "Stanton",
+     40.0
+    ],
+    [
+     "Aberdeen",
+     "Stanton",
+     32.0
+    ],
+    [
+     "Arial",
+     "Stanton",
+     32.0
+    ],
+    [
+     "Cellin",
+     "Stanton",
+     32.0
+    ],
+    [
+     "Hurston",
+     "Stanton",
+     32.0
+    ],
+    [
+     "Daymar",
+     "Stanton",
+     12.0
+    ]
+   ]
+  },
+  "Gold": {
+   "S": [
+    [
+     "Glaciem Ring",
+     "Nyx",
+     20.0
+    ],
+    [
+     "Keeger Belt",
+     "Nyx",
+     20.0
+    ],
+    [
+     "Adir",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Bloom",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Fairo",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Fuego",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Ignis",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR1 L3",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR1 L4",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR1 L5",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR2 L3",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR2 L4",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR2 L5",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR3 L3",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR3 L4",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR3 L5",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR5 L3",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR5 L4",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR5 L5",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Pyro IV",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Vatra",
+     "Pyro",
+     18.0
+    ],
+    [
+     "Vuur",
+     "Pyro",
+     18.0
+    ],
+    [
+     "ARC L5",
+     "Stanton",
+     18.0
+    ],
+    [
+     "CRU L1",
+     "Stanton",
+     18.0
+    ],
+    [
+     "CRU L2",
+     "Stanton",
+     18.0
+    ],
+    [
+     "CRU L4",
+     "Stanton",
+     18.0
+    ],
+    [
+     "HUR L1",
+     "Stanton",
+     18.0
+    ],
+    [
+     "HUR L3",
+     "Stanton",
+     18.0
+    ],
+    [
+     "HUR L4",
+     "Stanton",
+     18.0
+    ],
+    [
+     "MIC L3",
+     "Stanton",
+     18.0
+    ]
+   ]
+  },
+  "Hadanite": {
+   "H": [
+    [
+     "Adir",
+     "Pyro",
+     6.0
+    ],
+    [
+     "Fairo",
+     "Pyro",
+     6.0
+    ],
+    [
+     "Ignis",
+     "Pyro",
+     6.0
+    ],
+    [
+     "Monox",
+     "Pyro",
+     6.0
+    ],
+    [
+     "Pyro I",
+     "Pyro",
+     6.0
+    ],
+    [
+     "Pyro IV",
+     "Pyro",
+     6.0
+    ],
+    [
+     "Vatra",
+     "Pyro",
+     6.0
+    ],
+    [
+     "Vuur",
+     "Pyro",
+     6.0
+    ],
+    [
+     "Aberdeen",
+     "Stanton",
+     6.0
+    ],
+    [
+     "Arial",
+     "Stanton",
+     6.0
+    ],
+    [
+     "Cellin",
+     "Stanton",
+     6.0
+    ],
+    [
+     "Daymar",
+     "Stanton",
+     6.0
+    ],
+    [
+     "Hurston",
+     "Stanton",
+     6.0
+    ],
+    [
+     "Ita",
+     "Stanton",
+     6.0
+    ],
+    [
+     "Magda",
+     "Stanton",
+     6.0
+    ],
+    [
+     "Yela",
+     "Stanton",
+     6.0
+    ]
+   ]
+  },
+  "Hephaestanite": {
+   "S": [
+    [
+     "Daymar",
+     "Stanton",
+     69.5
+    ],
+    [
+     "Cellin",
+     "Stanton",
+     51.5
+    ],
+    [
+     "Yela",
+     "Stanton",
+     51.5
+    ],
+    [
+     "Ignis",
+     "Pyro",
+     36.0
+    ],
+    [
+     "Vatra",
+     "Pyro",
+     36.0
+    ],
+    [
+     "Bloom",
+     "Pyro",
+     35.0
+    ],
+    [
+     "Monox",
+     "Pyro",
+     32.7
+    ],
+    [
+     "microTech",
+     "Stanton",
+     32.7
+    ],
+    [
+     "Calliope",
+     "Stanton",
+     32.6
+    ],
+    [
+     "Fairo",
+     "Pyro",
+     26.8
+    ],
+    [
+     "Vuur",
+     "Pyro",
+     26.8
+    ],
+    [
+     "Fuego",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR5 L3",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR5 L4",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR5 L5",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR6 L1",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR6 L2",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR6 L3",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR6 L4",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR6 L5",
+     "Pyro",
+     26.7
+    ],
+    [
+     "CRU L3",
+     "Stanton",
+     23.9
+    ],
+    [
+     "HUR L5",
+     "Stanton",
+     23.9
+    ],
+    [
+     "MIC L1",
+     "Stanton",
+     23.9
+    ],
+    [
+     "MIC L2",
+     "Stanton",
+     23.9
+    ],
+    [
+     "MIC L5",
+     "Stanton",
+     23.9
+    ],
+    [
+     "Arial",
+     "Stanton",
+     22.0
+    ],
+    [
+     "ARC L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "Akiro Cluster",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     14.9
+    ],
+    [
+     "Aaron Halo",
+     "Stanton",
+     10.3
+    ]
+   ]
+  },
+  "Ice": {
+   "S": [
+    [
+     "Clio",
+     "Stanton",
+     40.0
+    ],
+    [
+     "Euterpe",
+     "Stanton",
+     40.0
+    ],
+    [
+     "microTech",
+     "Stanton",
+     32.7
+    ],
+    [
+     "Calliope",
+     "Stanton",
+     32.6
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR5 L3",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR5 L4",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR5 L5",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR6 L1",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR6 L2",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR6 L3",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR6 L4",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR6 L5",
+     "Pyro",
+     26.8
+    ],
+    [
+     "Glaciem Ring",
+     "Nyx",
+     20.8
+    ],
+    [
+     "Keeger Belt",
+     "Nyx",
+     20.8
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     20.8
+    ],
+    [
+     "Terminus (Ring)",
+     "Pyro",
+     20.5
+    ],
+    [
+     "Yela (Ring)",
+     "Stanton",
+     20.5
+    ],
+    [
+     "ARC L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "Akiro Cluster",
+     "Pyro",
+     14.9
+    ],
+    [
+     "Aaron Halo",
+     "Stanton",
+     10.4
+    ]
+   ]
+  },
+  "Iron": {
+   "S": [
+    [
+     "Adir",
+     "Pyro",
+     43.5
+    ],
+    [
+     "Vatra",
+     "Pyro",
+     36.0
+    ],
+    [
+     "Bloom",
+     "Pyro",
+     35.0
+    ],
+    [
+     "Lyria",
+     "Stanton",
+     34.8
+    ],
+    [
+     "Magda",
+     "Stanton",
+     34.8
+    ],
+    [
+     "Pyro I",
+     "Pyro",
+     32.7
+    ],
+    [
+     "Calliope",
+     "Stanton",
+     32.7
+    ],
+    [
+     "Monox",
+     "Pyro",
+     32.6
+    ],
+    [
+     "microTech",
+     "Stanton",
+     32.6
+    ],
+    [
+     "Fuego",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR1 L3",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR1 L4",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR1 L5",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR2 L3",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR2 L4",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR2 L5",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR3 L3",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR3 L4",
+     "Pyro",
+     26.8
+    ],
+    [
+     "PYR3 L5",
+     "Pyro",
+     26.8
+    ],
+    [
+     "Vuur",
+     "Pyro",
+     26.8
+    ],
+    [
+     "Fairo",
+     "Pyro",
+     26.7
+    ],
+    [
+     "Pyro IV",
+     "Pyro",
+     25.7
+    ],
+    [
+     "Wala",
+     "Stanton",
+     25.7
+    ],
+    [
+     "Glaciem Ring",
+     "Nyx",
+     20.8
+    ],
+    [
+     "Terminus (Ring)",
+     "Pyro",
+     20.5
+    ],
+    [
+     "Yela (Ring)",
+     "Stanton",
+     20.5
+    ],
+    [
+     "ARC L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "Akiro Cluster",
+     "Pyro",
+     14.8
+    ],
+    [
+     "Aaron Halo",
+     "Stanton",
+     10.3
+    ]
+   ]
+  },
+  "Janalite": {
+   "H": [
+    [
+     "Bloom",
+     "Pyro",
+     2.0
+    ],
+    [
+     "Fuego",
+     "Pyro",
+     2.0
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     2.0
+    ],
+    [
+     "Calliope",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Clio",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Euterpe",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Lyria",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Wala",
+     "Stanton",
+     2.0
+    ],
+    [
+     "microTech",
+     "Stanton",
+     2.0
+    ]
+   ]
+  },
+  "Laranite": {
+   "S": [
+    [
+     "Adir",
+     "Pyro",
+     38.5
+    ],
+    [
+     "Fairo",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR3 L3",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR3 L4",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR3 L5",
+     "Pyro",
+     28.5
+    ],
+    [
+     "Pyro IV",
+     "Pyro",
+     28.5
+    ],
+    [
+     "ARC L1",
+     "Stanton",
+     28.5
+    ],
+    [
+     "ARC L2",
+     "Stanton",
+     28.5
+    ],
+    [
+     "ARC L4",
+     "Stanton",
+     28.5
+    ],
+    [
+     "HUR L1",
+     "Stanton",
+     28.5
+    ],
+    [
+     "HUR L2",
+     "Stanton",
+     28.5
+    ],
+    [
+     "HUR L4",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Lyria",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Wala",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Akiro Cluster",
+     "Pyro",
+     10.0
+    ],
+    [
+     "Bloom",
+     "Pyro",
+     10.0
+    ],
+    [
+     "Ignis",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR6 L1",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR6 L2",
+     "Pyro",
+     10.0
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     10.0
+    ],
+    [
+     "Vatra",
+     "Pyro",
+     10.0
+    ]
+   ]
+  },
+  "Lindinium": {
+   "S": [
+    [
+     "Glaciem Ring",
+     "Nyx",
+     10.0
+    ],
+    [
+     "Keeger Belt",
+     "Nyx",
+     10.0
+    ]
+   ]
+  },
+  "Ouratite": {
+   "S": [
+    [
+     "Terminus (Ring)",
+     "Pyro",
+     10.0
+    ],
+    [
+     "Aberdeen",
+     "Stanton",
+     10.0
+    ],
+    [
+     "Arial",
+     "Stanton",
+     10.0
+    ],
+    [
+     "Hurston",
+     "Stanton",
+     10.0
+    ],
+    [
+     "Yela (Ring)",
+     "Stanton",
+     10.0
+    ]
+   ]
+  },
+  "Quantainium": {
+   "S": [
+    [
+     "ARC L1",
+     "Stanton",
+     2.0
+    ],
+    [
+     "ARC L2",
+     "Stanton",
+     2.0
+    ],
+    [
+     "ARC L3",
+     "Stanton",
+     2.0
+    ],
+    [
+     "ARC L4",
+     "Stanton",
+     2.0
+    ],
+    [
+     "ARC L5",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Aaron Halo",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Aberdeen",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Arial",
+     "Stanton",
+     2.0
+    ],
+    [
+     "CRU L1",
+     "Stanton",
+     2.0
+    ],
+    [
+     "CRU L2",
+     "Stanton",
+     2.0
+    ],
+    [
+     "CRU L3",
+     "Stanton",
+     2.0
+    ],
+    [
+     "CRU L4",
+     "Stanton",
+     2.0
+    ],
+    [
+     "CRU L5",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Calliope",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Cellin",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Clio",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Daymar",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Euterpe",
+     "Stanton",
+     2.0
+    ],
+    [
+     "HUR L1",
+     "Stanton",
+     2.0
+    ],
+    [
+     "HUR L2",
+     "Stanton",
+     2.0
+    ],
+    [
+     "HUR L3",
+     "Stanton",
+     2.0
+    ],
+    [
+     "HUR L4",
+     "Stanton",
+     2.0
+    ],
+    [
+     "HUR L5",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Hurston",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Ita",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Lyria",
+     "Stanton",
+     2.0
+    ],
+    [
+     "MIC L1",
+     "Stanton",
+     2.0
+    ],
+    [
+     "MIC L2",
+     "Stanton",
+     2.0
+    ],
+    [
+     "MIC L3",
+     "Stanton",
+     2.0
+    ],
+    [
+     "MIC L4",
+     "Stanton",
+     2.0
+    ],
+    [
+     "MIC L5",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Magda",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Wala",
+     "Stanton",
+     2.0
+    ],
+    [
+     "Yela",
+     "Stanton",
+     2.0
+    ],
+    [
+     "microTech",
+     "Stanton",
+     2.0
+    ]
+   ]
+  },
+  "Quartz": {
+   "S": [
+    [
+     "Bloom",
+     "Pyro",
+     35.0
+    ],
+    [
+     "Daymar",
+     "Stanton",
+     34.7
+    ],
+    [
+     "Monox",
+     "Pyro",
+     32.7
+    ],
+    [
+     "microTech",
+     "Stanton",
+     32.7
+    ],
+    [
+     "Calliope",
+     "Stanton",
+     32.6
+    ],
+    [
+     "Vuur",
+     "Pyro",
+     26.8
+    ],
+    [
+     "Fuego",
+     "Pyro",
+     26.7
+    ],
+    [
+     "Cellin",
+     "Stanton",
+     25.7
+    ],
+    [
+     "Yela",
+     "Stanton",
+     25.7
+    ],
+    [
+     "CRU L3",
+     "Stanton",
+     23.9
+    ],
+    [
+     "HUR L5",
+     "Stanton",
+     23.9
+    ],
+    [
+     "MIC L1",
+     "Stanton",
+     23.9
+    ],
+    [
+     "MIC L2",
+     "Stanton",
+     23.9
+    ],
+    [
+     "MIC L5",
+     "Stanton",
+     23.9
+    ],
+    [
+     "Arial",
+     "Stanton",
+     22.0
+    ],
+    [
+     "ARC L1",
+     "Stanton",
+     17.8
+    ],
+    [
+     "ARC L2",
+     "Stanton",
+     17.8
+    ],
+    [
+     "ARC L4",
+     "Stanton",
+     17.8
+    ],
+    [
+     "HUR L1",
+     "Stanton",
+     17.8
+    ],
+    [
+     "HUR L2",
+     "Stanton",
+     17.8
+    ],
+    [
+     "HUR L4",
+     "Stanton",
+     17.8
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR6 L1",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR6 L2",
+     "Pyro",
+     14.9
+    ]
+   ]
+  },
+  "Riccite": {
+   "S": [
+    [
+     "Adir",
+     "Pyro",
+     10.0
+    ],
+    [
+     "Akiro Cluster",
+     "Pyro",
+     10.0
+    ],
+    [
+     "Bloom",
+     "Pyro",
+     10.0
+    ],
+    [
+     "Ignis",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR6 L1",
+     "Pyro",
+     10.0
+    ],
+    [
+     "PYR6 L2",
+     "Pyro",
+     10.0
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     10.0
+    ],
+    [
+     "Vatra",
+     "Pyro",
+     10.0
+    ]
+   ]
+  },
+  "Savrilium": {
+   "S": [
+    [
+     "Glaciem Ring",
+     "Nyx",
+     2.0
+    ],
+    [
+     "Keeger Belt",
+     "Nyx",
+     2.0
+    ]
+   ]
+  },
+  "Silicon": {
+   "S": [
+    [
+     "Daymar",
+     "Stanton",
+     69.5
+    ],
+    [
+     "Cellin",
+     "Stanton",
+     51.5
+    ],
+    [
+     "Yela",
+     "Stanton",
+     51.5
+    ],
+    [
+     "Ignis",
+     "Pyro",
+     36.0
+    ],
+    [
+     "Vatra",
+     "Pyro",
+     36.0
+    ],
+    [
+     "Bloom",
+     "Pyro",
+     35.0
+    ],
+    [
+     "Monox",
+     "Pyro",
+     32.7
+    ],
+    [
+     "microTech",
+     "Stanton",
+     32.7
+    ],
+    [
+     "Calliope",
+     "Stanton",
+     32.6
+    ],
+    [
+     "Fairo",
+     "Pyro",
+     26.8
+    ],
+    [
+     "Vuur",
+     "Pyro",
+     26.8
+    ],
+    [
+     "Fuego",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR5 L3",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR5 L4",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR5 L5",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR6 L1",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR6 L2",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR6 L3",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR6 L4",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR6 L5",
+     "Pyro",
+     26.7
+    ],
+    [
+     "CRU L3",
+     "Stanton",
+     23.9
+    ],
+    [
+     "HUR L5",
+     "Stanton",
+     23.9
+    ],
+    [
+     "MIC L1",
+     "Stanton",
+     23.9
+    ],
+    [
+     "MIC L2",
+     "Stanton",
+     23.9
+    ],
+    [
+     "MIC L5",
+     "Stanton",
+     23.9
+    ],
+    [
+     "Arial",
+     "Stanton",
+     22.0
+    ],
+    [
+     "ARC L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "Akiro Cluster",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     14.9
+    ],
+    [
+     "Aaron Halo",
+     "Stanton",
+     10.3
+    ]
+   ]
+  },
+  "Stileron": {
+   "S": [
+    [
+     "Akiro Cluster",
+     "Pyro",
+     2.0
+    ],
+    [
+     "Bloom",
+     "Pyro",
+     2.0
+    ],
+    [
+     "Monox",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR6 L1",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR6 L2",
+     "Pyro",
+     2.0
+    ],
+    [
+     "Pyro I",
+     "Pyro",
+     2.0
+    ],
+    [
+     "Pyro IV",
+     "Pyro",
+     2.0
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     2.0
+    ]
+   ]
+  },
+  "Taranite": {
+   "S": [
+    [
+     "PYR6 L1",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR6 L2",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR6 L3",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR6 L4",
+     "Pyro",
+     18.0
+    ],
+    [
+     "PYR6 L5",
+     "Pyro",
+     18.0
+    ],
+    [
+     "ARC L1",
+     "Stanton",
+     18.0
+    ],
+    [
+     "ARC L2",
+     "Stanton",
+     18.0
+    ],
+    [
+     "ARC L4",
+     "Stanton",
+     18.0
+    ],
+    [
+     "Cellin",
+     "Stanton",
+     18.0
+    ],
+    [
+     "Clio",
+     "Stanton",
+     18.0
+    ],
+    [
+     "Euterpe",
+     "Stanton",
+     18.0
+    ],
+    [
+     "HUR L2",
+     "Stanton",
+     18.0
+    ],
+    [
+     "Yela",
+     "Stanton",
+     18.0
+    ],
+    [
+     "Akiro Cluster",
+     "Pyro",
+     2.0
+    ],
+    [
+     "Bloom",
+     "Pyro",
+     2.0
+    ],
+    [
+     "Monox",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     2.0
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     2.0
+    ],
+    [
+     "Pyro I",
+     "Pyro",
+     2.0
+    ],
+    [
+     "Pyro IV",
+     "Pyro",
+     2.0
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     2.0
+    ]
+   ]
+  },
+  "Tin": {
+   "S": [
+    [
+     "Pyro I",
+     "Pyro",
+     65.3
+    ],
+    [
+     "Hurston",
+     "Stanton",
+     44.0
+    ],
+    [
+     "Clio",
+     "Stanton",
+     40.0
+    ],
+    [
+     "Euterpe",
+     "Stanton",
+     40.0
+    ],
+    [
+     "Ignis",
+     "Pyro",
+     36.0
+    ],
+    [
+     "Ita",
+     "Stanton",
+     34.8
+    ],
+    [
+     "Lyria",
+     "Stanton",
+     34.8
+    ],
+    [
+     "Monox",
+     "Pyro",
+     32.6
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR1 L3",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR1 L4",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR1 L5",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR2 L3",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR2 L4",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR2 L5",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR3 L3",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR3 L4",
+     "Pyro",
+     26.7
+    ],
+    [
+     "PYR3 L5",
+     "Pyro",
+     26.7
+    ],
+    [
+     "Wala",
+     "Stanton",
+     25.8
+    ],
+    [
+     "Pyro IV",
+     "Pyro",
+     25.7
+    ],
+    [
+     "Arial",
+     "Stanton",
+     22.0
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     20.8
+    ],
+    [
+     "Terminus (Ring)",
+     "Pyro",
+     20.5
+    ],
+    [
+     "Yela (Ring)",
+     "Stanton",
+     20.5
+    ],
+    [
+     "ARC L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "ARC L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "CRU L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "HUR L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L1",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L2",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L3",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L4",
+     "Stanton",
+     19.6
+    ],
+    [
+     "MIC L5",
+     "Stanton",
+     19.6
+    ],
+    [
+     "Akiro Cluster",
+     "Pyro",
+     14.9
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     14.8
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     14.8
+    ],
+    [
+     "PYR6 L1",
+     "Pyro",
+     14.8
+    ],
+    [
+     "PYR6 L2",
+     "Pyro",
+     14.8
+    ],
+    [
+     "Aaron Halo",
+     "Stanton",
+     10.3
+    ]
+   ]
+  },
+  "Titanium": {
+   "S": [
+    [
+     "Fuego",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L3",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L4",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L5",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L3",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L4",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L5",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L3",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L4",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L5",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L3",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L4",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L5",
+     "Pyro",
+     28.5
+    ],
+    [
+     "Terminus (Ring)",
+     "Pyro",
+     28.5
+    ],
+    [
+     "ARC L3",
+     "Stanton",
+     28.5
+    ],
+    [
+     "ARC L5",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Aberdeen",
+     "Stanton",
+     28.5
+    ],
+    [
+     "CRU L1",
+     "Stanton",
+     28.5
+    ],
+    [
+     "CRU L2",
+     "Stanton",
+     28.5
+    ],
+    [
+     "CRU L4",
+     "Stanton",
+     28.5
+    ],
+    [
+     "CRU L5",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Cellin",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Daymar",
+     "Stanton",
+     28.5
+    ],
+    [
+     "HUR L3",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Ita",
+     "Stanton",
+     28.5
+    ],
+    [
+     "MIC L3",
+     "Stanton",
+     28.5
+    ],
+    [
+     "MIC L4",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Yela",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Yela (Ring)",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Terminus",
+     "Pyro",
+     28.4
+    ],
+    [
+     "Vuur",
+     "Pyro",
+     28.4
+    ],
+    [
+     "Aaron Halo",
+     "Stanton",
+     28.4
+    ],
+    [
+     "Magda",
+     "Stanton",
+     28.4
+    ]
+   ]
+  },
+  "Torite": {
+   "S": [
+    [
+     "Glaciem Ring",
+     "Nyx",
+     28.5
+    ],
+    [
+     "Keeger Belt",
+     "Nyx",
+     28.5
+    ],
+    [
+     "Akiro Cluster",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR1 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR2 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR5 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR6 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "CRU L3",
+     "Stanton",
+     28.4
+    ],
+    [
+     "HUR L5",
+     "Stanton",
+     28.4
+    ],
+    [
+     "MIC L1",
+     "Stanton",
+     28.4
+    ],
+    [
+     "MIC L2",
+     "Stanton",
+     28.4
+    ],
+    [
+     "MIC L5",
+     "Stanton",
+     28.4
+    ]
+   ]
+  },
+  "Tungsten": {
+   "S": [
+    [
+     "Adir",
+     "Pyro",
+     28.5
+    ],
+    [
+     "Fairo",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR3 L1",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR3 L2",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR3 L3",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR3 L4",
+     "Pyro",
+     28.5
+    ],
+    [
+     "PYR3 L5",
+     "Pyro",
+     28.5
+    ],
+    [
+     "Pyro IV",
+     "Pyro",
+     28.5
+    ],
+    [
+     "ARC L1",
+     "Stanton",
+     28.5
+    ],
+    [
+     "ARC L2",
+     "Stanton",
+     28.5
+    ],
+    [
+     "ARC L4",
+     "Stanton",
+     28.5
+    ],
+    [
+     "HUR L1",
+     "Stanton",
+     28.5
+    ],
+    [
+     "HUR L2",
+     "Stanton",
+     28.5
+    ],
+    [
+     "HUR L4",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Lyria",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Wala",
+     "Stanton",
+     28.5
+    ],
+    [
+     "Glaciem Ring",
+     "Nyx",
+     10.0
+    ],
+    [
+     "Keeger Belt",
+     "Nyx",
+     10.0
+    ]
+   ]
+  },
+  "Carinite": {
+   "H": [
+    [
+     "Hathor-Höhlen über Aberdeen und Daymar (vom Laser freigelegt)",
+     "Stanton",
+     null
+    ]
+   ],
+   "R": [
+    [
+     "Hathor-Höhlen über Aberdeen und Daymar (vom Laser freigelegt)",
+     "Stanton",
+     null
+    ]
+   ]
+  },
+  "Jaclium": {
+   "H": [
+    [
+     "Hathor-Höhlen über Aberdeen und Daymar",
+     "Stanton",
+     null
+    ]
+   ]
+  },
+  "Saldynium": {
+   "H": [
+    [
+     "Hathor-Höhlen über Aberdeen und Daymar",
+     "Stanton",
+     null
+    ]
+   ]
+  },
+  "Sadaryx": {
+   "H": [
+    [
+     "QV Breaker Stations",
+     "Nyx",
+     null
+    ]
+   ]
+  }
+ }
+}

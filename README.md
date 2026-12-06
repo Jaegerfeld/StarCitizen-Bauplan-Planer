@@ -34,6 +34,7 @@ A single-file, offline HTML tool that lists **every craftable Star Citizen bluep
 ## Data & credits
 
 - Blueprints / recipes: **star-head.de**
+- Blueprint origin and, from 1.14.0, where each ore is mined: **Star Citizen game data** (`Game2.dcb` and object containers; `py werkzeuge/spieldaten/erze_bauen.py --patch <patch> --p4k "<…\StarCitizen\LIVE\Data.p4k>"`, rebuild on each patch and commit `erze_spiel.json`); four location-bound ores from the own guides
 - Item-type table: **SC-Deutsch-Launcher**
 - Owned-blueprint import format: SC-Deutsch-Launcher `sc_bp_erledigt.json`
 

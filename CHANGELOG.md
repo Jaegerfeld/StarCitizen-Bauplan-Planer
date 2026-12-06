@@ -2,6 +2,20 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.14.0] – 2026-12-07
+
+### Hinzugefügt
+- **Wo abbauen?** (Konzept „Erzvorkommen aus den Spieldaten“, Entscheidungen E1–E6 vom 07.12.2026). Unter jedem Material der Beschaffungsliste steht eine aufklappbare Zeile „⛏ Abbau“: Schiff, ROC oder Hand, dazu die Orte je System (Planeten, Monde, Lagrange-Punkte, Asteroidenfelder) mit dem Anteil der Gesteinsarten, die das Erz enthalten. Gleichwertige Lagrange-Punkte eines Planeten stehen zusammen („ARC L1–5“). 35 der 36 Materialien haben einen Ort; Pressurized Ice ist kein Abbau-Erz.
+- Das neue Skript `werkzeuge/spieldaten/erze_bauen.py` liest die Lagerstätten und Gesteine aus `Game2.dcb` und ihre Orte aus den Objektcontainern in `Data.p4k`. Es schreibt `erze_spiel.json` (Patch 4.10.3: 45 Lagerstätten, 80 Orte, 37 Erze).
+- Carinite, Jaclium, Saldynium und Sadaryx stehen in keinem Objektcontainer; sie kommen von Hand aus den eigenen Guides (Hathor OLP, QV Breaker Stations) und sind als „eigener Guide“ gekennzeichnet.
+- Passt der Patch der Datei nicht zum Spielstand des Handels-Planers, nutzt der Bau sie trotzdem und warnt.
+
+### Bekannt
+- Die Zahl ist eine Häufigkeit unter den Gesteinen, keine Fundmenge und keine Qualität. Qualitätsverteilungen je System folgen später (E4).
+- Zwei Lagerstätten (`HPP_Lagrange_G`, `HPP_Lagrange_Occupied`) hängen an keinem festen Ort und fehlen.
+- „Terminus (Ring)“: Der Container von Terminus nennt die Lagerstätte des Yela-Rings; ob Terminus denselben Ring trägt, ist nicht im Spiel geprüft.
+- Geprüft im Browser (DE, EN), nicht im Spiel.
+
 ## [1.13.2] – 2026-12-06
 
 ### Geändert

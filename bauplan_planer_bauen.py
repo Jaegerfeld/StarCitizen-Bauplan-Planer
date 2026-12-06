@@ -61,6 +61,10 @@ BLUEPRINT_URL = "https://api.star-head.de/blueprint"
 HERE = Path(__file__).parent
 #: Where blueprints come from, from the game data (werkzeuge/spieldaten/bauplan_quellen_bauen.py).
 QUELLEN = HERE / "bauplan_quellen.json"
+#: Where each ore is mined, from the game data (werkzeuge/spieldaten/erze_bauen.py).
+ERZE = HERE / "erze_spiel.json"
+#: Game version of the trade planner next door; erze_spiel.json is compared with it (E3).
+HANDELS_VERSION = HERE.parent / "StarCitizen-Handels-Planer" / "version.py"
 #: The generated offline page.
 OUT_HTML = HERE / "SC_Bauplan_Planer.html"
 #: The same data set as a separate file (plus image cache) for the in-app refresh.
@@ -507,6 +511,39 @@ def attach_sources(entries: list[dict]) -> tuple[list, dict, str]:
     return groups, q.get("main", {}), q.get("stand", "")
 
 
+def ore_key(name: str) -> str:
+    """Matching key of a material or ore name (the page uses the same rule in oreKey)."""
+    s = re.sub(r"\s*\((ore|raw|r)\)", "", name.strip().lower())
+    return re.sub(r"^raw\s+", "", s).replace("aluminium", "aluminum").strip()
+
+
+def attach_ores() -> tuple[dict, str, str]:
+    """
+    Load erze_spiel.json: where each ore is mined (decisions E1–E6, 07.12.2026).
+
+    Places are kept per mining kind (S ship, R ROC, H hand) as ``[place, system, weight]``;
+    weight is the share of rock types at the place that contain the ore, ``None`` for the
+    hand-kept location-bound ores. If the file's patch differs from the trade planner's
+    PATCH, the file is used anyway and the build warns (E3).
+
+    Returns:
+        (ore key -> {"n": name, "m": {kind: places}}, data stand, patch of the file).
+    """
+    if not ERZE.exists():
+        print("  Hinweis: erze_spiel.json fehlt – keine Abbau-Orte.")
+        return {}, "", ""
+    e = json.loads(ERZE.read_text(encoding="utf-8"))
+    patch = e.get("patch", "")
+    if HANDELS_VERSION.exists():
+        m = re.search(r'^PATCH\s*=\s*"([^"]+)"', HANDELS_VERSION.read_text(encoding="utf-8"), re.M)
+        if m and m.group(1).split("-")[0] != patch:
+            print(f"  WARNUNG: erze_spiel.json ist für Patch {patch}, das Spiel steht auf {m.group(1)} "
+                  "– Datei wird trotzdem genutzt; erze_bauen.py neu laufen lassen.")
+    out = {ore_key(n): {"n": n, "m": m} for n, m in e.get("erze", {}).items()}
+    print(f"  Abbau-Orte aus den Spieldaten: {len(out)} Erze (Patch {patch}, Stand {e.get('stand', '')}).")
+    return out, e.get("stand", ""), patch
+
+
 def build_data() -> dict:
     """
     Fetch all blueprints and reduce them to the lean app schema.
@@ -570,11 +607,16 @@ def build_data() -> dict:
     mats = {c["n"] for x in out for c in x["costs"]}
     print(f"  {len(out)} Baupläne mit Rezept, {n_src} mit Quelle, {len(mats)} Materialien.")
     img_cache = attach_images(out)
+    erz, erz_stand, erz_patch = attach_ores()
+    print(f"  Materialien mit Abbau-Ort: {sum(1 for m in mats if ore_key(m) in erz)} von {len(mats)}.")
     return {
         "blueprints": out,
         "qg": qg,
         "qmain": qmain,
         "qstand": qstand,
+        "erz": erz,
+        "erzStand": erz_stand,
+        "erzPatch": erz_patch,
         "imgCache": img_cache,
         "classOrder": CLASS_ORDER,
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
@@ -729,6 +771,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   table.mat td.need{color:var(--accent2)}
   table.mat td.done{color:var(--ok)}
   .invpl{font-size:11.5px;color:var(--muted);margin-top:2px}.invnq{color:var(--accent2)}
+  table.mat details.mine{font-size:12px;color:var(--muted);margin-top:2px}
+  table.mat details.mine summary{cursor:pointer;list-style:none;min-height:24px;display:flex;align-items:center}
+  table.mat details.mine summary::-webkit-details-marker{display:none}
+  table.mat details.mine summary::before{content:'▸\00a0';}
+  table.mat details.mine[open] summary::before{content:'▾\00a0';}
+  table.mat details.mine .mk{margin:3px 0 0 14px}
+  table.mat details.mine .mk b{color:var(--ink)}
+  table.mat details.mine .mhint{margin:4px 0 0 14px;font-style:italic}
   .invsw{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin:0 0 6px;min-height:24px;cursor:pointer}
   .qbadge{font-size:10px;color:var(--accent2);border:1px solid var(--accent2);border-radius:10px;padding:0 5px;margin-left:5px}
   .warnbar{background:rgba(179,69,47,.12);color:var(--bad);border:1px solid var(--bad);border-radius:8px;padding:7px 10px;font-size:13px;margin-bottom:8px}
@@ -880,7 +930,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <footer>
-    <p><span class="de">Daten: star-head.de (Baupläne/Rezepte) · Herkunft: Spieldaten von Star Citizen (Aufträge und Bauplan-Pools, Game2.dcb) · Kategorien: SC-Deutsch-Launcher-Typen. Erworbene Baupläne per SCDL-Export (<code>sc_bp_erledigt.json</code>). Rezepte patch-abhängig.</span><span class="en">Data: star-head.de (blueprints/recipes) · origin: Star Citizen game data (contracts and blueprint pools, Game2.dcb) · categories from SC-Deutsch-Launcher types. Owned blueprints via SCDL export (<code>sc_bp_erledigt.json</code>). Recipes patch-dependent.</span></p>
+    <p><span class="de">Daten: star-head.de (Baupläne/Rezepte) · Herkunft und Abbau-Orte: Spieldaten von Star Citizen (Aufträge, Bauplan-Pools, Lagerstätten; Game2.dcb und Objektcontainer) · Kategorien: SC-Deutsch-Launcher-Typen. Erworbene Baupläne per SCDL-Export (<code>sc_bp_erledigt.json</code>). Rezepte patch-abhängig.</span><span class="en">Data: star-head.de (blueprints/recipes) · origin and mining places: Star Citizen game data (contracts, blueprint pools, deposits; Game2.dcb and object containers) · categories from SC-Deutsch-Launcher types. Owned blueprints via SCDL export (<code>sc_bp_erledigt.json</code>). Recipes patch-dependent.</span></p>
     <p><span class="de">Bilder: <a href="https://starcitizen.tools/" target="_blank" rel="noopener">Star Citizen Wiki</a> und <a href="https://star-citizen.wiki/" target="_blank" rel="noopener">deutsches Star-Citizen-Wiki</a> (verlinkt, werden beim Ansehen von dort geladen) und eigene Aufnahmen · Spielinhalte © Cloud Imperium Games. Ohne Internet bleiben die Kacheln ohne Bild.</span><span class="en">Images: <a href="https://starcitizen.tools/" target="_blank" rel="noopener">Star Citizen Wiki</a> and the <a href="https://star-citizen.wiki/" target="_blank" rel="noopener">German Star Citizen wiki</a> (linked, loaded from there when viewed) and own captures · game content © Cloud Imperium Games. Offline, tiles show no images.</span></p>
     <p><span id="footStat"></span> · <span class="de">This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved. Alle Angaben ohne Gewähr.</span><span class="en">This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved. No guarantee.</span> · <a href="https://github.com/Jaegerfeld/StarCitizen-Bauplan-Planer/blob/main/QUELLEN.md" target="_blank" rel="noopener"><span class="de">alle Quellen</span><span class="en">all sources</span></a></p>
   </footer>
@@ -904,6 +954,7 @@ let CUR_GEN=RAW.generated||'';
 /* ---------- i18n ---------- */
 const I18N={
   de:{ownAll:'alle',ownYes:'nur erworben',ownNo:'nur nicht erworben',sortName:'Name A–Z',sortMats:'wenigste Materialien',
+    mine:'Abbau',mineS:'Schiff',mineR:'ROC',mineH:'Hand',mineGuide:'eigener Guide',mineMore:n=>`+${n} weitere`,mineHint:'Zahl = Anteil der Gesteinsarten am Ort, die das Erz enthalten – keine Fundmenge. Aus den Spieldaten; im Spiel gegenprüfen.',
     src:'Quelle',srcNone:'Quelle unbekannt',qFrom:'ab',qNoMin:'ohne Mindeststufe',qNoOrg:'ohne Organisation',qUnl:'freigeschaltet',qLeft:n=>`noch ≈ ${n} XP`,qCal:'laut letztem Abgleich',qJobs:n=>n===1?'1 Auftrag':`${n} Aufträge`,qPool:n=>`1 von ${n} im Pool`,qChance:p=>`${p} % Bauplan-Chance`,qMore:n=>`+${n} weitere`,qSh:'laut star-head – in den Spieldaten nicht gefunden',qHint:'Ein Auftrag gibt einen Bauplan aus seinem Pool. Ob schon gelernte ausgenommen sind, ist nicht geprüft.',mat:'Material',need:'benötigt',left:'noch',inv:'Inventar',invUse:'Inventar einbeziehen',merkUse:'Fehlendes als Merker',merkTip:'Was noch fehlt, steht im Cockpit unter „Zu erledigen“ und am günstigsten Kaufort im Fracht-Logbuch. Die Merker folgen der Liste von selbst; abgehakte bleiben abgehakt.',invNoQ:n=>`+${n} ohne Qualität`,invTip:'Bestand aus dem Inventar des Handels-Planers bzw. Cockpits (Fracht → Inventar). Ressourcen zählen, wenn ihr Qualitätsband die Mindestqualität erreicht.',allClass:'alle Kategorien',allSub:'alle Unterkategorien',allSize:'alle Größen',allGrade:'alle Grade',allKls:'alle Klassen',
     selEmpty:'Noch keine Baupläne gewählt – im Katalog „+" klicken.',matEmpty:'Wähle Baupläne, um den Materialbedarf zu sehen.',
     owned:'erworben',added:'hinzugefügt',copied:'in Zwischenablage kopiert',have:'Bestand',
@@ -916,6 +967,7 @@ const I18N={
     onlySelHidden:n=>`Die übrigen Filter blenden ${n} gewählte(n) Bauplan/Baupläne aus.`,resetFilters:'Filter zurücksetzen',msClear:'Auswahl löschen (alle)',searchPh:'Suchen … (Name / Material)',
     imgWiki:'Bild: Star Citizen Wiki (starcitizen.tools) · © CIG',imgWikiDe:'Bild: deutsches Star-Citizen-Wiki (star-citizen.wiki) · © CIG',imgOwn:'Bild: eigene Aufnahme · © CIG'},
   en:{ownAll:'all',ownYes:'owned only',ownNo:'not owned only',sortName:'Name A–Z',sortMats:'fewest materials',
+    mine:'Mining',mineS:'ship',mineR:'ROC',mineH:'hand',mineGuide:'own guide',mineMore:n=>`+${n} more`,mineHint:'Number = share of rock types at the place that contain the ore – not a yield. From the game data; verify in game.',
     src:'Source',srcNone:'source unknown',qFrom:'from',qNoMin:'no minimum rank',qNoOrg:'no organisation',qUnl:'unlocked',qLeft:n=>`≈ ${n} XP to go`,qCal:'as of the last alignment',qJobs:n=>n===1?'1 contract':`${n} contracts`,qPool:n=>`1 of ${n} in the pool`,qChance:p=>`${p} % blueprint chance`,qMore:n=>`+${n} more`,qSh:'according to star-head – not found in the game data',qHint:'A contract gives one blueprint from its pool. Whether blueprints you already know are left out is not verified.',mat:'Material',need:'need',left:'left',inv:'Inventory',invUse:'Include inventory',merkUse:'Missing as reminders',merkTip:'What is still missing appears in the cockpit under “To do” and at the cheapest buy place in the cargo ledger. The reminders follow the list by themselves; ticked ones stay ticked.',invNoQ:n=>`+${n} without quality`,invTip:'Stock from the inventory of the trade planner or cockpit (Cargo → Inventory). Resources count when their quality band reaches the minimum quality.',allClass:'all categories',allSub:'all subcategories',allSize:'all sizes',allGrade:'all grades',allKls:'all classes',
     selEmpty:'No blueprints selected yet – click “+” in the catalog.',matEmpty:'Select blueprints to see the material needs.',
     owned:'owned',added:'added',copied:'copied to clipboard',have:'stock',
@@ -935,7 +987,8 @@ let LANG=(load(LS.lang)==='en')?'en':'de';
 function t(k){return I18N[LANG][k];}
 
 /* ---------- state ---------- */
-let BP=[], CLASS_ORDER=[], SUBS={}, MATS=[], SIZES=[], GRADES=[], KLS=[], QG=[], QMAIN={};
+let BP=[], CLASS_ORDER=[], SUBS={}, MATS=[], SIZES=[], GRADES=[], KLS=[], QG=[], QMAIN={}, ERZ={};
+const MOPEN=new Set();   // materials whose mining places are unfolded (kept while the page is open)
 const QOPEN=new Set();   // blueprints whose origin list is unfolded (kept while the page is open)
 const GRADE_RANK={A:0,B:1,C:2,D:3};
 // Inventory of the trade planner / cockpit (same origin): English name, count in cSCU, quality band, place.
@@ -991,7 +1044,7 @@ function specOf(desc){desc=String(desc||'').replace(/\\n/g,'\n').replace(/ /g,'
 // Load a data set: build the search text per blueprint, mark default-granted ones as owned
 // (until an SCDL import exists) and derive the filter value lists and status lines.
 function ingest(raw){
-  QG=raw.qg||[]; QMAIN=raw.qmain||{};
+  QG=raw.qg||[]; QMAIN=raw.qmain||{}; ERZ=raw.erz||{};
   BP=(raw.blueprints||[]).map(b=>{
     const s=(b.name+' '+(b.cls||'')+' '+(b.sub||'')+' '+(CAT_EN[b.cls]||'')+' '+(CAT_EN[b.sub]||'')+' '+(b.sz?'s'+b.sz:'')+' '+(b.gr||'')+' '+(b.kl||'')+' '+b.costs.map(c=>c.n).join(' ')).toLowerCase();
     return Object.assign({},b,{_s:s});
@@ -1225,6 +1278,26 @@ function aggregate(){
   }
   return Object.values(agg).sort((a,b)=>b.q-a.q||a.n.localeCompare(b.n));
 }
+// Matching key of a material name (same rule as ore_key in bauplan_planer_bauen.py).
+function oreKey(n){return String(n).trim().toLowerCase().replace(/\s*\((ore|raw|r)\)/g,'').replace(/^raw\s+/,'').replace('aluminium','aluminum').trim();}
+const SYS_ORDER=['Stanton','Pyro','Nyx'];
+// Where a material is mined (E1, 07.12.2026): folded line with the best places, unfolded per mining kind and system.
+function mineLine(n){
+  const e=ERZ[oreKey(n)]; if(!e) return '';
+  const kinds=['S','R','H'].filter(k=>(e.m[k]||[]).length);
+  const best=[]; for(const p of kinds.flatMap(k=>e.m[k]).sort((a,b)=>(b[2]??-1)-(a[2]??-1))) if(!best.includes(p[0])) best.push(p[0]);
+  const all=new Set(kinds.flatMap(k=>e.m[k].map(p=>p[0])));
+  const sum=`⛏ ${t('mine')} (${kinds.map(k=>t('mine'+k)).join(' · ')}): ${best.slice(0,3).map(esc).join(', ')}${all.size>3?' '+t('mineMore')(all.size-3):''}`;
+  const pct=w=>`${String(w).replace('.',LANG==='de'?',':'.')} %`;
+  const body=kinds.map(k=>{const bySys={}, lp={};
+    for(const [pl,sy,w] of e.m[k]){const m=/^(\S+) L(\d)$/.exec(pl);
+      if(m&&w!=null){const key=sy+'|'+m[1]+'|'+w; if(!lp[key]){lp[key]=[]; (bySys[sy]=bySys[sy]||[]).push(lp[key]);} lp[key].push(m[2]); lp[key].label=m[1]; lp[key].w=w; continue;}
+      (bySys[sy]=bySys[sy]||[]).push(w==null?`${esc(pl)} (${t('mineGuide')})`:`${esc(pl)} ${pct(w)}`);}
+    for(const sy in bySys) bySys[sy]=bySys[sy].map(x=>{if(typeof x==='string') return x; const n=x.map(Number).sort();
+      const run=n.length>2&&n[n.length-1]-n[0]===n.length-1; return `${esc(x.label)} L${run?n[0]+'–'+n[n.length-1]:n.join('·')} ${pct(x.w)}`;});
+    return `<div class="mk"><b>${t('mine'+k)}</b> – ${Object.entries(bySys).sort((a,b)=>SYS_ORDER.indexOf(a[0])-SYS_ORDER.indexOf(b[0])).map(([sy,l])=>`${esc(sy)}: ${l.join(', ')}`).join(' · ')}</div>`;}).join('');
+  return `<details class="mine" data-m="${esc(n)}"${MOPEN.has(n)?' open':''}><summary>${sum}</summary>${body}<div class="mhint">${t('mineHint')}</div></details>`;
+}
 // Draw the procurement table; the remaining column appears only when stock is entered.
 function renderMats(){
   const rows=aggregate();
@@ -1244,7 +1317,7 @@ function renderMats(){
   for(const r of rows){
     const iv=inv.get(r.n+'|'+r.mq)||{got:0,noq:0,pl:[]}, have=(STOCK[r.n]||0)+iv.got, leftv=Math.max(0,r.q-have);
     const pl=iv.pl.length||iv.noq?`<div class="invpl">${iv.pl.map(([l,n])=>`${esc(l)} ${n.toLocaleString()}`).join(' · ')}${iv.noq?`${iv.pl.length?' · ':''}<span class="invnq">${t('invNoQ')(iv.noq.toLocaleString())}</span>`:''}</div>`:'';
-    h+=`<tr><td>${esc(r.n)}${r.mq>0?`<span class="qbadge">Q≥${r.mq}</span>`:''}${pl}</td><td class="num">${r.q.toLocaleString()}</td>`;
+    h+=`<tr><td>${esc(r.n)}${r.mq>0?`<span class="qbadge">Q≥${r.mq}</span>`:''}${pl}${mineLine(r.n)}</td><td class="num">${r.q.toLocaleString()}</td>`;
     if(hasInv)h+=`<td class="num">${iv.got?iv.got.toLocaleString():'–'}</td>`;
     if(hasStock)h+=`<td class="num ${leftv>0?'need':'done'}">${leftv>0?leftv.toLocaleString():'✓'}</td>`;
     h+='</tr>'; if(leftv>0) gaps.push({n:r.n,mq:r.mq,left:leftv});
@@ -1343,6 +1416,7 @@ function syncMoreN(){const n=['fSize','fGrade','fKls'].reduce((a,k)=>a+(MS[k]&&M
 onlySelBtn.addEventListener('click',()=>{ONLY_SEL=!ONLY_SEL;save(LS.onlySel,ONLY_SEL);renderCap=150;renderList();});
 listEl.addEventListener('click',e=>{if(e.target.closest('#resetF'))resetFilters();});
 listEl.addEventListener('toggle',e=>{const d=e.target; if(d.dataset&&d.dataset.q!=null){if(d.open) QOPEN.add(d.dataset.q); else QOPEN.delete(d.dataset.q);}},true);
+document.getElementById('matBody').addEventListener('toggle',e=>{const d=e.target; if(d.dataset&&d.dataset.m!=null){if(d.open) MOPEN.add(d.dataset.m); else MOPEN.delete(d.dataset.m);}},true);
 listEl.addEventListener('click',e=>{
   if(e.target.id==='moreBtn'){renderCap+=200;renderList();return;}
   const add=e.target.closest('.addbtn'); if(add){const row=add.closest('.bp');addSel(row.dataset.nm,parseInt(row.querySelector('input').value,10)||1);}
