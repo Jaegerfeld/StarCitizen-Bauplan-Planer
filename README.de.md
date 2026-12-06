@@ -11,7 +11,7 @@ Ein Standalone-HTML-Tool (offline lauffähig), das **alle craftbaren Star-Citize
 - **Zweistufiger Kategoriefilter mit Mehrfachauswahl:** Klasse (Rüstung, Helme, FPS-Waffen, Schiffswaffen, Schiffskomponenten, Werkzeuge …) → abhängige Unterklasse (Leichte/Schwere Rüstung, Pistole, Gewehr …); ebenso Größe, Grade und Klasse – jeweils mehrere Werte ankreuzbar.
 - **Erworben-Filter:** nach dem Import der eigenen Liste nur erworbene / nicht erworbene Baupläne zeigen.
 - **Nur ausgewählte:** Schalter in der Filterleiste zeigt nur die gewählten Baupläne; die übrigen Filter gelten weiter.
-- **Bilder in den Kacheln:** Vorschaubilder aus dem [Star Citizen Wiki](https://starcitizen.tools/) (verlinkt, © CIG), eigene Aufnahmen im Ordner `bilder/` haben Vorrang – Format siehe [`bilder/LIESMICH.md`](bilder/LIESMICH.md). Offline bleiben die Kacheln ohne Bild.
+- **Bilder in den Kacheln:** Vorschaubilder aus dem [Star Citizen Wiki](https://starcitizen.tools/) und dem [deutschen Star-Citizen-Wiki](https://star-citizen.wiki/) (verlinkt, Bilder und Spielinhalte © CIG), eigene Aufnahmen im Ordner `bilder/` haben Vorrang – Format siehe [`bilder/LIESMICH.md`](bilder/LIESMICH.md). Offline bleiben die Kacheln ohne Bild.
 - **Beschaffungsliste:** Materialbedarf über die Auswahl summiert, abzüglich Bestand („noch benötigt"); Export als Text/CSV, Zustand als JSON.
 - **SCDL-Import (Zugabe):** erworbene Baupläne aus dem [SC-Deutsch-Launcher](https://sc-deutsch.de) (`sc_bp_erledigt.json`) einlesen und markieren.
 - Zweisprachig (DE/EN), Hell/Dunkel, localStorage-Persistenz.
@@ -33,10 +33,12 @@ Ein Standalone-HTML-Tool (offline lauffähig), das **alle craftbaren Star-Citize
 ## Daten & Credits
 
 - Baupläne / Rezepte: **star-head.de**
+- Herkunft der Baupläne: **Spieldaten von Star Citizen** (`Game2.dcb`, nur Zahlen, Kennungen und Namen)
+- Bildadressen: **Star Citizen Wiki API**, Bilder aus den Wikis (© CIG)
 - Item-Typ-Tabelle: **SC-Deutsch-Launcher**
 - Import-Format der erworbenen Baupläne: SC-Deutsch-Launcher `sc_bp_erledigt.json`
 
-Rezepte und Preise sind patch-abhängig. Inoffizielles Fan-Tool, nicht mit Cloud Imperium Games verbunden. Star Citizen® ist eine Marke von CIG.
+Rezepte und Preise sind patch-abhängig. Inoffizielle Fan-Seite, nicht mit Cloud Imperium Games verbunden. Star Citizen® ist eine Marke von CIG. Alle Quellen mit Bedingungen: [QUELLEN.md](QUELLEN.md).
 
 ## Lizenz
 

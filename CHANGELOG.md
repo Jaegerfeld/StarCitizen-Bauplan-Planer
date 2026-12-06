@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.13.1] – 2026-12-06
+
+### Geändert
+- Quellenangaben nachgezogen: neue Datei `QUELLEN.md` (Daten, Bilder, Schriften); README nennt Spieldaten und Wiki-API. Fuß mit Fan-Hinweis im Wortlaut der RSI-Nutzungsbedingungen und Link auf die Quellen.
+- Bildhinweis: Die 78 Bilder aus dem deutschen Star-Citizen-Wiki tragen jetzt dessen Namen statt „starcitizen.tools“; Bilder und Spielinhalte bleiben © CIG.
+
 ## [1.13.0] – 2026-12-06
 
 ### Hinzugefügt
