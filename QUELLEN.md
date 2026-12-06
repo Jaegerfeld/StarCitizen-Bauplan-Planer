@@ -30,10 +30,14 @@ Zur Einordnung: Das Wiki führt viele dieser Dateien als „Own work“ unter CC
 
 ## Marke und Fan-Hinweis
 
-Inoffizielle Fan-Seite, nicht mit Cloud Imperium Games verbunden (Hinweis nach Abschnitt XIII der [RSI-Nutzungsbedingungen](https://robertsspaceindustries.com/en/tos), Stand 30.10.2026). Star Citizen® ist eine Marke von Cloud Imperium Games. Kostenlos, ohne Werbung, ohne Gebühren.
+Hinweis im Wortlaut, den CIG für Fan-Werke vorgibt (Fankit Agreement, Ziff. 2.7):
+
+> This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved.
+
+Kostenlos, ohne Werbung, ohne Gebühren. Die Tools nutzen kein Material aus dem Fankit; Spielbilder sind von CIG geduldet, eine ausdrückliche Erlaubnis gibt es dafür nicht (Einschätzung, siehe RSI-Nutzungsbedingungen Abschnitt XIII).
 
 ---
 
 ## English
 
-Third-party data is fetched **at build time** and baked into the page: star-head.de, Star Citizen game data (blueprint origin), the Star Citizen Wiki API (image addresses) and the SC-Deutsch-Launcher item types. Terms of use of these sources were not checked. Images come from the Star Citizen Wiki (starcitizen.tools and the German star-citizen.wiki); images and game content © CIG. Many of these files are labelled CC BY-SA or CC0 “own work” on the wiki; we assume a bare screenshot or cut-out gives the uploader no rights of their own (assessment, not legal advice). Run-time downloads: Google Fonts (OFL). This is an unofficial Fansite, not affiliated with Cloud Imperium Games; Star Citizen® is a trademark of CIG; game content © CIG. Free, no ads, no fees.
+Third-party data is fetched **at build time** and baked into the page: star-head.de, Star Citizen game data (blueprint origin), the Star Citizen Wiki API (image addresses) and the SC-Deutsch-Launcher item types. Terms of use of these sources were not checked. Images come from the Star Citizen Wiki (starcitizen.tools and the German star-citizen.wiki); images and game content © CIG. Many of these files are labelled CC BY-SA or CC0 “own work” on the wiki; we assume a bare screenshot or cut-out gives the uploader no rights of their own (assessment, not legal advice). Run-time downloads: Google Fonts (OFL). This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved. Free, no ads, no fees; no Fankit material is used.
