@@ -881,8 +881,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   <footer>
     <p><span class="de">Daten: star-head.de (Baupläne/Rezepte) · Herkunft: Spieldaten von Star Citizen (Aufträge und Bauplan-Pools, Game2.dcb) · Kategorien: SC-Deutsch-Launcher-Typen. Erworbene Baupläne per SCDL-Export (<code>sc_bp_erledigt.json</code>). Rezepte patch-abhängig.</span><span class="en">Data: star-head.de (blueprints/recipes) · origin: Star Citizen game data (contracts and blueprint pools, Game2.dcb) · categories from SC-Deutsch-Launcher types. Owned blueprints via SCDL export (<code>sc_bp_erledigt.json</code>). Recipes patch-dependent.</span></p>
-    <p><span class="de">Bilder: <a href="https://starcitizen.tools/" target="_blank" rel="noopener">Star Citizen Wiki</a> (verlinkt, werden beim Ansehen von dort geladen) und eigene Aufnahmen · Spielinhalte © Cloud Imperium Games. Ohne Internet bleiben die Kacheln ohne Bild.</span><span class="en">Images: <a href="https://starcitizen.tools/" target="_blank" rel="noopener">Star Citizen Wiki</a> (linked, loaded from there when viewed) and own captures · game content © Cloud Imperium Games. Offline, tiles show no images.</span></p>
-    <p><span id="footStat"></span> · <span class="de">Inoffiziell, nicht mit CIG verbunden. Alle Angaben ohne Gewähr.</span><span class="en">Unofficial, not affiliated with CIG. No guarantee.</span></p>
+    <p><span class="de">Bilder: <a href="https://starcitizen.tools/" target="_blank" rel="noopener">Star Citizen Wiki</a> und <a href="https://star-citizen.wiki/" target="_blank" rel="noopener">deutsches Star-Citizen-Wiki</a> (verlinkt, werden beim Ansehen von dort geladen) und eigene Aufnahmen · Spielinhalte © Cloud Imperium Games. Ohne Internet bleiben die Kacheln ohne Bild.</span><span class="en">Images: <a href="https://starcitizen.tools/" target="_blank" rel="noopener">Star Citizen Wiki</a> and the <a href="https://star-citizen.wiki/" target="_blank" rel="noopener">German Star Citizen wiki</a> (linked, loaded from there when viewed) and own captures · game content © Cloud Imperium Games. Offline, tiles show no images.</span></p>
+    <p><span id="footStat"></span> · <span class="de">Inoffizielle Fan-Seite, nicht mit Cloud Imperium Games verbunden. Star Citizen® ist eine Marke von CIG. Alle Angaben ohne Gewähr.</span><span class="en">This is an unofficial Fansite, not affiliated with Cloud Imperium Games. Star Citizen® is a trademark of CIG. No guarantee.</span> · <a href="https://github.com/Jaegerfeld/StarCitizen-Bauplan-Planer/blob/main/QUELLEN.md" target="_blank" rel="noopener"><span class="de">alle Quellen</span><span class="en">all sources</span></a></p>
   </footer>
 </div>
 
@@ -914,7 +914,7 @@ const I18N={
     results:'Treffer',more:n=>`… ${n} weitere anzeigen`,
     onlySel:'nur ausgewählte',onlySelTip:'Katalog auf die gewählten Baupläne beschränken (andere Filter gelten weiter)',
     onlySelHidden:n=>`Die übrigen Filter blenden ${n} gewählte(n) Bauplan/Baupläne aus.`,resetFilters:'Filter zurücksetzen',msClear:'Auswahl löschen (alle)',searchPh:'Suchen … (Name / Material)',
-    imgWiki:'Bild: Star Citizen Wiki (starcitizen.tools) · © CIG',imgOwn:'Bild: eigene Aufnahme · © CIG'},
+    imgWiki:'Bild: Star Citizen Wiki (starcitizen.tools) · © CIG',imgWikiDe:'Bild: deutsches Star-Citizen-Wiki (star-citizen.wiki) · © CIG',imgOwn:'Bild: eigene Aufnahme · © CIG'},
   en:{ownAll:'all',ownYes:'owned only',ownNo:'not owned only',sortName:'Name A–Z',sortMats:'fewest materials',
     src:'Source',srcNone:'source unknown',qFrom:'from',qNoMin:'no minimum rank',qNoOrg:'no organisation',qUnl:'unlocked',qLeft:n=>`≈ ${n} XP to go`,qCal:'as of the last alignment',qJobs:n=>n===1?'1 contract':`${n} contracts`,qPool:n=>`1 of ${n} in the pool`,qChance:p=>`${p} % blueprint chance`,qMore:n=>`+${n} more`,qSh:'according to star-head – not found in the game data',qHint:'A contract gives one blueprint from its pool. Whether blueprints you already know are left out is not verified.',mat:'Material',need:'need',left:'left',inv:'Inventory',invUse:'Include inventory',merkUse:'Missing as reminders',merkTip:'What is still missing appears in the cockpit under “To do” and at the cheapest buy place in the cargo ledger. The reminders follow the list by themselves; ticked ones stay ticked.',invNoQ:n=>`+${n} without quality`,invTip:'Stock from the inventory of the trade planner or cockpit (Cargo → Inventory). Resources count when their quality band reaches the minimum quality.',allClass:'all categories',allSub:'all subcategories',allSize:'all sizes',allGrade:'all grades',allKls:'all classes',
     selEmpty:'No blueprints selected yet – click “+” in the catalog.',matEmpty:'Select blueprints to see the material needs.',
@@ -926,7 +926,7 @@ const I18N={
     results:'results',more:n=>`… show ${n} more`,
     onlySel:'selected only',onlySelTip:'Limit the catalog to your selected blueprints (other filters still apply)',
     onlySelHidden:n=>`The other filters hide ${n} selected blueprint(s).`,resetFilters:'Reset filters',msClear:'Clear selection (all)',searchPh:'Search … (name / material)',
-    imgWiki:'Image: Star Citizen Wiki (starcitizen.tools) · © CIG',imgOwn:'Image: own capture · © CIG'}
+    imgWiki:'Image: Star Citizen Wiki (starcitizen.tools) · © CIG',imgWikiDe:'Image: German Star Citizen wiki (star-citizen.wiki) · © CIG',imgOwn:'Image: own capture · © CIG'}
 };
 const LS={merk:'scbp_merk',inv:'scbp_inv',lang:'scbp_lang',theme:'scbp_theme',sel:'scbp_sel',stock:'scbp_stock',owned:'scbp_owned',ownMeta:'scbp_ownmeta',onlySel:'scbp_onlysel'};
 const root=document.documentElement;
@@ -1163,7 +1163,7 @@ function srcLine(b){
 }
 /* Tile image: own image (bilder/<gameId>) or thumbnail from the Star Citizen Wiki (linked).
    Loads only when scrolled into view; if loading fails (offline, image removed), the frame disappears. */
-const IMG_SRC={e:'imgOwn',w:'imgWiki',c:'imgWiki'};
+const IMG_SRC={e:'imgOwn',w:'imgWiki',c:'imgWikiDe'};
 // Expand the shortened wiki thumbnail from the build script back into a full starcitizen.tools URL.
 function imgUrl(s){   // '~a/ab/Datei?q' -> starcitizen.tools-Thumb (160 px); volle URLs bleiben
   if(!s||s[0]!=='~') return s||'';
