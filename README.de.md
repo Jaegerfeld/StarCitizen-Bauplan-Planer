@@ -6,7 +6,7 @@ Ein Standalone-HTML-Tool (offline lauffähig), das **alle craftbaren Star-Citize
 
 ## Funktionen
 
-- **Kompletter Katalog** aller craftbaren Baupläne von [star-head.de](https://star-head.de) (~1585), je mit Rezept (Material × Menge, Mindestqualität) und dem Kontrakt, der ihn droppt.
+- **Kompletter Katalog** aller craftbaren Baupläne von [star-head.de](https://star-head.de) (~1585), je mit Rezept (Material × Menge, Mindestqualität). Seit 1.13.0 kommt die Herkunft aus den Spieldaten (`py werkzeuge/spieldaten/bauplan_quellen_bauen.py --p4k "<…\StarCitizen\LIVE\Data.p4k>"`, bei jedem Patch neu bauen und `bauplan_quellen.json` committen): Organisation, System, Mindest-Rang, Auftragstitel und Pool-Größe, abgeglichen mit dem Ruf aus Handels-Planer und Cockpit.
 - **Layout wie der Wikelo-Planer:** links die **verfügbaren Ressourcen** eingeben, rechts die **Baupläne auswählen**.
 - **Zweistufiger Kategoriefilter mit Mehrfachauswahl:** Klasse (Rüstung, Helme, FPS-Waffen, Schiffswaffen, Schiffskomponenten, Werkzeuge …) → abhängige Unterklasse (Leichte/Schwere Rüstung, Pistole, Gewehr …); ebenso Größe, Grade und Klasse – jeweils mehrere Werte ankreuzbar.
 - **Erworben-Filter:** nach dem Import der eigenen Liste nur erworbene / nicht erworbene Baupläne zeigen.

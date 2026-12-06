@@ -7,7 +7,7 @@ The Blueprint Planner lists all craftable Star Citizen blueprints with recipe an
 ### Areas
 
 - **Header:** language **DE | EN**, **Light / Dark**, **What’s new?** (changelog), **Import owned (SCDL)** and **Load latest build (GitHub)**.
-- **Catalog** (right): one tile per blueprint with image, subcategory, size · grade · class, recipe chips (quantity × material, **Q≥** = minimum quality) and source (up to three contracts with drop chance).
+- **Catalog** (right): one tile per blueprint with image, subcategory, size · grade · class, recipe chips (quantity × material, **Q≥** = minimum quality) and origin: a line “Source: organisation · system · from rank · contracts · 1 of n in the pool” that folds out into all groups and contract titles. If you aligned your reputation in the trade planner or the cockpit, it says “✓ unlocked” or “≈ n XP to go”.
 - **Filter bar:** search field (name, material, category, size such as `s2`), plus **all categories**, **all subcategories**, **all sizes**, **all grades**, **all classes**. Each field opens a checkbox list, and you can tick several values. With nothing ticked, "all" applies.
 - **all / owned only / not owned only:** works only after an SCDL import or after loading a state that contains owned blueprints.
 - **Name A–Z / fewest materials:** sort order of the catalog.
@@ -27,7 +27,7 @@ The Blueprint Planner lists all craftable Star Citizen blueprints with recipe an
 
 ### Data and storage
 
-- Recipes and sources come from [star-head.de](https://star-head.de), the categories from the item type table of the SC-Deutsch-Launcher. The data depends on the patch, so check it in game.
+- Recipes come from [star-head.de](https://star-head.de). The origin comes from Star Citizen's game data: which contract gives a blueprint from which pool (`bauplan_quellen.json`, rebuilt on each patch). “1 of 16 in the pool” means the contract gives one blueprint from a pool of 16; whether blueprints you already know are left out is not verified. Without an origin in the game data, the star-head source is shown with “according to star-head”. The categories from the item type table of the SC-Deutsch-Launcher. The data depends on the patch, so check it in game.
 - Images come from the [Star Citizen Wiki](https://starcitizen.tools/) and are loaded from there when you view them. Offline, the tiles show no images.
 - The page also works as an offline copy (`SC_Bauplan_Planer.html`) with the data built in.
 - **Load latest build (GitHub)** fetches the data set that is built every day. If you already have it, the page tells you.

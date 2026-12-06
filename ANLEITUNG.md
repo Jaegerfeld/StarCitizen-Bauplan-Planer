@@ -7,7 +7,7 @@ Der Bauplan-Planer zeigt alle craftbaren Baupläne aus Star Citizen mit Rezept u
 ### Bereiche
 
 - **Kopfzeile:** Sprache **DE | EN**, **Hell / Dunkel**, **Was ist neu?** (Changelog), **Erworbene (SCDL)** und **Neuesten Stand laden (GitHub)**.
-- **Katalog** (rechts): eine Kachel je Bauplan mit Bild, Unterkategorie, Größe · Grade · Klasse, Rezept-Chips (Menge × Material, **Q≥** = Mindestqualität) und Quelle (bis zu drei Kontrakte mit Drop-Chance).
+- **Katalog** (rechts): eine Kachel je Bauplan mit Bild, Unterkategorie, Größe · Grade · Klasse, Rezept-Chips (Menge × Material, **Q≥** = Mindestqualität) und Herkunft: eine Zeile „Quelle: Organisation · System · ab Rang · Aufträge · 1 von n im Pool“, aufklappbar mit allen Gruppen und Auftragstiteln. Hast du im Handels-Planer oder im Cockpit deinen Ruf abgeglichen, steht dabei „✓ freigeschaltet“ oder „noch ≈ n XP“.
 - **Filterleiste:** Suchfeld (Name, Material, Kategorie, Größe wie `s2`), dazu **alle Kategorien**, **alle Unterkategorien**, **alle Größen**, **alle Grade**, **alle Klassen**. Jedes Feld klappt eine Häkchen-Liste auf, mehrere Werte sind möglich. Ohne Haken gilt „alle“.
 - **alle / nur erworben / nur nicht erworben:** wirkt erst nach einem SCDL-Import oder dem Laden eines Zustands mit erworbenen Bauplänen.
 - **Name A–Z / wenigste Materialien:** Sortierung des Katalogs.
@@ -27,7 +27,7 @@ Der Bauplan-Planer zeigt alle craftbaren Baupläne aus Star Citizen mit Rezept u
 
 ### Daten und Speicherung
 
-- Rezepte und Quellen kommen von [star-head.de](https://star-head.de), die Kategorien aus der Item-Typ-Tabelle des SC-Deutsch-Launchers. Die Angaben sind patch-abhängig, prüfe sie im Spiel nach.
+- Rezepte kommen von [star-head.de](https://star-head.de). Die Herkunft kommt aus den Spieldaten von Star Citizen: welcher Auftrag einen Bauplan aus welchem Pool gibt (`bauplan_quellen.json`, bei jedem Patch neu gebaut). „1 von 16 im Pool“ heißt: Der Auftrag gibt einen Bauplan aus einem Pool mit 16 Bauplänen; ob schon gelernte ausgenommen sind, ist nicht geprüft. Fehlt die Herkunft in den Spieldaten, steht die Quelle von star-head mit dem Zusatz „laut star-head“. Die Kategorien aus der Item-Typ-Tabelle des SC-Deutsch-Launchers. Die Angaben sind patch-abhängig, prüfe sie im Spiel nach.
 - Bilder kommen aus dem [Star Citizen Wiki](https://starcitizen.tools/) und werden beim Ansehen von dort geladen. Ohne Internet bleiben die Kacheln ohne Bild.
 - Die Seite läuft auch als Offline-Kopie (`SC_Bauplan_Planer.html`), die Daten sind eingebacken.
 - **Neuesten Stand laden (GitHub)** holt den täglich gebauten Datenstand. Ist er schon aktuell, sagt die Seite das.

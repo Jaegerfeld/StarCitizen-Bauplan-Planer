@@ -7,7 +7,7 @@ A single-file, offline HTML tool that lists **every craftable Star Citizen bluep
 
 ## Features
 
-- **Full catalog** of all craftable blueprints from [star-head.de](https://star-head.de) (~1585), each with its recipe (material × quantity, minimum quality) and the contract that drops it.
+- **Full catalog** of all craftable blueprints from [star-head.de](https://star-head.de) (~1585), each with its recipe (material × quantity, minimum quality). Since 1.13.0 the origin comes from the game data (`py werkzeuge/spieldaten/bauplan_quellen_bauen.py --p4k "<…\StarCitizen\LIVE\Data.p4k>"`, rebuild on each patch and commit `bauplan_quellen.json`): organisation, system, minimum rank, contract titles and pool size, checked against the reputation from the trade planner and the cockpit.
 - **Wikelo-style layout:** enter the resources you already have on the **left**, pick blueprints on the **right**.
 - **Two-level category filter with multi-select:** class (Armor, Helmets, FPS weapons, Ship weapons, Ship components, Tools …) → dependent subclass (Light/Heavy Armor, Pistol, Rifle …); size, grade and class too – tick several values each. *(Category labels are in German even in EN mode; blueprint and material names come from star-head in English.)*
 - **Owned filter:** show only owned / not-owned blueprints after importing your own list.
