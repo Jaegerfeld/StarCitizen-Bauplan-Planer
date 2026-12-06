@@ -37,7 +37,7 @@ A single-file, offline HTML tool that lists **every craftable Star Citizen bluep
 - Item-type table: **SC-Deutsch-Launcher**
 - Owned-blueprint import format: SC-Deutsch-Launcher `sc_bp_erledigt.json`
 
-Recipes and prices are patch-dependent. This is an unofficial Fansite, not affiliated with Cloud Imperium Games. Star Citizen® is a trademark of CIG. All sources with their terms: [QUELLEN.md](QUELLEN.md).
+Recipes and prices are patch-dependent. This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved. All sources with their terms: [QUELLEN.md](QUELLEN.md).
 
 ## License
 
