@@ -34,6 +34,7 @@ Ein Standalone-HTML-Tool (offline lauffähig), das **alle craftbaren Star-Citize
 
 - Baupläne / Rezepte: **star-head.de**
 - Herkunft der Baupläne: **Spieldaten von Star Citizen** (`Game2.dcb`, nur Zahlen, Kennungen und Namen)
+- Abbau-Orte der Erze (ab 1.14.0): **Spieldaten von Star Citizen** (`Game2.dcb` und Objektcontainer, `py werkzeuge/spieldaten/erze_bauen.py --patch <Patch> --p4k "<…\StarCitizen\LIVE\Data.p4k>"`, bei jedem Patch neu bauen und `erze_spiel.json` committen); vier ortsgebundene Erze aus den eigenen Guides
 - Bildadressen: **Star Citizen Wiki API**, Bilder aus den Wikis (© CIG)
 - Item-Typ-Tabelle: **SC-Deutsch-Launcher**
 - Import-Format der erworbenen Baupläne: SC-Deutsch-Launcher `sc_bp_erledigt.json`
