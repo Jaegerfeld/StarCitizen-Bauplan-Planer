@@ -59,6 +59,8 @@ from version import VERSION
 BLUEPRINT_URL = "https://api.star-head.de/blueprint"
 #: Folder of this script; all inputs and outputs are resolved relative to it.
 HERE = Path(__file__).parent
+#: Where blueprints come from, from the game data (werkzeuge/spieldaten/bauplan_quellen_bauen.py).
+QUELLEN = HERE / "bauplan_quellen.json"
 #: The generated offline page.
 OUT_HTML = HERE / "SC_Bauplan_Planer.html"
 #: The same data set as a separate file (plus image cache) for the in-app refresh.
@@ -470,6 +472,41 @@ def write_missing_list(entries: list[dict]) -> None:
     print(f"Geschrieben: {MISSING_CSV.name} ({len(rows)} Baupläne ohne Bild)")
 
 
+def attach_sources(entries: list[dict]) -> tuple[list, dict, str]:
+    """
+    Attach the origin from the game data (QUELLEN) to the blueprint entries.
+
+    Equal groups (organisation, system, minimum rank, pool size, chance, titles) are stored
+    once in a shared list; each entry gets ``q`` = indices into it (decisions B1–B5,
+    06.12.2026). Without the file nothing is attached and the page shows the star-head sources.
+
+    Args:
+        entries: Blueprint entries from build_data(); changed in place.
+
+    Returns:
+        (group list, organisation -> ladder shown in the mobiGlas, data stand).
+    """
+    if not QUELLEN.exists():
+        print("  Hinweis: bauplan_quellen.json fehlt – Herkunft nur von star-head.")
+        return [], {}, ""
+    q = json.loads(QUELLEN.read_text(encoding="utf-8"))
+    groups: list = []
+    index: dict[str, int] = {}
+    for e in entries:
+        idx = []
+        for g in q.get("src", {}).get(e["gid"], []):
+            k = json.dumps(g, ensure_ascii=False)
+            if k not in index:
+                index[k] = len(groups)
+                groups.append(g)
+            idx.append(index[k])
+        if idx:
+            e["q"] = idx
+    n = sum(1 for e in entries if e.get("q"))
+    print(f"  Herkunft aus den Spieldaten: {n} Baupläne, {len(groups)} Gruppen ({q.get('stand', '')}).")
+    return groups, q.get("main", {}), q.get("stand", "")
+
+
 def build_data() -> dict:
     """
     Fetch all blueprints and reduce them to the lean app schema.
@@ -528,12 +565,16 @@ def build_data() -> dict:
         out.append(entry)
 
     out.sort(key=lambda x: x["name"].lower())
+    qg, qmain, qstand = attach_sources(out)
     n_src = sum(1 for x in out if x["src"])
     mats = {c["n"] for x in out for c in x["costs"]}
     print(f"  {len(out)} Baupläne mit Rezept, {n_src} mit Quelle, {len(mats)} Materialien.")
     img_cache = attach_images(out)
     return {
         "blueprints": out,
+        "qg": qg,
+        "qmain": qmain,
+        "qstand": qstand,
         "imgCache": img_cache,
         "classOrder": CLASS_ORDER,
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
@@ -565,10 +606,10 @@ def fill_header(html: str) -> str:
         "bauplan",
         eyebrow=("Crafting · Materialplanung", "Crafting · Material planning"),
         title=("SC Bauplan-Planer", "SC Blueprint Planner"),
-        lede=("Baupläne wählen, Materialbedarf sehen, Beschaffung planen. Rezepte und Quellen von "
-              "star-head.de – patch-abhängig, im Spiel gegenprüfen.",
-              "Pick blueprints, see the material needs, plan the procurement. Recipes and sources "
-              "from star-head.de – patch-dependent, verify in game."),
+        lede=("Baupläne wählen, Materialbedarf sehen, Beschaffung planen. Rezepte von star-head.de, "
+              "Herkunft aus den Spieldaten – patch-abhängig, im Spiel gegenprüfen.",
+              "Pick blueprints, see the material needs, plan the procurement. Recipes from star-head.de, "
+              "origin from the game data – patch-dependent, verify in game."),
         version=VERSION, actions=actions, refresh=refresh,
         data='<span id="buildStat"></span>')
     html = html.replace("<!--FH_HEADER-->", head)
@@ -727,6 +768,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .bp .spec{font-size:12px;color:var(--accent);font-family:var(--disp);font-weight:600;letter-spacing:.04em}
   .bp .srcline{font-size:12.5px;color:var(--muted);margin-top:1px}
   .bp .srcline .none{color:var(--bad)}
+  .bp details.srcline summary{cursor:pointer;list-style:none;min-height:24px}
+  .bp details.srcline summary::-webkit-details-marker{display:none}
+  .bp details.srcline summary::before{content:'▸ ';}
+  .bp details.srcline[open] summary::before{content:'▾ ';}
+  .bp .qg{margin:4px 0 0 14px}
+  .bp .qg b{font-weight:600;color:var(--ink)}
+  .bp .qg ul{margin:2px 0 0;padding-left:16px}
+  .bp .qok{color:var(--ok);font-weight:600}
+  .bp .qhint{margin:4px 0 0 14px;font-style:italic}
   .scrollcap{max-height:33vh;overflow:auto}
   a.btn{text-decoration:none;display:inline-flex;align-items:center}
   .btn.swap{border-color:var(--accent2);color:var(--accent2)}
@@ -830,7 +880,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <footer>
-    <p><span class="de">Daten: star-head.de (Baupläne/Rezepte) · Kategorien: SC-Deutsch-Launcher-Typen. Erworbene Baupläne per SCDL-Export (<code>sc_bp_erledigt.json</code>). Rezepte patch-abhängig.</span><span class="en">Data: star-head.de (blueprints/recipes) · categories from SC-Deutsch-Launcher types. Owned blueprints via SCDL export (<code>sc_bp_erledigt.json</code>). Recipes patch-dependent.</span></p>
+    <p><span class="de">Daten: star-head.de (Baupläne/Rezepte) · Herkunft: Spieldaten von Star Citizen (Aufträge und Bauplan-Pools, Game2.dcb) · Kategorien: SC-Deutsch-Launcher-Typen. Erworbene Baupläne per SCDL-Export (<code>sc_bp_erledigt.json</code>). Rezepte patch-abhängig.</span><span class="en">Data: star-head.de (blueprints/recipes) · origin: Star Citizen game data (contracts and blueprint pools, Game2.dcb) · categories from SC-Deutsch-Launcher types. Owned blueprints via SCDL export (<code>sc_bp_erledigt.json</code>). Recipes patch-dependent.</span></p>
     <p><span class="de">Bilder: <a href="https://starcitizen.tools/" target="_blank" rel="noopener">Star Citizen Wiki</a> (verlinkt, werden beim Ansehen von dort geladen) und eigene Aufnahmen · Spielinhalte © Cloud Imperium Games. Ohne Internet bleiben die Kacheln ohne Bild.</span><span class="en">Images: <a href="https://starcitizen.tools/" target="_blank" rel="noopener">Star Citizen Wiki</a> (linked, loaded from there when viewed) and own captures · game content © Cloud Imperium Games. Offline, tiles show no images.</span></p>
     <p><span id="footStat"></span> · <span class="de">Inoffiziell, nicht mit CIG verbunden. Alle Angaben ohne Gewähr.</span><span class="en">Unofficial, not affiliated with CIG. No guarantee.</span></p>
   </footer>
@@ -854,7 +904,7 @@ let CUR_GEN=RAW.generated||'';
 /* ---------- i18n ---------- */
 const I18N={
   de:{ownAll:'alle',ownYes:'nur erworben',ownNo:'nur nicht erworben',sortName:'Name A–Z',sortMats:'wenigste Materialien',
-    src:'Quelle',srcNone:'Quelle unbekannt',mat:'Material',need:'benötigt',left:'noch',inv:'Inventar',invUse:'Inventar einbeziehen',merkUse:'Fehlendes als Merker',merkTip:'Was noch fehlt, steht im Cockpit unter „Zu erledigen“ und am günstigsten Kaufort im Fracht-Logbuch. Die Merker folgen der Liste von selbst; abgehakte bleiben abgehakt.',invNoQ:n=>`+${n} ohne Qualität`,invTip:'Bestand aus dem Inventar des Handels-Planers bzw. Cockpits (Fracht → Inventar). Ressourcen zählen, wenn ihr Qualitätsband die Mindestqualität erreicht.',allClass:'alle Kategorien',allSub:'alle Unterkategorien',allSize:'alle Größen',allGrade:'alle Grade',allKls:'alle Klassen',
+    src:'Quelle',srcNone:'Quelle unbekannt',qFrom:'ab',qNoMin:'ohne Mindeststufe',qNoOrg:'ohne Organisation',qUnl:'freigeschaltet',qLeft:n=>`noch ≈ ${n} XP`,qCal:'laut letztem Abgleich',qJobs:n=>n===1?'1 Auftrag':`${n} Aufträge`,qPool:n=>`1 von ${n} im Pool`,qChance:p=>`${p} % Bauplan-Chance`,qMore:n=>`+${n} weitere`,qSh:'laut star-head – in den Spieldaten nicht gefunden',qHint:'Ein Auftrag gibt einen Bauplan aus seinem Pool. Ob schon gelernte ausgenommen sind, ist nicht geprüft.',mat:'Material',need:'benötigt',left:'noch',inv:'Inventar',invUse:'Inventar einbeziehen',merkUse:'Fehlendes als Merker',merkTip:'Was noch fehlt, steht im Cockpit unter „Zu erledigen“ und am günstigsten Kaufort im Fracht-Logbuch. Die Merker folgen der Liste von selbst; abgehakte bleiben abgehakt.',invNoQ:n=>`+${n} ohne Qualität`,invTip:'Bestand aus dem Inventar des Handels-Planers bzw. Cockpits (Fracht → Inventar). Ressourcen zählen, wenn ihr Qualitätsband die Mindestqualität erreicht.',allClass:'alle Kategorien',allSub:'alle Unterkategorien',allSize:'alle Größen',allGrade:'alle Grade',allKls:'alle Klassen',
     selEmpty:'Noch keine Baupläne gewählt – im Katalog „+" klicken.',matEmpty:'Wähle Baupläne, um den Materialbedarf zu sehen.',
     owned:'erworben',added:'hinzugefügt',copied:'in Zwischenablage kopiert',have:'Bestand',
     orphan:'nicht im Katalog',orphanWarn:n=>`⚠ ${n} gewählte(r) Bauplan/Baupläne nicht im Katalog – nicht in der Summe enthalten.`,
@@ -866,7 +916,7 @@ const I18N={
     onlySelHidden:n=>`Die übrigen Filter blenden ${n} gewählte(n) Bauplan/Baupläne aus.`,resetFilters:'Filter zurücksetzen',msClear:'Auswahl löschen (alle)',searchPh:'Suchen … (Name / Material)',
     imgWiki:'Bild: Star Citizen Wiki (starcitizen.tools) · © CIG',imgOwn:'Bild: eigene Aufnahme · © CIG'},
   en:{ownAll:'all',ownYes:'owned only',ownNo:'not owned only',sortName:'Name A–Z',sortMats:'fewest materials',
-    src:'Source',srcNone:'source unknown',mat:'Material',need:'need',left:'left',inv:'Inventory',invUse:'Include inventory',merkUse:'Missing as reminders',merkTip:'What is still missing appears in the cockpit under “To do” and at the cheapest buy place in the cargo ledger. The reminders follow the list by themselves; ticked ones stay ticked.',invNoQ:n=>`+${n} without quality`,invTip:'Stock from the inventory of the trade planner or cockpit (Cargo → Inventory). Resources count when their quality band reaches the minimum quality.',allClass:'all categories',allSub:'all subcategories',allSize:'all sizes',allGrade:'all grades',allKls:'all classes',
+    src:'Source',srcNone:'source unknown',qFrom:'from',qNoMin:'no minimum rank',qNoOrg:'no organisation',qUnl:'unlocked',qLeft:n=>`≈ ${n} XP to go`,qCal:'as of the last alignment',qJobs:n=>n===1?'1 contract':`${n} contracts`,qPool:n=>`1 of ${n} in the pool`,qChance:p=>`${p} % blueprint chance`,qMore:n=>`+${n} more`,qSh:'according to star-head – not found in the game data',qHint:'A contract gives one blueprint from its pool. Whether blueprints you already know are left out is not verified.',mat:'Material',need:'need',left:'left',inv:'Inventory',invUse:'Include inventory',merkUse:'Missing as reminders',merkTip:'What is still missing appears in the cockpit under “To do” and at the cheapest buy place in the cargo ledger. The reminders follow the list by themselves; ticked ones stay ticked.',invNoQ:n=>`+${n} without quality`,invTip:'Stock from the inventory of the trade planner or cockpit (Cargo → Inventory). Resources count when their quality band reaches the minimum quality.',allClass:'all categories',allSub:'all subcategories',allSize:'all sizes',allGrade:'all grades',allKls:'all classes',
     selEmpty:'No blueprints selected yet – click “+” in the catalog.',matEmpty:'Select blueprints to see the material needs.',
     owned:'owned',added:'added',copied:'copied to clipboard',have:'stock',
     orphan:'not in catalog',orphanWarn:n=>`⚠ ${n} selected blueprint(s) not in catalog – excluded from totals.`,
@@ -885,7 +935,8 @@ let LANG=(load(LS.lang)==='en')?'en':'de';
 function t(k){return I18N[LANG][k];}
 
 /* ---------- state ---------- */
-let BP=[], CLASS_ORDER=[], SUBS={}, MATS=[], SIZES=[], GRADES=[], KLS=[];
+let BP=[], CLASS_ORDER=[], SUBS={}, MATS=[], SIZES=[], GRADES=[], KLS=[], QG=[], QMAIN={};
+const QOPEN=new Set();   // blueprints whose origin list is unfolded (kept while the page is open)
 const GRADE_RANK={A:0,B:1,C:2,D:3};
 // Inventory of the trade planner / cockpit (same origin): English name, count in cSCU, quality band, place.
 // G3-D1: it counts on top of the stock entered here (switch, on); D2: a band counts when its lower bound reaches the
@@ -940,6 +991,7 @@ function specOf(desc){desc=String(desc||'').replace(/\\n/g,'\n').replace(/ /g,'
 // Load a data set: build the search text per blueprint, mark default-granted ones as owned
 // (until an SCDL import exists) and derive the filter value lists and status lines.
 function ingest(raw){
+  QG=raw.qg||[]; QMAIN=raw.qmain||{};
   BP=(raw.blueprints||[]).map(b=>{
     const s=(b.name+' '+(b.cls||'')+' '+(b.sub||'')+' '+(CAT_EN[b.cls]||'')+' '+(CAT_EN[b.sub]||'')+' '+(b.sz?'s'+b.sz:'')+' '+(b.gr||'')+' '+(b.kl||'')+' '+b.costs.map(c=>c.n).join(' ')).toLowerCase();
     return Object.assign({},b,{_s:s});
@@ -1075,11 +1127,39 @@ function specBadge(b){
   const p=[]; if(b.sz)p.push('S'+b.sz); if(b.gr)p.push(b.gr); if(b.kl)p.push(b.kl);
   return p.length?`<div class="spec">${esc(p.join(' · '))}</div>`:'';
 }
-// Source line: first three contracts with drop chance (100 % is not shown), plus a count of the rest.
+// Reputation from the trade planner / cockpit in the same browser: organisation -> {ladder ('' = main) -> {xp, cal}}.
+// The cockpit's summary (estimate with the logs) first, else the last alignment of the reputation tab (lower bound).
+function rufState(){const out={};
+  try{const d=JSON.parse(localStorage.getItem('sc_cockpit_ruf')||'null');
+    if(d&&Array.isArray(d.o)) for(const r of d.o){const o=r[0], sc=r[8]||''; (out[o]=out[o]||{})[sc]={xp:(r[5]+r[6])/2,cal:false};}}catch(e){}
+  try{const st=JSON.parse(localStorage.getItem('scha_rep_v1')||'null');
+    for(const [o,os] of Object.entries((st&&st.orgs)||{})){const last=c=>c&&c.length?c[c.length-1].xp:null;
+      const put=(sc,x)=>{if(x==null) return; out[o]=out[o]||{}; if(!out[o][sc]) out[o][sc]={xp:x,cal:true};};
+      put('',last(os.cals)); for(const [sc,v] of Object.entries(os.sc||{})) put(sc,last(v&&v.cals));}}catch(e){}
+  return out;}
+// Status of one origin group against the reputation: [html, order] – unlocked first, then by XP still missing.
+function qStatus(g,R){const [org,,min,,,msc]=g; if(min==null) return ['',0];
+  const sc=msc&&QMAIN[org]===msc?'':msc, s=R[org]&&(R[org][sc]||(!msc&&R[org]['']));
+  if(!s) return ['',1e9+min];
+  if(s.xp>=min) return [` <span class="qok">✓ ${t('qUnl')}</span>`,0];
+  const left=Math.round(min-s.xp).toLocaleString(LANG==='en'?'en-GB':'de-DE');
+  return [` · ${t('qLeft')(left)}${s.cal?` (${t('qCal')})`:''}`,min-s.xp];}
+// One origin group as text: organisation · system · minimum rank [status] · contracts · pool.
+function qText(g,st){const [org,sys,min,de,en,,n,ch,titles]=g, rank=LANG==='en'?(en||de):(de||en);
+  const parts=[`<b>${esc(org||t('qNoOrg'))}</b>`]; if(sys) parts.push(esc(sys));
+  parts.push(min==null?t('qNoMin'):`${t('qFrom')} ${esc(rank||String(min))}`);
+  return parts.join(' · ')+st+` · ${t('qJobs')(titles.length)} · ${t('qPool')(n)}${ch<1?` · ${t('qChance')(Math.round(ch*100))}`:''}`;}
+// Source line: origin groups from the game data (B1–B5) in a fold-out; without them the star-head contracts.
 function srcLine(b){
+  if(b.q&&b.q.length&&QG.length){const R=rufState();
+    const gs=b.q.map(i=>QG[i]).filter(Boolean).map(g=>{const s=qStatus(g,R); return {g,st:s[0],o:s[1]};})
+      .sort((x,y)=>x.o-y.o||(x.g[2]||0)-(y.g[2]||0));
+    if(gs.length){const more=gs.length>1?` <span class="more">${t('qMore')(gs.length-1)}</span>`:'';
+      const body=gs.map(x=>`<div class="qg">${qText(x.g,x.st)}<ul>${x.g[8].map(tt=>`<li>${esc(tt)}</li>`).join('')}</ul></div>`).join('');
+      return `<details class="srcline" data-q="${esc(b.name)}"${QOPEN.has(b.name)?' open':''}><summary>${t('src')}: ${qText(gs[0].g,gs[0].st)}${more}</summary>${body}<div class="qhint">${t('qHint')}</div></details>`;}}
   if(!b.src||!b.src.length) return `<div class="srcline"><span class="none">✖ ${t('srcNone')}</span></div>`;
   const parts=b.src.slice(0,3).map(s=>esc(s.c)+(s.p<100?` (${s.p}%)`:''));
-  return `<div class="srcline">▸ ${t('src')}: ${parts.join(' · ')}${b.src.length>3?` +${b.src.length-3}`:''}</div>`;
+  return `<div class="srcline">▸ ${t('src')}: ${parts.join(' · ')}${b.src.length>3?` +${b.src.length-3}`:''} <small>(${t('qSh')})</small></div>`;
 }
 /* Tile image: own image (bilder/<gameId>) or thumbnail from the Star Citizen Wiki (linked).
    Loads only when scrolled into view; if loading fails (offline, image removed), the frame disappears. */
@@ -1262,6 +1342,7 @@ document.getElementById('fMoreBtn').addEventListener('click',e=>{const f=e.curre
 function syncMoreN(){const n=['fSize','fGrade','fKls'].reduce((a,k)=>a+(MS[k]&&MS[k].sel.size?1:0),0)+(fOwned.value!=='all'?1:0);document.getElementById('fMoreN').textContent=n?'('+n+')':'';}
 onlySelBtn.addEventListener('click',()=>{ONLY_SEL=!ONLY_SEL;save(LS.onlySel,ONLY_SEL);renderCap=150;renderList();});
 listEl.addEventListener('click',e=>{if(e.target.closest('#resetF'))resetFilters();});
+listEl.addEventListener('toggle',e=>{const d=e.target; if(d.dataset&&d.dataset.q!=null){if(d.open) QOPEN.add(d.dataset.q); else QOPEN.delete(d.dataset.q);}},true);
 listEl.addEventListener('click',e=>{
   if(e.target.id==='moreBtn'){renderCap+=200;renderList();return;}
   const add=e.target.closest('.addbtn'); if(add){const row=add.closest('.bp');addSel(row.dataset.nm,parseInt(row.querySelector('input').value,10)||1);}

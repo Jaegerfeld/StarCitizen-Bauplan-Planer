@@ -2,6 +2,19 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.13.0] – 2026-12-06
+
+### Hinzugefügt
+- **Bauplan-Herkunft aus den Spieldaten** (Konzept „Bauplan-Herkunft“, Entscheidungen B1–B5 vom 06.12.2026). Das neue Skript `werkzeuge/spieldaten/bauplan_quellen_bauen.py` liest aus `Game2.dcb`, welcher Auftrag welchen Bauplan-Pool belohnt, und schreibt `bauplan_quellen.json` (Patch 4.10.3: 1.741 Aufträge, 127 Pools, Herkunft für 662 Baupläne des Katalogs – alle 644 mit star-head-Quelle und 18 weitere). Die Kachel zeigt die Herkunft zusammengefasst nach Organisation · System · Mindest-Rang, mit Zahl der Aufträge und Pool-Größe („1 von 16 im Pool“) statt „100 %“; aufgeklappt alle Gruppen mit den Auftragstiteln. Titel, die star-head nur als Rohschlüssel lieferte (z. B. `Foxwell_DefendEntitesAndEscort_H_Title`), stehen jetzt lesbar da.
+- **Ruf-Abgleich:** Liegt im selben Browser ein Ruf-Stand vor (Cockpit-Kurzstand oder letzter Abgleich im Handels-Planer), steht an der Gruppe „✓ freigeschaltet“ oder „noch ≈ n XP“; gleiche Herkunft sortiert freigeschaltete Gruppen nach vorn.
+- star-head bleibt Rückfall: Fehlt eine Herkunft in den Spieldaten, steht die star-head-Quelle mit „laut star-head – in den Spieldaten nicht gefunden“.
+- `p4k.py` und `dcb.py` als Kopie aus dem Handels-Planer.
+
+### Bekannt
+- Ob ein Auftrag genau einen Bauplan aus dem Pool auswürfelt und schon gelernte ausnimmt, ist nicht geprüft; deshalb keine selbst gerechnete Prozentzahl.
+- 49 Pools haben keinen Auftrag in den Auftragsgeneratoren; woher sie belohnt werden, ist noch nicht gesucht.
+- Geprüft im Browser (DE, EN, Handybreite) mit Probe-Ruf, nicht im Spiel.
+
 ## [1.12.0] – 2026-12-02
 
 ### Hinzugefügt
