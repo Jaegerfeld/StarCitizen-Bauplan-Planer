@@ -1198,7 +1198,8 @@ function qStatus(g,R){const [org,,min,,,msc]=g; if(min==null) return ['',0];
   const left=Math.round(min-s.xp).toLocaleString(LANG==='en'?'en-GB':'de-DE');
   return [` · ${t('qLeft')(left)}${s.cal?` (${t('qCal')})`:''}`,min-s.xp];}
 // One origin group as text: organisation · system · minimum rank [status] · contracts · pool.
-function qText(g,st){const [org,sys,min,de,en,,n,ch,titles]=g, rank=LANG==='en'?(en||de):(de||en);
+// Rank names are proper names of the game: always the English original (de only when the game data has none).
+function qText(g,st){const [org,sys,min,de,en,,n,ch,titles]=g, rank=en||de;
   const parts=[`<b>${esc(org||t('qNoOrg'))}</b>`]; if(sys) parts.push(esc(sys));
   parts.push(min==null?t('qNoMin'):`${t('qFrom')} ${esc(rank||String(min))}`);
   return parts.join(' · ')+st+` · ${t('qJobs')(titles.length)} · ${t('qPool')(n)}${ch<1?` · ${t('qChance')(Math.round(ch*100))}`:''}`;}

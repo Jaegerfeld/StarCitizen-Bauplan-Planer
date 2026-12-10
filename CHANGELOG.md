@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.14.1] – 2026-12-10
+
+### Geändert
+- **Rangnamen immer im englischen Original.** In der Herkunft eines Bauplans („ab Rang …“) steht der Rang jetzt auch in der deutschen Ansicht englisch, wie im Spiel (z. B. „Jr. Contractor“ statt „Auftragnehmer Junior“) – passend zum Handels-Planer 1.65.0, keine Mischung aus deutschen und englischen Namen mehr.
+
 ## [1.14.0] – 2026-12-07
 
 ### Hinzugefügt
