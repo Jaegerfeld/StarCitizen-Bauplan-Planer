@@ -4,7 +4,7 @@
 # Repository:     https://github.com/Jaegerfeld/StarCitizen-Bauplan-Planer
 # KI-Unterstützung: Erstellt mit Unterstützung von Claude (Anthropic)
 # Erstellt:       27.09.2026
-# Geändert:       01.11.2026
+# Geändert:       15.12.2026
 # Lizenz:         BSD-3-Clause (siehe LICENSE)
 #
 # Fachliche Funktion:
@@ -639,9 +639,6 @@ def fill_header(html: str) -> str:
         The template with all shared parts filled in.
     """
     b = kz.bi
-    actions = (
-        '<button class="btn fh-btn" id="scdlBtn" type="button" title="sc_bp_erledigt.json aus dem SCDL-Launcher laden">'
-        f'📥 {b("Erworbene (SCDL)", "Import owned (SCDL)")}</button>')
     refresh = ('<button class="btn fh-btn" id="refreshBtn" type="button" title="Neuesten täglich gebauten Datenstand von GitHub laden">'
                f'🔄 {b("Neuesten Stand laden (GitHub)", "Load latest build (GitHub)")}</button>')
     head = kz.header_html(
@@ -652,7 +649,7 @@ def fill_header(html: str) -> str:
               "Herkunft aus den Spieldaten – patch-abhängig, im Spiel gegenprüfen.",
               "Pick blueprints, see the material needs, plan the procurement. Recipes from star-head.de, "
               "origin from the game data – patch-dependent, verify in game."),
-        version=VERSION, actions=actions, refresh=refresh,
+        version=VERSION, refresh=refresh,
         data='<span id="buildStat"></span>')
     html = html.replace("<!--FH_HEADER-->", head)
     html = html.replace("/*FH_CSS*/", kz.CSS + sd.CSS).replace("/*FH_JS*/", kz.JS + sd.JS)
@@ -835,9 +832,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .btn.onlysel[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
   .btn.onlysel[aria-pressed="true"]:hover{filter:brightness(1.08);color:var(--bg)}
   .btn.onlysel:disabled{opacity:.45;cursor:not-allowed}
+  .ownbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .ownbar>b{font-family:var(--disp);font-size:13px;letter-spacing:.04em}
+  .ownbar .btn,.ownbar summary{min-height:36px}
+  .ownbar summary{cursor:pointer;display:flex;align-items:center;font-size:13px;color:var(--accent)}
+  .ownbar summary::before{content:'▸';margin-right:5px} .ownbar details[open]>summary::before{content:'▾'}
+  .ownmore[open],.ownmiss{flex:1 1 100%} .ownmore[open]{order:9} .ownmore p{margin:6px 0 0} .ownmiss p{margin:0 0 4px;font-size:12.5px;color:var(--muted)}
+  .ownbtn{font-family:var(--disp);font-weight:600;font-size:13px;min-height:34px;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer}
+  .ownbtn:hover{border-color:var(--ok);color:var(--ink)} .ownbtn[aria-pressed="true"]{color:var(--ok);border-color:var(--ok)}
   .addbox{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
   .addbox input{width:56px;text-align:center}
-  .addbtn{font-family:var(--disp);font-weight:700;font-size:14px;background:var(--accent);color:var(--bg);border:none;border-radius:8px;padding:8px 14px;cursor:pointer;margin-left:auto}
+  .addbtn{font-family:var(--disp);font-weight:700;font-size:14px;background:var(--accent);color:var(--bg);border:none;border-radius:8px;padding:8px 14px;cursor:pointer}
   .addbtn:hover{filter:brightness(1.08)}
   .morebtn{grid-column:1/-1;display:block;width:100%;margin:4px 0;text-align:center}
   .empty{color:var(--muted);font-size:14px;padding:16px}
@@ -911,12 +916,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <details class="ms fopt" id="fSize"></details>
         <details class="ms fopt" id="fGrade"></details>
         <details class="ms fopt" id="fKls"></details>
-        <select id="fOwned" class="fopt" disabled>
+        <select id="fOwned" class="fopt">
           <option value="all" data-i18n="ownAll">alle</option>
           <option value="yes" data-i18n="ownYes">nur erworben</option>
           <option value="no" data-i18n="ownNo">nur nicht erworben</option>
         </select>
-        <span class="ldstat" id="ownStat" role="status"></span>
         <select id="fSort" class="fopt">
           <option value="name" data-i18n="sortName">Name A–Z</option>
           <option value="mats" data-i18n="sortMats">wenigste Materialien</option>
@@ -924,19 +928,30 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <button class="btn onlysel" id="onlySel" type="button" aria-pressed="false"><span id="onlySelBox">☐</span> <span data-i18n="onlySel">nur ausgewählte</span> <span id="onlySelN"></span></button>
         <span class="fx"><span id="catCount"></span></span>
       </div>
+      <div class="ownbar">
+        <b><span class="de">Erworbene Baupläne</span><span class="en">Owned blueprints</span></b>
+        <button class="btn" id="ownLog" type="button"></button>
+        <details class="ownmore"><summary><span class="de">Mehr</span><span class="en">More</span></summary><div>
+          <button class="btn" id="ownDir" type="button">📁 <span class="de">Log-Ordner wählen …</span><span class="en">Choose log folder …</span></button>
+          <button class="btn" id="scdlBtn" type="button">📥 <span class="de">SCDL-Datei einlesen …</span><span class="en">Import SCDL file …</span></button>
+          <p class="ldstat" id="ownHint" data-i18n="ownHint"></p></div></details>
+        <span class="ldstat" id="ownStat" role="status"></span>
+        <details class="ownmiss" id="ownMiss" hidden><summary></summary><p></p></details>
+      </div>
       <div class="selbar" id="selBar"></div>
       <div class="list" id="list"></div>
     </div>
   </div>
 
   <footer>
-    <p><span class="de">Daten: star-head.de (Baupläne/Rezepte) · Herkunft und Abbau-Orte: Spieldaten von Star Citizen (Aufträge, Bauplan-Pools, Lagerstätten; Game2.dcb und Objektcontainer) · Kategorien: SC-Deutsch-Launcher-Typen. Erworbene Baupläne per SCDL-Export (<code>sc_bp_erledigt.json</code>). Rezepte patch-abhängig.</span><span class="en">Data: star-head.de (blueprints/recipes) · origin and mining places: Star Citizen game data (contracts, blueprint pools, deposits; Game2.dcb and object containers) · categories from SC-Deutsch-Launcher types. Owned blueprints via SCDL export (<code>sc_bp_erledigt.json</code>). Recipes patch-dependent.</span></p>
+    <p><span class="de">Daten: star-head.de (Baupläne/Rezepte) · Herkunft und Abbau-Orte: Spieldaten von Star Citizen (Aufträge, Bauplan-Pools, Lagerstätten; Game2.dcb und Objektcontainer) · Kategorien: SC-Deutsch-Launcher-Typen. Erworbene Baupläne aus dem eigenen Game.log. Rezepte patch-abhängig.</span><span class="en">Data: star-head.de (blueprints/recipes) · origin and mining places: Star Citizen game data (contracts, blueprint pools, deposits; Game2.dcb and object containers) · categories from SC-Deutsch-Launcher types. Owned blueprints from your own Game.log. Recipes patch-dependent.</span></p>
     <p><span class="de">Bilder: <a href="https://starcitizen.tools/" target="_blank" rel="noopener">Star Citizen Wiki</a> und <a href="https://star-citizen.wiki/" target="_blank" rel="noopener">deutsches Star-Citizen-Wiki</a> (verlinkt, werden beim Ansehen von dort geladen) und eigene Aufnahmen · Spielinhalte © Cloud Imperium Games. Ohne Internet bleiben die Kacheln ohne Bild.</span><span class="en">Images: <a href="https://starcitizen.tools/" target="_blank" rel="noopener">Star Citizen Wiki</a> and the <a href="https://star-citizen.wiki/" target="_blank" rel="noopener">German Star Citizen wiki</a> (linked, loaded from there when viewed) and own captures · game content © Cloud Imperium Games. Offline, tiles show no images.</span></p>
     <p><span id="footStat"></span> · <span class="de">This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved. Alle Angaben ohne Gewähr.</span><span class="en">This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved. No guarantee.</span> · <a href="https://github.com/Jaegerfeld/StarCitizen-Bauplan-Planer/blob/main/QUELLEN.md" target="_blank" rel="noopener"><span class="de">alle Quellen</span><span class="en">all sources</span></a></p>
   </footer>
 </div>
 
 <input type="file" id="fileScdl" accept=".json" hidden>
+<input type="file" id="fileLogs" webkitdirectory hidden>
 <input type="file" id="fileState" accept=".json" hidden>
 <div class="toast" id="toast"></div>
 
@@ -959,8 +974,16 @@ const I18N={
     selEmpty:'Noch keine Baupläne gewählt – im Katalog „+" klicken.',matEmpty:'Wähle Baupläne, um den Materialbedarf zu sehen.',
     owned:'erworben',added:'hinzugefügt',copied:'in Zwischenablage kopiert',have:'Bestand',
     orphan:'nicht im Katalog',orphanWarn:n=>`⚠ ${n} gewählte(r) Bauplan/Baupläne nicht im Katalog – nicht in der Summe enthalten.`,
-    scdlOk:(n,u)=>`${n} erworbene erkannt${u?`, ${u} nicht im Katalog`:''}.`,scdlErr:'Datei nicht lesbar (sc_bp_erledigt.json erwartet).',
-    ldOwn:(f,d,n,u)=>`✓ Erworbene aus „${f}“ (${d}): ${n} erkannt${u?`, ${u} nicht im Katalog`:''}`,ldState:(f,d)=>`✓ Geladen: „${f}“ (${d})`,ldBad:f=>`⚠ „${f}“ nicht lesbar`,
+    scdlOk:n=>`${n} Baupläne aus der SCDL-Datei übernommen.`,
+    have1:'habe ich',ownSet:n=>`${n}: als erworben markiert`,ownUnset:n=>`${n}: nicht mehr als erworben markiert`,
+    logFirst:'Aus Game.log lesen',logAgain:'Logs neu lesen',logBusy:(i,n)=>`Lese Log ${i} von ${n} …`,logNew:n=>n?`${n} ${n===1?'neuer Bauplan':'neue Baupläne'} gefunden`:'Keine neuen Baupläne',
+    logNone:d=>`⚠ Im Ordner „${d}“ liegen keine Logs. Wähl unter „Mehr“ den Ordner StarCitizen oder LIVE.`,logBad:n=>`⚠ ${n} ${n===1?'Log war':'Logs waren'} nicht lesbar`,logErr:e=>`⚠ Logs nicht lesbar (${e}). Wähl den Ordner unter „Mehr“ neu.`,
+    logPerm:d=>`⚠ Kein Zugriff auf „${d}“. Klick noch einmal und erlaub den Zugriff im Browser.`,logTest:d=>`⚠ „${d}“ ist ein Testserver. Baupläne von dort zählen nicht für LIVE. Wähl unter „Mehr“ den Ordner StarCitizen oder LIVE.`,
+    ldFirst:'Das Spiel schreibt jeden erhaltenen Bauplan ins Log. Wähl einmal den Ordner StarCitizen; gelesen wird nur auf deinem Rechner.',
+    ldLog:(n,f,d,t)=>`✓ ${n} erworben · ${f} ${f===1?'Log':'Logs'} aus „${d}“, ${t}`,ldLog0:(f,d)=>`Keine Bauplan-Meldung in ${f} ${f===1?'Log':'Logs'} aus „${d}“. Erkannt werden Logs eines englischen oder deutschen Spiels.`,
+    ownMissN:n=>`${n} ${n===1?'erworbener Bauplan fehlt':'erworbene Baupläne fehlen'} im Katalog`,ownHint:'Der Ordner gilt auch für Sitzungen, Inventar und Ruf. Fehlen alte Logs, setz auf der Kachel „habe ich“. Den SCDL brauchst du nicht.',
+    whyLog:d=>`aus dem Game.log, ${d}`,whyDef:'hat jeder von Anfang an',whyScdl:'aus der SCDL-Datei',whyMan:'von dir markiert',scdlErr:'Datei nicht lesbar (sc_bp_erledigt.json erwartet).',
+    ldOwn:(f,d,n)=>`SCDL-Datei „${f}“ (${d}): ${n}`,ldState:(f,d)=>`✓ Geladen: „${f}“ (${d})`,ldBad:f=>`⚠ „${f}“ nicht lesbar`,
     refOk:'Neuester Stand geladen.',refErr:'GitHub nicht erreichbar – bestehende Daten bleiben.',refSame:'Du hast bereits den neuesten Stand.',stateOk:'Zustand geladen.',stateErr:'Zustand nicht lesbar.',
     results:'Treffer',more:n=>`… ${n} weitere anzeigen`,
     onlySel:'nur ausgewählte',onlySelTip:'Katalog auf die gewählten Baupläne beschränken (andere Filter gelten weiter)',
@@ -972,8 +995,16 @@ const I18N={
     selEmpty:'No blueprints selected yet – click “+” in the catalog.',matEmpty:'Select blueprints to see the material needs.',
     owned:'owned',added:'added',copied:'copied to clipboard',have:'stock',
     orphan:'not in catalog',orphanWarn:n=>`⚠ ${n} selected blueprint(s) not in catalog – excluded from totals.`,
-    scdlOk:(n,u)=>`${n} owned detected${u?`, ${u} not in catalog`:''}.`,scdlErr:'File not readable (expected sc_bp_erledigt.json).',
-    ldOwn:(f,d,n,u)=>`✓ Owned from “${f}” (${d}): ${n} detected${u?`, ${u} not in catalog`:''}`,ldState:(f,d)=>`✓ Loaded: “${f}” (${d})`,ldBad:f=>`⚠ “${f}” not readable`,
+    scdlOk:n=>`${n} blueprints taken from the SCDL file.`,
+    have1:'I have it',ownSet:n=>`${n}: marked as owned`,ownUnset:n=>`${n}: no longer marked as owned`,
+    logFirst:'Read from Game.log',logAgain:'Read logs again',logBusy:(i,n)=>`Reading log ${i} of ${n} …`,logNew:n=>n?`${n} new ${n===1?'blueprint':'blueprints'} found`:'No new blueprints',
+    logNone:d=>`⚠ No logs in the folder “${d}”. Under “More”, choose the folder StarCitizen or LIVE.`,logBad:n=>`⚠ ${n} ${n===1?'log':'logs'} could not be read`,logErr:e=>`⚠ Logs not readable (${e}). Choose the folder again under “More”.`,
+    logPerm:d=>`⚠ No access to “${d}”. Click again and allow access in the browser.`,logTest:d=>`⚠ “${d}” is a test server. Its blueprints do not count for LIVE. Under “More”, choose the folder StarCitizen or LIVE.`,
+    ldFirst:'The game logs every blueprint you receive. Choose the StarCitizen folder once; it is read only on your computer.',
+    ldLog:(n,f,d,t)=>`✓ ${n} owned · ${f} ${f===1?'log':'logs'} from “${d}”, ${t}`,ldLog0:(f,d)=>`No blueprint message in ${f} ${f===1?'log':'logs'} from “${d}”. Logs of an English or German game are recognised.`,
+    ownMissN:n=>`${n} owned ${n===1?'blueprint is':'blueprints are'} missing from the catalog`,ownHint:'The folder also serves sessions, inventory and reputation. If old logs are gone, tick “I have it” on the tile. You do not need the SCDL.',
+    whyLog:d=>`from Game.log, ${d}`,whyDef:'everyone has it from the start',whyScdl:'from the SCDL file',whyMan:'marked by you',scdlErr:'File not readable (expected sc_bp_erledigt.json).',
+    ldOwn:(f,d,n)=>`SCDL file “${f}” (${d}): ${n}`,ldState:(f,d)=>`✓ Loaded: “${f}” (${d})`,ldBad:f=>`⚠ “${f}” not readable`,
     refOk:'Latest build loaded.',refErr:'GitHub unreachable – keeping current data.',refSame:'You already have the latest build.',stateOk:'State loaded.',stateErr:'State not readable.',
     results:'results',more:n=>`… show ${n} more`,
     onlySel:'selected only',onlySelTip:'Limit the catalog to your selected blueprints (other filters still apply)',
@@ -1041,15 +1072,14 @@ function cleanSrc(s){s=String(s).replace(/~\w+\([^)]*\)/g,'(Ort)').trim();if(/^[
 // JS twin of spec_fields() in the build script (size/grade/class from a description); currently not called by the page.
 function specOf(desc){desc=String(desc||'').replace(/\\n/g,'\n').replace(/ /g,' ');const g=k=>{const m=desc.match(new RegExp('^'+k+':\\s*(.+?)\\s*$','mi'));return m?m[1].trim():'';};const o={};let s=g('Size').replace(/^s/i,'').trim();if(s)o.sz=s;const gr=g('Grade');if(gr)o.gr=gr;const kl=g('Class');if(kl)o.kl=kl;return o;}
 
-// Load a data set: build the search text per blueprint, mark default-granted ones as owned
-// (until an SCDL import exists) and derive the filter value lists and status lines.
+// Load a data set: build the search text per blueprint, work out which ones are owned and derive the filter value lists and status lines.
 function ingest(raw){
   QG=raw.qg||[]; QMAIN=raw.qmain||{}; ERZ=raw.erz||{};
   BP=(raw.blueprints||[]).map(b=>{
     const s=(b.name+' '+(b.cls||'')+' '+(b.sub||'')+' '+(CAT_EN[b.cls]||'')+' '+(CAT_EN[b.sub]||'')+' '+(b.sz?'s'+b.sz:'')+' '+(b.gr||'')+' '+(b.kl||'')+' '+b.costs.map(c=>c.n).join(' ')).toLowerCase();
     return Object.assign({},b,{_s:s});
   });
-  BP.forEach(b=>{if(b.def && OWNMETA===null) OWNED[b.name]=1;});
+  ownInit(); ownDerive();
   const present=new Set(BP.map(b=>b.cls));
   CLASS_ORDER=(raw.classOrder||[]).filter(c=>present.has(c));
   [...present].forEach(c=>{if(!CLASS_ORDER.includes(c))CLASS_ORDER.push(c);});
@@ -1150,11 +1180,10 @@ function syncOnlySel(){
 }
 // Clear search and all filters and redraw the catalog.
 function resetFilters(){qEl.value='';Object.keys(MS).forEach(id=>MS[id].sel.clear());buildSubFilter();Object.keys(MS).forEach(msRender);fOwned.value='all';renderCap=150;renderList();}
-// Apply search and filters to the catalog and sort it; the owned filter only applies once ownership data exists.
+// Apply search and filters to the catalog and sort it.
 function filtered(){
   const q=qEl.value.trim().toLowerCase(), ow=fOwned.value,
-        cl=MS.fClass.sel, su=MS.fSub.sel, sz=MS.fSize.sel, gr=MS.fGrade.sel, kl=MS.fKls.sel,
-        hasOwn=OWNMETA!==null||Object.keys(OWNED).length>0;
+        cl=MS.fClass.sel, su=MS.fSub.sel, sz=MS.fSize.sel, gr=MS.fGrade.sel, kl=MS.fKls.sel;
   let arr=BP.filter(b=>{
     if(ONLY_SEL && !SEL[b.name]) return false;
     if(q && !b._s.includes(q)) return false;
@@ -1163,8 +1192,8 @@ function filtered(){
     if(sz.size && !sz.has(b.sz)) return false;
     if(gr.size && !gr.has(b.gr)) return false;
     if(kl.size && !kl.has(b.kl)) return false;
-    if(hasOwn && ow==='yes' && !OWNED[b.name]) return false;
-    if(hasOwn && ow==='no' && OWNED[b.name]) return false;
+    if(ow==='yes' && !OWNED[b.name]) return false;
+    if(ow==='no' && OWNED[b.name]) return false;
     return true;
   });
   if(fSort.value==='mats') arr.sort((a,b)=>a.costs.length-b.costs.length||a.name.localeCompare(b.name));
@@ -1238,11 +1267,11 @@ function renderList(){
   const slice=arr.slice(0,renderCap);
   let html=slice.map(b=>`
     <div class="bp${SEL[b.name]?' insel':''}${OWNED[b.name]?' own':''}" data-nm="${esc(b.name)}">
-      <div class="top">${picHtml(b)}<div class="hd"><span class="nm">${esc(b.name)}</span><span class="badge">${esc(catL(b.sub))}</span>${OWNED[b.name]?`<span class="badge owned">✓ ${t('owned')}</span>`:''}</div></div>
+      <div class="top">${picHtml(b)}<div class="hd"><span class="nm">${esc(b.name)}</span><span class="badge">${esc(catL(b.sub))}</span>${OWNED[b.name]?`<span class="badge owned" title="${esc(ownWhy(b.name))}">✓ ${t('owned')}</span>`:''}</div></div>
       ${specBadge(b)}
       <div class="recipe">${recipeChips(b)}</div>
       ${srcLine(b)}
-      <div class="addbox"><input type="number" min="1" value="1" aria-label="qty"><button class="addbtn" type="button">+</button></div>
+      <div class="addbox"><button class="ownbtn" type="button" aria-pressed="${!!OWNED[b.name]}">${OWNED[b.name]?'☑':'☐'} ${t('have1')}</button><span style="flex:1"></span><input type="number" min="1" value="1" aria-label="qty"><button class="addbtn" type="button">+</button></div>
     </div>`).join('');
   if(arr.length>renderCap) html+=`<button class="btn morebtn" id="moreBtn" type="button">${t('more')(arr.length-renderCap)}</button>`;
   // With "selected only": say when the other filters hide selected blueprints
@@ -1354,35 +1383,134 @@ function exportCsv(){
   return s;
 }
 
-/* ---------- SCDL import ---------- */
+/* ---------- owned blueprints: game log, by hand, SCDL file ---------- */
+// OWNMETA keeps where ownership comes from; OWNED (catalog name -> 1) is derived from it, so a name the catalog
+// learns later counts without reading again:
+//   log  {name as the game wrote it: first time}   man {catalog name: true|false, wins over the rest}
+//   scdl {name in the SCDL file: 1}                file/ts: that file   logT/logN/logDir: last read of the logs
+function ownInit(){const m=OWNMETA;
+  if(m&&m.v===2) return;
+  // Up to 1.14.1 only the SCDL import (or a saved state) filled the list.
+  const scdl={}; if(m){const def=new Set(BP.filter(b=>b.def).map(b=>b.name)); for(const n in OWNED) if(!def.has(n)) scdl[n]=1; for(const n of m.unmatched||[]) scdl[n]=1;}
+  OWNMETA={v:2,log:{},man:{},scdl,file:m&&m.file||'',ts:m&&m.ts||''};}
+// Same key for the catalog and the log. The German translation adds to names: "WEB (Civ/1/C)", "… (30 Schuss)".
+const bpKey=n=>String(n).replace(/\s*\([^()\/]*\/\d+\/[^()]*\)\s*$/,'').replace(/\((\d+) Schuss\)/,'($1 cap)').replace(/\s+/g,' ').trim().toLowerCase();
+let OWNWHY={}, OWNMISS=[];   // catalog name -> source for the badge; names of the log or SCDL file the catalog lacks
+function ownDerive(){const names=new Map(BP.map(b=>[bpKey(b.name),b.name])), miss=new Map(); OWNED={}; OWNWHY={};
+  BP.forEach(b=>{if(b.def){OWNED[b.name]=1; OWNWHY[b.name]={k:'def'};}});
+  const put=(n,why)=>{const real=names.get(bpKey(n)); if(real){OWNED[real]=1; OWNWHY[real]=why;} else miss.set(bpKey(n),n);};
+  for(const n in OWNMETA.scdl) put(n,{k:'scdl'});
+  for(const n in OWNMETA.log) put(n,{k:'log',t:OWNMETA.log[n]});
+  for(const n in OWNMETA.man){if(OWNMETA.man[n]){OWNED[n]=1; OWNWHY[n]={k:'man'};} else {delete OWNED[n]; delete OWNWHY[n];}}
+  OWNMISS=[...miss.values()].sort((a,b)=>a.localeCompare(b));}
+function ownSave(){ownDerive(); save(LS.owned,OWNED); save(LS.ownMeta,OWNMETA); renderList(); renderLd();}
+// Tile button: the player's own word wins over log and file; back to what those say removes it again.
+function ownToggle(n){const want=!OWNED[n]; delete OWNMETA.man[n]; ownDerive(); if(!!OWNED[n]!==want) OWNMETA.man[n]=want; ownSave(); toast(t(want?'ownSet':'ownUnset')(n));}
 // Import owned blueprints from the SCDL export sc_bp_erledigt.json (list or {blueprints}); entries with
-// isDone false are skipped, names matched case-insensitively, default-granted ones always count as owned.
+// isDone false are skipped. A new file replaces the one before; log finds and own ticks stay.
 function importScdl(obj,file){
   const list=Array.isArray(obj)?obj:(obj&&obj.blueprints);
   if(!Array.isArray(list)) throw new Error('bad');
-  const names=new Map(BP.map(b=>[b.name.toLowerCase(),b.name]));
-  OWNED={}; let matched=0; const unmatched=[];
+  const scdl={};
   for(const e of list){
     if(e&&typeof e==='object'&&e.isDone===false)continue;
-    const key=(typeof e==='string'?e:(e.key||e.name||'')).trim();
-    if(!key)continue;
-    const real=names.get(key.toLowerCase());
-    if(real){OWNED[real]=1;matched++;} else unmatched.push(key);
+    const key=(typeof e==='string'?e:(e&&(e.key||e.name)||'')).trim();
+    if(key) scdl[key]=1;
   }
-  BP.forEach(b=>{if(b.def)OWNED[b.name]=1;});
-  OWNMETA={ts:new Date().toISOString(),matched,unmatched,file:file||''};
-  save(LS.owned,OWNED);save(LS.ownMeta,OWNMETA);
-  fOwned.disabled=false;
-  delete LDERR.own; renderList();renderSel();renderLd();
-  toast(t('scdlOk')(matched,unmatched.length));
+  Object.assign(OWNMETA,{scdl,file:file||'',ts:new Date().toISOString()});
+  delete LDERR.own; ownSave();
+  toast(t('scdlOk')(Object.keys(scdl).length));
 }
+
+/* Reading the logs. The game writes: <time> … "Received Blueprint: <name>: " [67]. The remembered folder is the one
+   of the trade planner and the cockpit (same origin, database scha_sessions), so it is chosen only once. */
+const BPMARK=['Received Blueprint: ','Bauplan erhalten: '], GAMELOG=/^Game ?\(\d+\)\.log$|^Game\.log$/i, TESTDIR=/^(E?PTU|TECH-?PREVIEW)$/i;
+const DIR_OK=typeof window.showDirectoryPicker==='function', SEENKEY='scbp_logscan';
+let LOGDIR=null, LOGPERM=false, LOGBUSY=false, LOGMSG='', LOGCUR='';
+function bpFind(text,out){let n=0;
+  for(const mark of BPMARK) for(let i=text.indexOf(mark);i>=0;i=text.indexOf(mark,i+mark.length)){
+    const from=i+mark.length, end=text.indexOf(': " [',from), nl=text.indexOf('\n',from); if(end<0||(nl>=0&&end>nl)||text[i-1]!=='"') continue;
+    const name=text.slice(from,end).trim(), ls=text.lastIndexOf('\n',i)+1, m=/^<(\d{4}-\d\d-\d\dT[\d:.]+Z)>/.exec(text.slice(ls,ls+40));
+    if(!name) continue; const tm=m?m[1]:''; if(!(name in out)){out[name]=tm; n++;} else if(tm&&(!out[name]||tm<out[name])) out[name]=tm;}
+  return n;}
+function ldb(){return new Promise((res,rej)=>{const r=indexedDB.open('scha_sessions',1); r.onupgradeneeded=()=>r.result.createObjectStore('h'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);});}
+async function ldbGet(){try{const db=await ldb(); return await new Promise(res=>{const r=db.transaction('h').objectStore('h').get('dir'); r.onsuccess=()=>res(r.result||null); r.onerror=()=>res(null);});}catch(e){return null;}}
+async function ldbSet(v){try{const db=await ldb(); await new Promise(res=>{const tx=db.transaction('h','readwrite'); tx.objectStore('h').put(v,'dir'); tx.oncomplete=res; tx.onerror=res;});}catch(e){}}
+// Where the logs are: the chosen folder itself or LIVE below it. Test servers (PTU) have blueprints of their own.
+async function liveDir(d){
+  try{for await (const [n,h] of d.entries()) if((h.kind==='file'&&GAMELOG.test(n))||(h.kind==='directory'&&n==='logbackups')) return d;}catch(e){}
+  try{return await d.getDirectoryHandle('LIVE');}catch(e){return d;}}
+// [{name, cur, get()}] of a folder; get() gives the file only when needed (hundreds of backups).
+async function logsOfDir(d){const out=[];
+  for await (const [n,h] of d.entries()) if(h.kind==='file'&&GAMELOG.test(n)) out.push({name:n,cur:true,get:()=>h.getFile()});
+  try{const b=await d.getDirectoryHandle('logbackups'); for await (const [n,h] of b.entries()) if(h.kind==='file'&&n.endsWith('.log')) out.push({name:n,cur:false,get:()=>h.getFile()});}catch(e){}
+  return out;}
+// The same from a folder upload (browsers without a folder picker, e.g. Firefox).
+function logsOfList(list){const out=[];
+  for(const f of list){const p=(f.webkitRelativePath||f.name).split('/'), n=p.pop(), bak=p[p.length-1]==='logbackups', dir=bak?p.slice(0,-1):p;
+    if(dir.length>2||(dir.length===2&&dir[1]!=='LIVE')) continue;
+    if(bak?n.endsWith('.log'):GAMELOG.test(n)) out.push({name:n,cur:!bak,get:async()=>f});}
+  return out;}
+// Chrome refuses to read a file that changed after getFile() (the running game writes Game.log): take it afresh.
+async function logRead(x){for(let k=0;;k++){try{return await (await x.get()).text();}catch(e){if(k>=3) throw e; await new Promise(r=>setTimeout(r,200));}}}
+// A click reads every log (a loaded state or backup may know less than this browser has read); quiet, in the
+// background, reads only new backups and the current Game.log and shows no toast for "nothing new".
+async function ownScan(logs,dir,quiet){
+  let seen=new Set(load(SEENKEY)||[]); const todo=quiet?logs.filter(x=>x.cur||!seen.has(x.name)):logs, before=Object.keys(OWNMETA.log).length; let bad=0, i=0, last=0;
+  const keep=()=>{save(SEENKEY,[...seen]); save(LS.ownMeta,OWNMETA);};
+  if(!logs.length){LOGMSG=t('logNone')(dir); renderLd(); return;}
+  for(const x of todo){i++;
+    if(Date.now()-last>150){last=Date.now(); if(!quiet||todo.length>5){LOGMSG=t('logBusy')(i,todo.length); renderLd();} await new Promise(r=>setTimeout(r,0));}
+    try{bpFind(await logRead(x),OWNMETA.log); if(!x.cur) seen.add(x.name);}catch(e){bad++;}
+    if(i%50===0) keep();}
+  // Forget names of backups that are gone, so the list does not grow for ever.
+  const there=new Set(logs.map(x=>x.name)); seen=new Set([...seen].filter(n=>there.has(n)));
+  const all=Object.keys(OWNMETA.log).length, neu=all-before;
+  Object.assign(OWNMETA,{logT:new Date().toISOString(),logN:logs.length,logDir:dir}); LOGMSG=bad?t('logBad')(bad):''; keep();
+  if(neu||!quiet) ownSave(); else renderLd();
+  if(neu||!quiet) toast(t('logNew')(neu));}
+async function ownRun(job){if(LOGBUSY) return; LOGBUSY=true; renderLd(); try{await job();}catch(e){LOGMSG=t('logErr')(e&&e.name||'Error');} finally{LOGBUSY=false; renderLd();}}
+async function scanDir(quiet){const d=await liveDir(LOGDIR);
+  if(TESTDIR.test(d.name)){LOGMSG=t('logTest')(d.name); return;}
+  const logs=await logsOfDir(d);
+  if(quiet){ // only when the current log grew or a new backup came
+    const sig=[]; for(const x of logs) if(x.cur){const f=await x.get(); sig.push(f.name+f.size+'|'+f.lastModified);} sig.push(logs.length); const s=sig.join(';'); if(s===LOGCUR) return; LOGCUR=s;}
+  await ownScan(logs,d===LOGDIR?d.name:LOGDIR.name+'\\'+d.name,quiet);}
+// Main button: the remembered folder, else let the player choose one.
+async function ownFromLogs(){
+  if(!DIR_OK){document.getElementById('fileLogs').click(); return;}
+  if(!LOGDIR) LOGDIR=await ldbGet();
+  if(!LOGDIR) return ownPick();
+  try{LOGPERM=(await LOGDIR.requestPermission({mode:'read'}))==='granted';}catch(e){LOGPERM=false;}
+  if(!LOGPERM){LOGMSG=t('logPerm')(LOGDIR.name); renderLd(); return;}
+  ownRun(()=>scanDir(false));}
+async function ownPick(){
+  if(!DIR_OK){document.getElementById('fileLogs').click(); return;}
+  let d; try{d=await window.showDirectoryPicker({id:'sc-logs',mode:'read'});}catch(e){return;}
+  LOGDIR=d; LOGPERM=true; LOGCUR=''; await ldbSet(d); ownRun(()=>scanDir(false));}
+// New blueprints while playing: look again when the page is visible, once the logs have been read on a click.
+async function ownAuto(){if(LOGBUSY||document.hidden||!OWNMETA.logT||!DIR_OK) return;
+  if(!LOGDIR) LOGDIR=await ldbGet(); if(!LOGDIR) return;
+  try{LOGPERM=(await LOGDIR.queryPermission({mode:'read'}))==='granted';}catch(e){LOGPERM=false;}
+  if(LOGPERM&&!LOGBUSY){LOGBUSY=true; try{await scanDir(true);}catch(e){} finally{LOGBUSY=false; renderLd();}}}
 // Lasting lines next to the controls: which file was loaded, and when (browsers give no full path).
 const LDKEY='scbp_laststate';
 function fmtD(s){const d=new Date(s);return isNaN(d)?'':d.toLocaleString(LANG==='en'?'en-GB':'de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
+// Source of an owned mark, as tooltip of the badge.
+function ownWhy(n){const w=OWNWHY[n]; return !w?'':w.k==='log'?t('whyLog')(fmtD(w.t)):t({def:'whyDef',scdl:'whyScdl',man:'whyMan'}[w.k]);}
 // A failed load stays visible at its control until a file there loads fine.
 const LDERR={};
 function renderLd(err){if(err) Object.assign(LDERR,err); const o=document.getElementById('ownStat'),s=document.getElementById('stateStat'),ls=load(LDKEY);
-  o.textContent=LDERR.own?t('ldBad')(LDERR.own):OWNMETA&&OWNMETA.file?t('ldOwn')(OWNMETA.file,fmtD(OWNMETA.ts),OWNMETA.matched,(OWNMETA.unmatched||[]).length):'';
+  const nl=Object.keys(OWNMETA.log).length, n=Object.keys(OWNED).length, parts=[];
+  if(LDERR.own) parts.push(t('ldBad')(LDERR.own));
+  if(LOGMSG) parts.push(LOGMSG);
+  if(!LOGBUSY){if(OWNMETA.logT) parts.push(nl?t('ldLog')(n,OWNMETA.logN,OWNMETA.logDir,fmtD(OWNMETA.logT)):t('ldLog0')(OWNMETA.logN,OWNMETA.logDir));
+    if(OWNMETA.file) parts.push(t('ldOwn')(OWNMETA.file,fmtD(OWNMETA.ts),Object.keys(OWNMETA.scdl).length));
+    if(!parts.length) parts.push(t('ldFirst'));}
+  o.textContent=parts.join(' · ');
+  const lb=document.getElementById('ownLog'); lb.textContent=(OWNMETA.logT?'🔄 ':'📜 ')+t(OWNMETA.logT?'logAgain':'logFirst'); lb.disabled=LOGBUSY; lb.classList.toggle('pri',!OWNMETA.logT);
+  document.getElementById('ownDir').disabled=LOGBUSY;
+  const ms=document.getElementById('ownMiss'); ms.hidden=!OWNMISS.length; ms.querySelector('summary').textContent=t('ownMissN')(OWNMISS.length); ms.querySelector('p').textContent=OWNMISS.join(' · ');
   s.textContent=LDERR.state?t('ldBad')(LDERR.state):ls&&ls.f?t('ldState')(ls.f,fmtD(ls.t)):'';}
 
 /* ---------- refresh ---------- */
@@ -1420,6 +1548,7 @@ listEl.addEventListener('toggle',e=>{const d=e.target; if(d.dataset&&d.dataset.q
 document.getElementById('matBody').addEventListener('toggle',e=>{const d=e.target; if(d.dataset&&d.dataset.m!=null){if(d.open) MOPEN.add(d.dataset.m); else MOPEN.delete(d.dataset.m);}},true);
 listEl.addEventListener('click',e=>{
   if(e.target.id==='moreBtn'){renderCap+=200;renderList();return;}
+  const ob=e.target.closest('.ownbtn'); if(ob){const n=ob.closest('.bp').dataset.nm; ownToggle(n); const again=[...listEl.querySelectorAll('.bp')].find(x=>x.dataset.nm===n); if(again) again.querySelector('.ownbtn').focus({preventScroll:true}); return;}
   const add=e.target.closest('.addbtn'); if(add){const row=add.closest('.bp');addSel(row.dataset.nm,parseInt(row.querySelector('input').value,10)||1);}
 });
 document.getElementById('selBar').addEventListener('click',e=>{
@@ -1444,9 +1573,14 @@ document.getElementById('csvBtn').addEventListener('click',()=>down('SC_Beschaff
 document.getElementById('stateBtn').addEventListener('click',()=>down('SC_Bauplan_Zustand.json',JSON.stringify({schema:'scbp1',sel:SEL,stock:STOCK,owned:OWNED,ownMeta:OWNMETA},null,1),'application/json'));
 document.getElementById('loadStateBtn').addEventListener('click',()=>document.getElementById('fileState').click());
 document.getElementById('scdlBtn').addEventListener('click',()=>document.getElementById('fileScdl').click());
+document.getElementById('ownLog').addEventListener('click',ownFromLogs);
+document.getElementById('ownDir').addEventListener('click',ownPick);
+document.getElementById('fileLogs').addEventListener('change',e=>{const l=[...e.target.files]; e.target.value=''; if(!l.length) return; const dir=(l[0].webkitRelativePath||'').split('/')[0];
+  if(TESTDIR.test(dir)){LOGMSG=t('logTest')(dir); renderLd(); return;} ownRun(()=>ownScan(logsOfList(l),dir,false));});
+window.addEventListener('focus',ownAuto); setInterval(ownAuto,60000);
 document.getElementById('refreshBtn').addEventListener('click',refresh);
 document.getElementById('fileScdl').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{importScdl(JSON.parse(rd.result),f.name);}catch(err){toast(t('scdlErr'));renderLd({own:f.name});}};rd.readAsText(f);e.target.value='';});
-document.getElementById('fileState').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);SEL=o.sel||{};STOCK=o.stock||{};if(o.owned){OWNED=o.owned;OWNMETA=o.ownMeta||{ts:'',matched:Object.keys(OWNED).length,unmatched:[]};fOwned.disabled=false;}save(LS.sel,SEL);save(LS.stock,STOCK);save(LS.owned,OWNED);save(LS.ownMeta,OWNMETA);renderRes();renderList();renderSel();renderMats();save(LDKEY,{f:f.name,t:new Date().toISOString()});delete LDERR.state;renderLd();toast(t('stateOk'));}catch(err){toast(t('stateErr'));renderLd({state:f.name});}};rd.readAsText(f);e.target.value='';});
+document.getElementById('fileState').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);SEL=o.sel||{};STOCK=o.stock||{};if(o.owned){OWNED=o.owned;OWNMETA=o.ownMeta||{};ownInit();ownDerive();}save(LS.sel,SEL);save(LS.stock,STOCK);save(LS.owned,OWNED);save(LS.ownMeta,OWNMETA);renderRes();renderList();renderSel();renderMats();save(LDKEY,{f:f.name,t:new Date().toISOString()});delete LDERR.state;renderLd();toast(t('stateOk'));}catch(err){toast(t('stateErr'));renderLd({state:f.name});}};rd.readAsText(f);e.target.value='';});
 
 document.getElementById('langBtn').addEventListener('click',e=>{
   const lb=e.target.closest('[data-lang]'); if(!lb||lb.dataset.lang===LANG) return;
@@ -1471,8 +1605,7 @@ window.BP_TABS=scPanels(document.getElementById('bpTabs'),[
   const th=load(LS.theme); if(th)root.setAttribute('data-theme',th);
   root.setAttribute('data-lang',LANG); root.setAttribute('lang',LANG);
   ingest(RAW);
-  if(OWNMETA!==null)fOwned.disabled=false;
-  applyI18n();buildClassFilter();renderRes();renderList();renderSel();renderMats();renderLd();
+  applyI18n();buildClassFilter();renderRes();renderList();renderSel();renderMats();renderLd(); ownAuto();
 })();
 /*FH_JS*/
 </script>
