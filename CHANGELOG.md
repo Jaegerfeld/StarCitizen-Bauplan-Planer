@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.17.1] – 2026-12-15
+
+### Geändert
+- **Startsprache nach Browser.** Beim ersten Besuch erscheint die Seite jetzt in der Sprache deines Browsers: Deutsch bei einem deutschen Browser, sonst Englisch. Eine Wahl über **DE | EN** gilt weiter und bleibt gespeichert.
+
 ## [1.17.0] – 2026-12-15
 
 ### Hinzugefügt

@@ -6,7 +6,7 @@ Der Bauplan-Planer zeigt alle craftbaren Baupläne aus Star Citizen mit Rezept u
 
 ### Bereiche
 
-- **Kopfzeile:** Sprache **DE | EN**, **Hell / Dunkel**, **Was ist neu?** (Changelog) und **Neuesten Stand laden (GitHub)**.
+- **Kopfzeile:** Sprache **DE | EN**, **Hell / Dunkel**, **Was ist neu?** (Changelog) und **Neuesten Stand laden (GitHub)**. Solange du nichts gewählt hast, gilt die Sprache deines Browsers.
 - **Katalog** (rechts): eine Kachel je Bauplan mit Bild, Unterkategorie, Größe · Grade · Klasse, Rezept-Chips (Menge × Material, **Q≥** = Mindestqualität) und Herkunft: eine Zeile „Quelle: Organisation · System · ab Rang · Aufträge · 1 von n im Pool“, aufklappbar mit allen Gruppen und Auftragstiteln. Hast du im Handels-Planer oder im Cockpit deinen Ruf abgeglichen, steht dabei „✓ freigeschaltet“ oder „noch ≈ n XP“.
 - **Filterleiste:** Suchfeld (Name, Material, Kategorie, Größe wie `s2`), dazu **alle Kategorien**, **alle Unterkategorien**, **alle Größen**, **alle Grade**, **alle Klassen**. Jedes Feld klappt eine Häkchen-Liste auf, mehrere Werte sind möglich. Ohne Haken gilt „alle“.
 - **alle / nur erworben / nur nicht erworben:** filtert nach den Bauplänen, die du hast.
