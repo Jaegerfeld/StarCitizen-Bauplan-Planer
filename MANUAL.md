@@ -30,7 +30,7 @@ The Blueprint Planner lists all craftable Star Citizen blueprints with recipe an
 
 ### Data and storage
 
-- Recipes come from [star-head.de](https://star-head.de). The origin comes from Star Citizen's game data: which contract gives a blueprint from which pool (`bauplan_quellen.json`, rebuilt on each patch). “1 of 16 in the pool” means the contract gives one blueprint from a pool of 16; whether blueprints you already know are left out is not verified. Without an origin in the game data, the star-head source is shown with “according to star-head”. The categories from the item type table of the SC-Deutsch-Launcher. The data depends on the patch, so check it in game.
+- Recipes come from [star-head.de](https://star-head.de); blueprints missing there, names and categories come from the game data (since 1.16.0, `bauplaene_spiel.json`). The origin comes from Star Citizen's game data: which contract gives a blueprint from which pool (`bauplan_quellen.json`, rebuilt on each patch). “1 of 16 in the pool” means the contract gives one blueprint from a pool of 16; whether blueprints you already know are left out is not verified. Without an origin in the game data, the star-head source is shown with “according to star-head”. The data depends on the patch, so check it in game.
 - Images come from the [Star Citizen Wiki](https://starcitizen.tools/) and are loaded from there when you view them. Offline, the tiles show no images.
 - The page also works as an offline copy (`SC_Bauplan_Planer.html`) with the data built in.
 - **Load latest build (GitHub)** fetches the data set that is built every day. If you already have it, the page tells you.
@@ -88,7 +88,7 @@ Not every item has an image in the wiki. Offline, no images are loaded at all.
 
 ### Why does the planner not find all my blueprints?
 
-It only sees what is in the logs. After a reinstall or on a new computer old logs are missing; mark those blueprints with **I have it**. Logs of an English game and of a game with the German translation are recognised. If a blueprint is listed as missing from the catalog, it was recognised, but star-head.de does not list it or lists it under another name.
+It only sees what is in the logs. After a reinstall or on a new computer old logs are missing; mark those blueprints with **I have it**. Logs of an English game and of a game with the German translation are recognised. If a blueprint is listed as missing from the catalog, it was recognised, but the catalog does not list it yet, for example shortly after a new patch.
 
 ### Do I need the SC-Deutsch-Launcher?
 

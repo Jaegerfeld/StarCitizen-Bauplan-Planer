@@ -7,7 +7,7 @@ A single-file, offline HTML tool that lists **every craftable Star Citizen bluep
 
 ## Features
 
-- **Full catalog** of all craftable blueprints from [star-head.de](https://star-head.de) (~1585), each with its recipe (material × quantity, minimum quality). Since 1.13.0 the origin comes from the game data (`py werkzeuge/spieldaten/bauplan_quellen_bauen.py --p4k "<…\StarCitizen\LIVE\Data.p4k>"`, rebuild on each patch and commit `bauplan_quellen.json`): organisation, system, minimum rank, contract titles and pool size, checked against the reputation from the trade planner and the cockpit.
+- **Full catalog** of all craftable blueprints from [star-head.de](https://star-head.de) and the game data (~1640), each with its recipe (material × quantity, minimum quality). Since 1.13.0 the origin comes from the game data (`py werkzeuge/spieldaten/bauplan_quellen_bauen.py --p4k "<…\StarCitizen\LIVE\Data.p4k>"`, rebuild on each patch and commit `bauplan_quellen.json`): organisation, system, minimum rank, contract titles and pool size, checked against the reputation from the trade planner and the cockpit.
 - **Wikelo-style layout:** enter the resources you already have on the **left**, pick blueprints on the **right**.
 - **Two-level category filter with multi-select:** class (Armor, Helmets, FPS weapons, Ship weapons, Ship components, Tools …) → dependent subclass (Light/Heavy Armor, Pistol, Rifle …); size, grade and class too – tick several values each. *(Category labels are in German even in EN mode; blueprint and material names come from star-head in English.)*
 - **Owned blueprints from Game.log:** reads the blueprints you received from the game logs (English game or German translation), locally in the browser; tick others by hand, filter by owned / not owned.
@@ -29,13 +29,13 @@ A single-file, offline HTML tool that lists **every craftable Star Citizen bluep
 
 ## How it works
 
-`bauplan_planer_bauen.py` pulls `https://api.star-head.de/blueprint`, maps each item to a class/subclass via `bp_item_types_v3.json` (an item-type table from the SC-Deutsch-Launcher, included so categories work without the launcher installed), and bakes everything as JSON into a self-contained HTML file. All UI logic lives in that HTML.
+`bauplan_planer_bauen.py` pulls `https://api.star-head.de/blueprint`, maps each item to a class/subclass via `bauplaene_spiel.json` (game data), and bakes everything as JSON into a self-contained HTML file. All UI logic lives in that HTML.
 
 ## Data & credits
 
 - Blueprints / recipes: **star-head.de**
 - Blueprint origin and, from 1.14.0, where each ore is mined: **Star Citizen game data** (`Game2.dcb` and object containers; `py werkzeuge/spieldaten/erze_bauen.py --patch <patch> --p4k "<…\StarCitizen\LIVE\Data.p4k>"`, rebuild on each patch and commit `erze_spiel.json`); four location-bound ores from the own guides
-- Item-type table: **SC-Deutsch-Launcher**
+- Names, categories and blueprints missing at star-head: **Star Citizen game data** (`bauplaene_spiel.json`, rebuild on each patch: `py werkzeuge/spieldaten/bauplaene_bauen.py --p4k "<…\StarCitizen\LIVE\Data.p4k>" --patch <version>`)
 - Owned-blueprint import format: SC-Deutsch-Launcher `sc_bp_erledigt.json`
 
 Recipes and prices are patch-dependent. This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved. All sources with their terms: [QUELLEN.md](QUELLEN.md).

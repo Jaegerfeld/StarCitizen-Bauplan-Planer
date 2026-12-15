@@ -2,6 +2,18 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.16.0] – 2026-12-15
+
+### Hinzugefügt
+- **56 Baupläne mehr im Katalog,** jetzt 1.641. Sie stehen in den Spieldaten, fehlen aber bei star-head.de: Mining-Module, Tankdüsen, Erzbehälter, die Rüstungen Monolith, Palatino und Corbel in weiteren Farben, Waffen in „Raider Camo“ und mehr.
+
+### Geändert
+- **Namen wie im Spiel.** Baupläne, die bisher Rohnamen wie `item_Name_GRIN_utility_medium_arms_03_05_16` trugen, heißen jetzt richtig, hier „Strata Arms Levski Edition“. Dadurch erkennt der Planer sie auch im Game.log.
+- **Kategorien aus den Spieldaten.** Rund 50 Baupläne stehen jetzt in der richtigen Kategorie statt unter „Sonstiges“ oder „Sonstige Waffe“. Der SC-Deutsch-Launcher wird auch dafür nicht mehr gebraucht.
+
+### Behoben
+- **FoxFire:** Das Rezept nannte Tungsten doppelt und Laranite; richtig sind laut Spieldaten Torite, Tungsten und Beryl.
+
 ## [1.15.0] – 2026-12-15
 
 ### Hinzugefügt

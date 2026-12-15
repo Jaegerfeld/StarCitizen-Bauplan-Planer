@@ -6,7 +6,7 @@ Ein Standalone-HTML-Tool (offline lauffähig), das **alle craftbaren Star-Citize
 
 ## Funktionen
 
-- **Kompletter Katalog** aller craftbaren Baupläne von [star-head.de](https://star-head.de) (~1585), je mit Rezept (Material × Menge, Mindestqualität). Seit 1.13.0 kommt die Herkunft aus den Spieldaten (`py werkzeuge/spieldaten/bauplan_quellen_bauen.py --p4k "<…\StarCitizen\LIVE\Data.p4k>"`, bei jedem Patch neu bauen und `bauplan_quellen.json` committen): Organisation, System, Mindest-Rang, Auftragstitel und Pool-Größe, abgeglichen mit dem Ruf aus Handels-Planer und Cockpit.
+- **Kompletter Katalog** aller craftbaren Baupläne von [star-head.de](https://star-head.de) und aus den Spieldaten (~1640), je mit Rezept (Material × Menge, Mindestqualität). Seit 1.13.0 kommt die Herkunft aus den Spieldaten (`py werkzeuge/spieldaten/bauplan_quellen_bauen.py --p4k "<…\StarCitizen\LIVE\Data.p4k>"`, bei jedem Patch neu bauen und `bauplan_quellen.json` committen): Organisation, System, Mindest-Rang, Auftragstitel und Pool-Größe, abgeglichen mit dem Ruf aus Handels-Planer und Cockpit.
 - **Layout wie der Wikelo-Planer:** links die **verfügbaren Ressourcen** eingeben, rechts die **Baupläne auswählen**.
 - **Zweistufiger Kategoriefilter mit Mehrfachauswahl:** Klasse (Rüstung, Helme, FPS-Waffen, Schiffswaffen, Schiffskomponenten, Werkzeuge …) → abhängige Unterklasse (Leichte/Schwere Rüstung, Pistole, Gewehr …); ebenso Größe, Grade und Klasse – jeweils mehrere Werte ankreuzbar.
 - **Erworbene Baupläne aus dem Game.log:** liest erhaltene Baupläne aus den Spiel-Logs (englisches Spiel oder deutsche Übersetzung), lokal im Browser; weitere von Hand markieren, nach erworben / nicht erworben filtern.
@@ -28,7 +28,7 @@ Ein Standalone-HTML-Tool (offline lauffähig), das **alle craftbaren Star-Citize
 
 ## Wie es funktioniert
 
-`bauplan_planer_bauen.py` lädt `https://api.star-head.de/blueprint`, ordnet jedes Item über `bp_item_types_v3.json` (Item-Typ-Tabelle des SC-Deutsch-Launchers, mitgeliefert, damit die Kategorien auch ohne Launcher stimmen) einer Klasse/Unterklasse zu und backt alles als JSON in eine einzige HTML-Datei. Die gesamte UI-Logik liegt in dieser HTML.
+`bauplan_planer_bauen.py` lädt `https://api.star-head.de/blueprint`, ordnet jedes Item über `bauplaene_spiel.json` (Spieldaten) einer Klasse/Unterklasse zu und backt alles als JSON in eine einzige HTML-Datei. Die gesamte UI-Logik liegt in dieser HTML.
 
 ## Daten & Credits
 
@@ -36,7 +36,7 @@ Ein Standalone-HTML-Tool (offline lauffähig), das **alle craftbaren Star-Citize
 - Herkunft der Baupläne: **Spieldaten von Star Citizen** (`Game2.dcb`, nur Zahlen, Kennungen und Namen)
 - Abbau-Orte der Erze (ab 1.14.0): **Spieldaten von Star Citizen** (`Game2.dcb` und Objektcontainer, `py werkzeuge/spieldaten/erze_bauen.py --patch <Patch> --p4k "<…\StarCitizen\LIVE\Data.p4k>"`, bei jedem Patch neu bauen und `erze_spiel.json` committen); vier ortsgebundene Erze aus den eigenen Guides
 - Bildadressen: **Star Citizen Wiki API**, Bilder aus den Wikis (© CIG)
-- Item-Typ-Tabelle: **SC-Deutsch-Launcher**
+- Namen, Kategorien und bei star-head fehlende Baupläne: **Spieldaten von Star Citizen** (`bauplaene_spiel.json`, je Patch neu: `py werkzeuge/spieldaten/bauplaene_bauen.py --p4k "<…\StarCitizen\LIVE\Data.p4k>" --patch <Version>`)
 - Import-Format der erworbenen Baupläne: SC-Deutsch-Launcher `sc_bp_erledigt.json`
 
 Rezepte und Preise sind patch-abhängig. This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved. Alle Quellen mit Bedingungen: [QUELLEN.md](QUELLEN.md).
