@@ -15,10 +15,10 @@
 #   rohen Übersetzungs-Keys werden lesbar gemacht; Größe, Grad und Klasse kommen aus
 #   der Item-Beschreibung.
 #
-#   Die Einordnung in eine zweistufige Kategorie (Klasse -> Unterklasse) läuft über
-#   die Item-Typ-Tabelle des SC-Deutsch-Launchers (bp_item_types_v3.json, zuerst aus
-#   %APPDATA%/sc-deutsch-launcher/blueprints/, sonst die Kopie im Repo) und die
-#   Taxonomie TAXO; unbekannte Typen landen unter „Sonstiges“.
+#   Die Einordnung in eine zweistufige Kategorie (Klasse -> Unterklasse), die Namen
+#   wie im Spiel und die Baupläne, die star-head nicht führt, kommen aus den
+#   Spieldaten (bauplaene_spiel.json aus werkzeuge/spieldaten/bauplaene_bauen.py)
+#   und der Taxonomie TAXO; unbekannte Typen landen unter „Sonstiges“.
 #
 #   Kachel-Bilder: eigene Aufnahmen in bilder/<gameId>.webp|png|jpg haben Vorrang,
 #   sonst Vorschaubilder aus der Star-Citizen-Wiki-API (starcitizen.tools vor
@@ -44,7 +44,6 @@ from __future__ import annotations
 
 import concurrent.futures as cf
 import json
-import os
 import re
 import sys
 import urllib.request
@@ -61,6 +60,8 @@ BLUEPRINT_URL = "https://api.star-head.de/blueprint"
 HERE = Path(__file__).parent
 #: Where blueprints come from, from the game data (werkzeuge/spieldaten/bauplan_quellen_bauen.py).
 QUELLEN = HERE / "bauplan_quellen.json"
+#: All blueprints of the game: names, types, those star-head lacks (werkzeuge/spieldaten/bauplaene_bauen.py).
+SPIEL = HERE / "bauplaene_spiel.json"
 #: Where each ore is mined, from the game data (werkzeuge/spieldaten/erze_bauen.py).
 ERZE = HERE / "erze_spiel.json"
 #: Game version of the trade planner next door; erze_spiel.json is compared with it (E3).
@@ -93,15 +94,7 @@ _THUMB_RE = re.compile(r"/(\d+)px-")
 #: Original file URL on starcitizen.tools: host, hash dirs a and ab, file name.
 _MEDIA_RE = re.compile(r"^(https://media\.starcitizen\.tools)/([0-9a-f])/([0-9a-f]{2})/([^/?]+)")
 
-_appdata = os.environ.get("APPDATA", "")
-#: Where to look for the SCDL item-type table: launcher folder first, then the repo copy.
-ITMAP_CANDIDATES = [
-    Path(_appdata) / "sc-deutsch-launcher" / "blueprints" / "bp_item_types_v3.json"
-    if _appdata else None,
-    HERE / "bp_item_types_v3.json",
-]
-
-#: Two-level taxonomy: fine star-head/SCDL item type -> (class, subclass), German labels.
+#: Two-level taxonomy: fine item type of the game data -> (class, subclass), German labels.
 TAXO = {
     "Light Armor": ("Rüstung", "Leichte Rüstung"),
     "Medium Armor": ("Rüstung", "Mittlere Rüstung"),
@@ -147,6 +140,9 @@ TAXO = {
     "Salvage Modifier": ("Werkzeuge", "Salvage-Modul"),
     "Tractor Beam": ("Werkzeuge", "Traktorstrahl"),
     "Fuel Nozzle": ("Werkzeuge", "Tankdüse"),
+    "Mining Module": ("Werkzeuge", "Mining-Modul"),
+    "Ore Pod": ("Werkzeuge", "Erzbehälter"),
+    "Mission Item": ("Sonstiges", "Missionsgegenstand"),
 }
 #: English display names for the German class and subclass labels in TAXO (data values stay German).
 #: Unknown fine types that fall through as their own subclass are shown unchanged.
@@ -167,6 +163,7 @@ CAT_EN = {
     "Radar": "Radar", "Quantum-Antrieb": "Quantum drive",
     "Werkzeuge": "Tools", "Mining-Laser": "Mining laser", "Salvage-Kopf": "Salvage head",
     "Salvage-Modul": "Salvage modifier", "Traktorstrahl": "Tractor beam", "Tankdüse": "Fuel nozzle",
+    "Mining-Modul": "Mining module", "Erzbehälter": "Ore pod", "Missionsgegenstand": "Mission item",
     "Sonstiges": "Other",
 }
 #: Order of the classes in the category filter.
@@ -206,27 +203,46 @@ def get_json(url: str, timeout: int = 60):
         return json.loads(r.read().decode("utf-8"))
 
 
-def load_itmap() -> dict[str, str]:
-    """
-    Load the SCDL item-type table (item name -> fine item type).
+class GameData:
+    """Blueprints of the game data (SPIEL): names as the game shows them, types, missing blueprints."""
 
-    Tries the candidates in ITMAP_CANDIDATES in order; an unreadable file is
-    reported and skipped.
+    def __init__(self, path: Path = SPIEL):
+        raw = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        if not raw:
+            print(f"  Hinweis: {path.name} fehlt -> Klasse 'Sonstiges', nur Baupläne von star-head.")
+        self.patch = raw.get("patch", "")
+        self.items: dict[str, list] = raw.get("items", {})
+        self.by_name = {n.lower(): t for n, t in self.items.values() if n}
+        self.extra: list[dict] = raw.get("extra", [])
+        self.fix: dict[str, dict] = raw.get("fix", {})
 
-    Returns:
-        Mapping of lower-cased item names to their type, or an empty dict if no
-        table was found (all blueprints then fall into class "Sonstiges").
-    """
-    for cand in ITMAP_CANDIDATES:
-        if cand and cand.exists():
-            try:
-                raw = json.loads(cand.read_text(encoding="utf-8"))
-                print(f"  Item-Typen aus {cand} ({len(raw)} Einträge).")
-                return {str(k).strip().lower(): str(v) for k, v in raw.items()}
-            except Exception as e:  # noqa: BLE001
-                print(f"  Hinweis: {cand} nicht lesbar: {e}")
-    print("  Hinweis: keine Item-Typ-Tabelle gefunden -> Klasse 'Sonstiges'.")
-    return {}
+    def name(self, gid: str, name: str) -> str:
+        """Name as in the game (the log uses it too); raw keys without a game name become readable."""
+        return self.items.get(gid, [""])[0] or re.sub(r"(?i)^item_name_?", "", name).replace("_", " ")
+
+    def fine_type(self, gid: str, name: str) -> str:
+        """Fine item type of a blueprint's item, by id or else by name."""
+        return (self.items.get(gid, ["", ""])[1] or self.by_name.get(name.lower(), "")) or "Sonstiges"
+
+    def correct(self, entry: dict) -> None:
+        """Replace a recipe known to be wrong at star-head, as long as star-head still delivers it.
+
+        The star-head recipe stays in ``shc`` (data.json) for the next comparison.
+        """
+        f = self.fix.get(entry["gid"])
+        if f and sorted(map(str, f["sh"])) == sorted(map(str, entry["costs"])):
+            entry["shc"], entry["costs"] = entry["costs"], f["neu"]
+
+    def missing(self, entries: list[dict]) -> list[dict]:
+        """Entries for the blueprints star-head does not list (marked with ``sp``)."""
+        gids, names = {e["gid"] for e in entries}, {e["name"].lower() for e in entries}
+        out = []
+        for x in self.extra:
+            if x["gid"] in gids or x["name"].lower() in names:
+                continue
+            cls, sub = categorize(self.fine_type(x["gid"], x["name"]))
+            out.append({**x, "cls": cls, "sub": sub, "src": [], "def": 0, "sp": 1})
+        return out
 
 
 def clean_source(name: str) -> str:
@@ -257,7 +273,7 @@ def categorize(fine_type: str) -> tuple[str, str]:
     Map a fine item type to its (class, subclass) pair via TAXO.
 
     Args:
-        fine_type: Item type from the SCDL table.
+        fine_type: Item type from the game data.
 
     Returns:
         (class, subclass); unknown types become ("Sonstiges", fine_type).
@@ -444,7 +460,7 @@ def compact_entry(e: dict) -> dict:
     """
     Shrink a blueprint entry for embedding in the page.
 
-    Drops the gameId and shortens a starcitizen.tools thumbnail to '~a/ab/file?q';
+    Drops the gameId and the build marks (``sp``, ``shc``) and shortens a starcitizen.tools thumbnail to '~a/ab/file?q';
     the page rebuilds the full URL in imgUrl().
 
     Args:
@@ -453,7 +469,7 @@ def compact_entry(e: dict) -> dict:
     Returns:
         A new, compacted entry dict.
     """
-    out = {k: v for k, v in e.items() if k != "gid"}
+    out = {k: v for k, v in e.items() if k not in ("gid", "sp", "shc")}
     m = _SCT_THUMB.match(out.get("img", ""))
     if m:
         out["img"] = "~" + m.group(1) + "/" + m.group(2) + (m.group(3) or "")
@@ -564,13 +580,15 @@ def build_data() -> dict:
     print("Lade Baupläne (star-head.de) ...")
     bp = get_json(BLUEPRINT_URL)
     print(f"  {len(bp)} Baupläne empfangen.")
-    itmap = load_itmap()
+    game = GameData()
 
     out = []
     for b in bp:
+        gid = str((b.get("item") or {}).get("gameId") or "")
         name = str(b.get("name", "")).strip()
         if not name:
             continue
+        name = game.name(gid, name)
         costs = []
         for c in (b.get("costs") or []):
             cn = (c.get("commodity") or {}).get("name")
@@ -588,7 +606,7 @@ def build_data() -> dict:
             if cnm not in src or ch > src[cnm]:
                 src[cnm] = ch
         sources = [{"c": k, "p": v} for k, v in sorted(src.items())]
-        cls, sub = categorize(itmap.get(name.lower(), "Sonstiges"))
+        cls, sub = categorize(game.fine_type(gid, name))
         entry = {
             "name": name,
             "cls": cls,
@@ -596,11 +614,16 @@ def build_data() -> dict:
             "costs": costs,
             "src": sources,
             "def": 1 if b.get("grantedByDefault") else 0,
-            "gid": str((b.get("item") or {}).get("gameId") or ""),
+            "gid": gid,
         }
         entry.update(spec_fields((b.get("item") or {}).get("description") or ""))
+        game.correct(entry)
         out.append(entry)
 
+    extra = game.missing(out)
+    out += extra
+    print(f"  Aus den Spieldaten ergänzt: {len(extra)} Baupläne, berichtigte Rezepte: "
+          f"{sum(1 for e in out if 'shc' in e)} (Patch {game.patch}).")
     out.sort(key=lambda x: x["name"].lower())
     qg, qmain, qstand = attach_sources(out)
     n_src = sum(1 for x in out if x["src"])
@@ -944,7 +967,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <footer>
-    <p><span class="de">Daten: star-head.de (Baupläne/Rezepte) · Herkunft und Abbau-Orte: Spieldaten von Star Citizen (Aufträge, Bauplan-Pools, Lagerstätten; Game2.dcb und Objektcontainer) · Kategorien: SC-Deutsch-Launcher-Typen. Erworbene Baupläne aus dem eigenen Game.log. Rezepte patch-abhängig.</span><span class="en">Data: star-head.de (blueprints/recipes) · origin and mining places: Star Citizen game data (contracts, blueprint pools, deposits; Game2.dcb and object containers) · categories from SC-Deutsch-Launcher types. Owned blueprints from your own Game.log. Recipes patch-dependent.</span></p>
+    <p><span class="de">Daten: star-head.de (Baupläne/Rezepte) · Herkunft und Abbau-Orte: Spieldaten von Star Citizen (Aufträge, Bauplan-Pools, Lagerstätten; Game2.dcb und Objektcontainer) · Namen, Kategorien und fehlende Baupläne: Spieldaten. Erworbene Baupläne aus dem eigenen Game.log. Rezepte patch-abhängig.</span><span class="en">Data: star-head.de (blueprints/recipes) · origin and mining places: Star Citizen game data (contracts, blueprint pools, deposits; Game2.dcb and object containers) · names, categories and missing blueprints: game data. Owned blueprints from your own Game.log. Recipes patch-dependent.</span></p>
     <p><span class="de">Bilder: <a href="https://starcitizen.tools/" target="_blank" rel="noopener">Star Citizen Wiki</a> und <a href="https://star-citizen.wiki/" target="_blank" rel="noopener">deutsches Star-Citizen-Wiki</a> (verlinkt, werden beim Ansehen von dort geladen) und eigene Aufnahmen · Spielinhalte © Cloud Imperium Games. Ohne Internet bleiben die Kacheln ohne Bild.</span><span class="en">Images: <a href="https://starcitizen.tools/" target="_blank" rel="noopener">Star Citizen Wiki</a> and the <a href="https://star-citizen.wiki/" target="_blank" rel="noopener">German Star Citizen wiki</a> (linked, loaded from there when viewed) and own captures · game content © Cloud Imperium Games. Offline, tiles show no images.</span></p>
     <p><span id="footStat"></span> · <span class="de">This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved. Alle Angaben ohne Gewähr.</span><span class="en">This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved. No guarantee.</span> · <a href="https://github.com/Jaegerfeld/StarCitizen-Bauplan-Planer/blob/main/QUELLEN.md" target="_blank" rel="noopener"><span class="de">alle Quellen</span><span class="en">all sources</span></a></p>
   </footer>
@@ -1393,8 +1416,9 @@ function ownInit(){const m=OWNMETA;
   // Up to 1.14.1 only the SCDL import (or a saved state) filled the list.
   const scdl={}; if(m){const def=new Set(BP.filter(b=>b.def).map(b=>b.name)); for(const n in OWNED) if(!def.has(n)) scdl[n]=1; for(const n of m.unmatched||[]) scdl[n]=1;}
   OWNMETA={v:2,log:{},man:{},scdl,file:m&&m.file||'',ts:m&&m.ts||''};}
-// Same key for the catalog and the log. The German translation adds to names: "WEB (Civ/1/C)", "… (30 Schuss)".
-const bpKey=n=>String(n).replace(/\s*\([^()\/]*\/\d+\/[^()]*\)\s*$/,'').replace(/\((\d+) Schuss\)/,'($1 cap)').replace(/\s+/g,' ').trim().toLowerCase();
+// Same key for the catalog and the log. The German translation adds to names: "WEB (Civ/1/C)",
+// "… (30 Schuss)", once "Defiant (S0 B Industrial)".
+const bpKey=n=>String(n).replace(/\s*\((?:[^()\/]*\/\d+\/[^()]*|S\d+ [A-D] \w+)\)\s*$/,'').replace(/\((\d+) Schuss\)/,'($1 cap)').replace(/\s+/g,' ').trim().toLowerCase();
 let OWNWHY={}, OWNMISS=[];   // catalog name -> source for the badge; names of the log or SCDL file the catalog lacks
 function ownDerive(){const names=new Map(BP.map(b=>[bpKey(b.name),b.name])), miss=new Map(); OWNED={}; OWNWHY={};
   BP.forEach(b=>{if(b.def){OWNED[b.name]=1; OWNWHY[b.name]={k:'def'};}});

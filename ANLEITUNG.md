@@ -30,7 +30,7 @@ Der Bauplan-Planer zeigt alle craftbaren Baupläne aus Star Citizen mit Rezept u
 
 ### Daten und Speicherung
 
-- Rezepte kommen von [star-head.de](https://star-head.de). Die Herkunft kommt aus den Spieldaten von Star Citizen: welcher Auftrag einen Bauplan aus welchem Pool gibt (`bauplan_quellen.json`, bei jedem Patch neu gebaut). „1 von 16 im Pool“ heißt: Der Auftrag gibt einen Bauplan aus einem Pool mit 16 Bauplänen; ob schon gelernte ausgenommen sind, ist nicht geprüft. Fehlt die Herkunft in den Spieldaten, steht die Quelle von star-head mit dem Zusatz „laut star-head“. Die Kategorien aus der Item-Typ-Tabelle des SC-Deutsch-Launchers. Die Angaben sind patch-abhängig, prüfe sie im Spiel nach.
+- Rezepte kommen von [star-head.de](https://star-head.de); Baupläne, die dort fehlen, sowie Namen und Kategorien aus den Spieldaten (ab 1.16.0, `bauplaene_spiel.json`). Die Herkunft kommt aus den Spieldaten von Star Citizen: welcher Auftrag einen Bauplan aus welchem Pool gibt (`bauplan_quellen.json`, bei jedem Patch neu gebaut). „1 von 16 im Pool“ heißt: Der Auftrag gibt einen Bauplan aus einem Pool mit 16 Bauplänen; ob schon gelernte ausgenommen sind, ist nicht geprüft. Fehlt die Herkunft in den Spieldaten, steht die Quelle von star-head mit dem Zusatz „laut star-head“. Die Angaben sind patch-abhängig, prüfe sie im Spiel nach.
 - Bilder kommen aus dem [Star Citizen Wiki](https://starcitizen.tools/) und werden beim Ansehen von dort geladen. Ohne Internet bleiben die Kacheln ohne Bild.
 - Die Seite läuft auch als Offline-Kopie (`SC_Bauplan_Planer.html`), die Daten sind eingebacken.
 - **Neuesten Stand laden (GitHub)** holt den täglich gebauten Datenstand. Ist er schon aktuell, sagt die Seite das.
@@ -88,7 +88,7 @@ Nicht jeder Gegenstand hat ein Bild im Wiki. Offline werden gar keine Bilder gel
 
 ### Warum findet der Planer nicht alle meine Baupläne?
 
-Er sieht nur, was in den Logs steht. Nach einer Neuinstallation oder auf einem neuen Rechner fehlen alte Logs; markiere die Baupläne dann mit **habe ich**. Erkannt werden Logs eines englischen Spiels und eines Spiels mit deutscher Übersetzung. Steht ein Bauplan unter „fehlen im Katalog“, wurde er erkannt, aber star-head.de führt ihn nicht oder unter anderem Namen.
+Er sieht nur, was in den Logs steht. Nach einer Neuinstallation oder auf einem neuen Rechner fehlen alte Logs; markiere die Baupläne dann mit **habe ich**. Erkannt werden Logs eines englischen Spiels und eines Spiels mit deutscher Übersetzung. Steht ein Bauplan unter „fehlen im Katalog“, wurde er erkannt, aber der Katalog führt ihn noch nicht, zum Beispiel kurz nach einem neuen Patch.
 
 ### Brauche ich den SC-Deutsch-Launcher?
 
