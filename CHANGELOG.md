@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.16.1] – 2026-12-15
+
+### Geändert
+- **Englische Ansicht:** Die Fußzeile mit der Zahl der Baupläne wechselt mit der Sprache, und zwei Hinweise an Knöpfen stehen jetzt auch auf Englisch da.
+
 ## [1.16.0] – 2026-12-15
 
 ### Hinzugefügt

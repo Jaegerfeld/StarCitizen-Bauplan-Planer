@@ -662,7 +662,7 @@ def fill_header(html: str) -> str:
         The template with all shared parts filled in.
     """
     b = kz.bi
-    refresh = ('<button class="btn fh-btn" id="refreshBtn" type="button" title="Neuesten täglich gebauten Datenstand von GitHub laden">'
+    refresh = ('<button class="btn fh-btn" id="refreshBtn" type="button" title="Neuesten täglich gebauten Datenstand von GitHub laden / Load the latest daily data build from GitHub">'
                f'🔄 {b("Neuesten Stand laden (GitHub)", "Load latest build (GitHub)")}</button>')
     head = kz.header_html(
         "bauplan",
@@ -913,7 +913,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
         <div class="statebar">
           <span class="statelbl"><span class="de">Auswahl &amp; Bestand</span><span class="en">Selection &amp; stock</span></span>
-          <button class="btn" id="stateBtn" type="button" title="Auswahl + Bestand als JSON speichern">💾 <span class="de">Speichern</span><span class="en">Save</span></button>
+          <button class="btn" id="stateBtn" type="button" title="Auswahl + Bestand als JSON speichern / Save selection + stock as JSON">💾 <span class="de">Speichern</span><span class="en">Save</span></button>
           <button class="btn" id="loadStateBtn" type="button" title="Gespeicherten Zustand laden">📂 <span class="de">Laden</span><span class="en">Load</span></button>
           <span class="ldstat" id="stateStat" role="status"></span>
         </div>
@@ -1114,8 +1114,9 @@ function ingest(raw){
   GRADES=[...new Set(BP.map(b=>b.gr).filter(Boolean))].sort((a,b)=>((GRADE_RANK[a]??9)-(GRADE_RANK[b]??9))||a.localeCompare(b));
   KLS=[...new Set(BP.map(b=>b.kl).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   document.getElementById('buildStat').textContent=(raw.source||'')+' '+(raw.generated||'');
-  document.getElementById('footStat').textContent=BP.length+' '+(LANG==='de'?'Baupläne':'blueprints')+' · '+MATS.length+' '+(LANG==='de'?'Materialien':'materials');
+  footStat();
 }
+function footStat(){document.getElementById('footStat').textContent=BP.length+' '+(LANG==='de'?'Baupläne':'blueprints')+' · '+MATS.length+' '+(LANG==='de'?'Materialien':'materials');}
 
 /* ---------- filters ---------- */
 const qEl=document.getElementById('q'), fClass=document.getElementById('fClass'),
@@ -1610,7 +1611,7 @@ document.getElementById('langBtn').addEventListener('click',e=>{
   const lb=e.target.closest('[data-lang]'); if(!lb||lb.dataset.lang===LANG) return;
   LANG=lb.dataset.lang; save(LS.lang,LANG);
   root.setAttribute('data-lang',LANG); root.setAttribute('lang',LANG);
-  applyI18n();buildClassFilter();renderRes();renderList();renderSel();renderMats();renderLd();
+  applyI18n();footStat();buildClassFilter();renderRes();renderList();renderSel();renderMats();renderLd();
 });
 document.getElementById('themeBtn').addEventListener('click',()=>{
   const next=root.getAttribute('data-theme')==='dark'?'light':'dark';
