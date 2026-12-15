@@ -6,7 +6,7 @@ The Blueprint Planner lists all craftable Star Citizen blueprints with recipe an
 
 ### Areas
 
-- **Header:** language **DE | EN**, **Light / Dark**, **What’s new?** (changelog) and **Load latest build (GitHub)**.
+- **Header:** language **DE | EN**, **Light / Dark**, **What’s new?** (changelog) and **Load latest build (GitHub)**. Until you choose one, the page follows your browser's language.
 - **Catalog** (right): one tile per blueprint with image, subcategory, size · grade · class, recipe chips (quantity × material, **Q≥** = minimum quality) and origin: a line “Source: organisation · system · from rank · contracts · 1 of n in the pool” that folds out into all groups and contract titles. If you aligned your reputation in the trade planner or the cockpit, it says “✓ unlocked” or “≈ n XP to go”.
 - **Filter bar:** search field (name, material, category, size such as `s2`), plus **all categories**, **all subcategories**, **all sizes**, **all grades**, **all classes**. Each field opens a checkbox list, and you can tick several values. With nothing ticked, "all" applies.
 - **all / owned only / not owned only:** filters by the blueprints you have.

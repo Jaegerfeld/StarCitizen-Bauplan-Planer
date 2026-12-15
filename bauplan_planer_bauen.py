@@ -1036,7 +1036,8 @@ const I18N={
 };
 const LS={merk:'scbp_merk',inv:'scbp_inv',lang:'scbp_lang',theme:'scbp_theme',sel:'scbp_sel',stock:'scbp_stock',owned:'scbp_owned',ownMeta:'scbp_ownmeta',onlySel:'scbp_onlysel'};
 const root=document.documentElement;
-let LANG=(load(LS.lang)==='en')?'en':'de';
+// Until a language has been chosen, follow the browser: German for German browsers, English for all others.
+let LANG=load(LS.lang)||(/^de/i.test(navigator.language||'')?'de':'en'); if(LANG!=='en') LANG='de';
 // Look up a UI string (or string function) in the current language.
 function t(k){return I18N[LANG][k];}
 
