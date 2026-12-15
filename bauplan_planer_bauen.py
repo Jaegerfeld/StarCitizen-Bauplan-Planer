@@ -50,6 +50,7 @@ import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+import changelog_en as ce
 import kopfzeile as kz
 import sc_design as sd
 from version import VERSION
@@ -677,8 +678,7 @@ def fill_header(html: str) -> str:
     html = html.replace("<!--FH_HEADER-->", head)
     html = html.replace("/*FH_CSS*/", kz.CSS + sd.CSS).replace("/*FH_JS*/", kz.JS + sd.JS)
     html = html.replace("<!--SD_FONTS-->", sd.FONTS)
-    return html.replace("<!--FH_DIALOG-->", kz.dialog_html("bauplan", VERSION) + "\n"
-                        + kz.changelog_script(HERE / "CHANGELOG.md"))
+    return html.replace("<!--FH_DIALOG-->", ce.whats_new("bauplan", VERSION, HERE))
 
 
 def main() -> int:
