@@ -6,10 +6,12 @@ Der Bauplan-Planer zeigt alle craftbaren Baupläne aus Star Citizen mit Rezept u
 
 ### Bereiche
 
-- **Kopfzeile:** Sprache **DE | EN**, **Hell / Dunkel**, **Was ist neu?** (Changelog), **Erworbene (SCDL)** und **Neuesten Stand laden (GitHub)**.
+- **Kopfzeile:** Sprache **DE | EN**, **Hell / Dunkel**, **Was ist neu?** (Changelog) und **Neuesten Stand laden (GitHub)**.
 - **Katalog** (rechts): eine Kachel je Bauplan mit Bild, Unterkategorie, Größe · Grade · Klasse, Rezept-Chips (Menge × Material, **Q≥** = Mindestqualität) und Herkunft: eine Zeile „Quelle: Organisation · System · ab Rang · Aufträge · 1 von n im Pool“, aufklappbar mit allen Gruppen und Auftragstiteln. Hast du im Handels-Planer oder im Cockpit deinen Ruf abgeglichen, steht dabei „✓ freigeschaltet“ oder „noch ≈ n XP“.
 - **Filterleiste:** Suchfeld (Name, Material, Kategorie, Größe wie `s2`), dazu **alle Kategorien**, **alle Unterkategorien**, **alle Größen**, **alle Grade**, **alle Klassen**. Jedes Feld klappt eine Häkchen-Liste auf, mehrere Werte sind möglich. Ohne Haken gilt „alle“.
-- **alle / nur erworben / nur nicht erworben:** wirkt erst nach einem SCDL-Import oder dem Laden eines Zustands mit erworbenen Bauplänen.
+- **alle / nur erworben / nur nicht erworben:** filtert nach den Bauplänen, die du hast.
+- **Erworbene Baupläne** (ab 1.15.0, über der Auswahlleiste): **📜 Aus Game.log lesen** holt deine Baupläne aus den Spiel-Logs, danach heißt der Knopf **🔄 Logs neu lesen**. Unter **Mehr** wählst du einen anderen Log-Ordner oder liest eine SCDL-Datei ein. Erworbene Baupläne, die der Katalog nicht kennt, stehen darunter als Liste.
+- **habe ich** (auf jeder Kachel): markiert einen Bauplan von Hand als erworben oder nimmt die Markierung weg.
 - **Name A–Z / wenigste Materialien:** Sortierung des Katalogs.
 - **nur ausgewählte:** zeigt nur deine gewählten Baupläne. Die anderen Filter gelten weiter.
 - **Auswahlleiste** (über dem Katalog): deine gewählten Baupläne mit **−**, **+** und **✕**.
@@ -59,12 +61,12 @@ Ziel: Du willst zwei Rüstungsteile bauen und wissen, welche Materialien dir noc
 
 Ziel: Du willst sehen, welche Baupläne dir noch fehlen, und deinen Stand auf einem anderen Gerät weiterführen.
 
-1. Exportiere im SC-Deutsch-Launcher deine erledigten Baupläne als `sc_bp_erledigt.json`.
-2. Klicke in der Kopfzeile auf **📥 Erworbene (SCDL)** und wähle die Datei aus.
-3. Unten erscheint kurz eine Meldung, wie viele erworbene Baupläne erkannt wurden und wie viele nicht im Katalog stehen.
-4. Erworbene Baupläne tragen jetzt das Abzeichen **✓ erworben** und einen grünen Rand links.
-5. Das Feld **alle** in der Filterleiste ist jetzt aktiv. Wähle **nur nicht erworben**. Am Handy findest du es unter **Weitere Filter**.
-6. Kombiniere das mit Kategorie, Größe oder Grade, um gezielt nach fehlenden Bauplänen zu suchen. Die Quellenzeile der Kachel nennt die Kontrakte, die den Bauplan droppen.
+1. Klicke über dem Katalog auf **📜 Aus Game.log lesen**. Hast du im Handels-Planer oder im Spieler-Cockpit schon einen Log-Ordner gewählt, nimmt der Planer diesen; der Browser fragt höchstens nach der Erlaubnis.
+2. Sonst wähle den Ordner **StarCitizen** (oder **LIVE** darin). Der Planer liest `Game.log` und alle Sicherungen in `logbackups`. Die Dateien bleiben auf deinem Rechner.
+3. Die Zeile daneben zeigt den Fortschritt und danach, wie viele Baupläne du hast und aus wie vielen Logs das kommt.
+4. Erworbene Baupläne tragen jetzt das Abzeichen **✓ erworben** und einen grünen Rand links. Fährst du mit der Maus über das Abzeichen, siehst du, woher die Angabe kommt.
+5. Fehlt ein Bauplan, weil das alte Log nicht mehr da ist, klicke auf seiner Kachel auf **habe ich**.
+6. Wähle in der Filterleiste **nur nicht erworben** und kombiniere das mit Kategorie, Größe oder Grade. Am Handy findest du das Feld unter **Weitere Filter**. Die Quellenzeile der Kachel nennt die Aufträge, die den Bauplan geben.
 7. Klicke unter **Auswahl & Bestand** auf **💾 Speichern**. Du bekommst die Datei `SC_Bauplan_Zustand.json` mit Auswahl, Bestand und erworbenen Bauplänen.
 8. Öffne den Planer auf dem anderen Gerät oder in einem anderen Browser und klicke **📂 Laden**. Wähle die gespeicherte Datei.
 9. Auswahl, Bestand und erworbene Baupläne sind wieder da.
@@ -72,7 +74,9 @@ Ziel: Du willst sehen, welche Baupläne dir noch fehlen, und deinen Stand auf ei
 ### Tipps
 
 - Baupläne, die jeder von Anfang an hat, zählen immer als erworben.
-- Ein neuer SCDL-Import ersetzt die bisherige Liste der erworbenen Baupläne.
+- Neue Baupläne erscheinen beim Spielen von selbst, solange die Seite offen ist und der Browser Zugriff auf den Ordner hat (Chrome, Edge). In Firefox wählst du den Ordner jedes Mal neu.
+- Deine eigene Markierung gilt vor Log und Datei. Eine neue SCDL-Datei ersetzt nur die vorige SCDL-Datei.
+- Logs vom Testserver (PTU) zählen nicht.
 - **📂 Laden** ersetzt deine aktuelle Auswahl und deinen Bestand durch den Inhalt der Datei.
 - Ist ein gewählter Bauplan nach einer Datenaktualisierung nicht mehr im Katalog, ist er in der Auswahlleiste durchgestrichen und zählt nicht in der Summe.
 
@@ -82,9 +86,13 @@ Ziel: Du willst sehen, welche Baupläne dir noch fehlen, und deinen Stand auf ei
 
 Nicht jeder Gegenstand hat ein Bild im Wiki. Offline werden gar keine Bilder geladen.
 
-### Warum ist das Feld „alle“ (erworben) grau?
+### Warum findet der Planer nicht alle meine Baupläne?
 
-Es wird erst aktiv, wenn du über **📥 Erworbene (SCDL)** importiert oder einen Zustand mit erworbenen Bauplänen geladen hast.
+Er sieht nur, was in den Logs steht. Nach einer Neuinstallation oder auf einem neuen Rechner fehlen alte Logs; markiere die Baupläne dann mit **habe ich**. Erkannt werden Logs eines englischen Spiels und eines Spiels mit deutscher Übersetzung. Steht ein Bauplan unter „fehlen im Katalog“, wurde er erkannt, aber star-head.de führt ihn nicht oder unter anderem Namen.
+
+### Brauche ich den SC-Deutsch-Launcher?
+
+Nein. Nutzt du ihn, kannst du seine Datei `sc_bp_erledigt.json` zusätzlich unter **Mehr** einlesen.
 
 ### Warum ist **nur ausgewählte** gesperrt?
 

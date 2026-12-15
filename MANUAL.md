@@ -6,10 +6,12 @@ The Blueprint Planner lists all craftable Star Citizen blueprints with recipe an
 
 ### Areas
 
-- **Header:** language **DE | EN**, **Light / Dark**, **What’s new?** (changelog), **Import owned (SCDL)** and **Load latest build (GitHub)**.
+- **Header:** language **DE | EN**, **Light / Dark**, **What’s new?** (changelog) and **Load latest build (GitHub)**.
 - **Catalog** (right): one tile per blueprint with image, subcategory, size · grade · class, recipe chips (quantity × material, **Q≥** = minimum quality) and origin: a line “Source: organisation · system · from rank · contracts · 1 of n in the pool” that folds out into all groups and contract titles. If you aligned your reputation in the trade planner or the cockpit, it says “✓ unlocked” or “≈ n XP to go”.
 - **Filter bar:** search field (name, material, category, size such as `s2`), plus **all categories**, **all subcategories**, **all sizes**, **all grades**, **all classes**. Each field opens a checkbox list, and you can tick several values. With nothing ticked, "all" applies.
-- **all / owned only / not owned only:** works only after an SCDL import or after loading a state that contains owned blueprints.
+- **all / owned only / not owned only:** filters by the blueprints you have.
+- **Owned blueprints** (since 1.15.0, above the selection bar): **📜 Read from Game.log** takes your blueprints from the game logs; afterwards the button is called **🔄 Read logs again**. Under **More** you choose another log folder or import an SCDL file. Owned blueprints the catalog does not know are listed below.
+- **I have it** (on every tile): marks a blueprint as owned by hand or removes the mark.
 - **Name A–Z / fewest materials:** sort order of the catalog.
 - **selected only:** shows only your selected blueprints. The other filters still apply.
 - **Selection bar** (above the catalog): your selected blueprints with **−**, **+** and **✕**.
@@ -59,12 +61,12 @@ Goal: you want to craft two armor pieces and find out which materials you still 
 
 Goal: you want to see which blueprints you are still missing and continue on another device.
 
-1. In the SC-Deutsch-Launcher, export your completed blueprints as `sc_bp_erledigt.json`.
-2. In the header, click **📥 Import owned (SCDL)** and choose the file.
-3. A short message at the bottom shows how many owned blueprints were detected and how many are not in the catalog.
-4. Owned blueprints now carry the badge **✓ owned** and a green left edge.
-5. The **all** field in the filter bar is now active. Choose **not owned only**. On a phone you find it under **More filters**.
-6. Combine it with category, size or grade to look for missing blueprints. The source line on the tile names the contracts that drop the blueprint.
+1. Above the catalog, click **📜 Read from Game.log**. If you already chose a log folder in the Trade Planner or the Player Cockpit, the planner uses that one; the browser asks for permission at most.
+2. Otherwise choose the folder **StarCitizen** (or **LIVE** inside it). The planner reads `Game.log` and all backups in `logbackups`. The files stay on your computer.
+3. The line next to it shows the progress and then how many blueprints you have and from how many logs.
+4. Owned blueprints now carry the badge **✓ owned** and a green left edge. Hover over the badge to see where the mark comes from.
+5. If a blueprint is missing because its old log is gone, click **I have it** on its tile.
+6. Choose **not owned only** in the filter bar and combine it with category, size or grade. On a phone you find the field under **More filters**. The source line on the tile names the contracts that give the blueprint.
 7. Under **Selection & stock**, click **💾 Save**. You get the file `SC_Bauplan_Zustand.json` with selection, stock and owned blueprints.
 8. Open the planner on the other device or in another browser and click **📂 Load**. Choose the saved file.
 9. Selection, stock and owned blueprints are back.
@@ -72,7 +74,9 @@ Goal: you want to see which blueprints you are still missing and continue on ano
 ### Tips
 
 - Blueprints that everyone has from the start always count as owned.
-- A new SCDL import replaces the previous list of owned blueprints.
+- New blueprints show up by themselves while you play, as long as the page is open and the browser may read the folder (Chrome, Edge). In Firefox you choose the folder every time.
+- Your own mark wins over log and file. A new SCDL file only replaces the previous SCDL file.
+- Logs of the test server (PTU) do not count.
 - **📂 Load** replaces your current selection and stock with the content of the file.
 - If a selected blueprint is no longer in the catalog after a data update, it is struck through in the selection bar and not counted in the totals.
 
@@ -82,9 +86,13 @@ Goal: you want to see which blueprints you are still missing and continue on ano
 
 Not every item has an image in the wiki. Offline, no images are loaded at all.
 
-### Why is the "all" (owned) field greyed out?
+### Why does the planner not find all my blueprints?
 
-It becomes active only after you import via **📥 Import owned (SCDL)** or load a state that contains owned blueprints.
+It only sees what is in the logs. After a reinstall or on a new computer old logs are missing; mark those blueprints with **I have it**. Logs of an English game and of a game with the German translation are recognised. If a blueprint is listed as missing from the catalog, it was recognised, but star-head.de does not list it or lists it under another name.
+
+### Do I need the SC-Deutsch-Launcher?
+
+No. If you use it, you can also import its file `sc_bp_erledigt.json` under **More**.
 
 ### Why is **selected only** locked?
 

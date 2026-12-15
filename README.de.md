@@ -9,11 +9,11 @@ Ein Standalone-HTML-Tool (offline lauffähig), das **alle craftbaren Star-Citize
 - **Kompletter Katalog** aller craftbaren Baupläne von [star-head.de](https://star-head.de) (~1585), je mit Rezept (Material × Menge, Mindestqualität). Seit 1.13.0 kommt die Herkunft aus den Spieldaten (`py werkzeuge/spieldaten/bauplan_quellen_bauen.py --p4k "<…\StarCitizen\LIVE\Data.p4k>"`, bei jedem Patch neu bauen und `bauplan_quellen.json` committen): Organisation, System, Mindest-Rang, Auftragstitel und Pool-Größe, abgeglichen mit dem Ruf aus Handels-Planer und Cockpit.
 - **Layout wie der Wikelo-Planer:** links die **verfügbaren Ressourcen** eingeben, rechts die **Baupläne auswählen**.
 - **Zweistufiger Kategoriefilter mit Mehrfachauswahl:** Klasse (Rüstung, Helme, FPS-Waffen, Schiffswaffen, Schiffskomponenten, Werkzeuge …) → abhängige Unterklasse (Leichte/Schwere Rüstung, Pistole, Gewehr …); ebenso Größe, Grade und Klasse – jeweils mehrere Werte ankreuzbar.
-- **Erworben-Filter:** nach dem Import der eigenen Liste nur erworbene / nicht erworbene Baupläne zeigen.
+- **Erworbene Baupläne aus dem Game.log:** liest erhaltene Baupläne aus den Spiel-Logs (englisches Spiel oder deutsche Übersetzung), lokal im Browser; weitere von Hand markieren, nach erworben / nicht erworben filtern.
 - **Nur ausgewählte:** Schalter in der Filterleiste zeigt nur die gewählten Baupläne; die übrigen Filter gelten weiter.
 - **Bilder in den Kacheln:** Vorschaubilder aus dem [Star Citizen Wiki](https://starcitizen.tools/) und dem [deutschen Star-Citizen-Wiki](https://star-citizen.wiki/) (verlinkt, Bilder und Spielinhalte © CIG), eigene Aufnahmen im Ordner `bilder/` haben Vorrang – Format siehe [`bilder/LIESMICH.md`](bilder/LIESMICH.md). Offline bleiben die Kacheln ohne Bild.
 - **Beschaffungsliste:** Materialbedarf über die Auswahl summiert, abzüglich Bestand („noch benötigt"); Export als Text/CSV, Zustand als JSON.
-- **SCDL-Import (Zugabe):** erworbene Baupläne aus dem [SC-Deutsch-Launcher](https://sc-deutsch.de) (`sc_bp_erledigt.json`) einlesen und markieren.
+- **SCDL-Import (optional):** erworbene Baupläne aus dem [SC-Deutsch-Launcher](https://sc-deutsch.de) (`sc_bp_erledigt.json`) einlesen und markieren.
 - Zweisprachig (DE/EN), Hell/Dunkel, localStorage-Persistenz.
 - **Täglich frische Daten:** die Online-Version wird jeden Tag neu gebaut (GitHub Actions, 05:00 UTC). Der Knopf „Neuesten Stand laden (GitHub)“ in der App holt die `data.json` dieses Builds von GitHub Pages – auch aus einer Offline-Kopie heraus – statt star-head direkt abzufragen.
 

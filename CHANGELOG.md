@@ -2,6 +2,16 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.15.0] – 2026-12-15
+
+### Hinzugefügt
+- **Erworbene Baupläne aus dem Game.log.** Ein Klick auf **Aus Game.log lesen** über dem Katalog, und der Planer weiß, welche Baupläne du hast. Er liest alle Logs des Spiels, auf Englisch oder mit deutscher Übersetzung, nur auf deinem Rechner. Den Log-Ordner aus Handels-Planer und Spieler-Cockpit nimmt er mit. Solange die Seite offen ist, kommen neue Baupläne von selbst dazu (Chrome, Edge).
+- **„habe ich“ auf jeder Kachel.** Damit markierst du Baupläne von Hand, zum Beispiel wenn alte Logs fehlen.
+- Erworbene Baupläne, die der Katalog nicht kennt, stehen jetzt als Liste da.
+
+### Geändert
+- Der SC-Deutsch-Launcher ist nicht mehr nötig. Der Import seiner Datei steht jetzt unter **Mehr**; eine schon eingelesene Liste bleibt erhalten.
+
 ## [1.14.1] – 2026-12-10
 
 ### Geändert
