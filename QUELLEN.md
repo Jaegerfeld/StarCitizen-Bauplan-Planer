@@ -15,6 +15,7 @@ Stand 06.12.2026. Der Bauplan-Planer holt fremde Daten **beim Bau** (Python-Skri
 | [SCMDB](https://scmdb.net) | nur zum Gegenprüfen der Erzorte von Hand, nichts übernommen | – | CC BY-NC-ND 4.0 |
 | [Star Citizen Wiki API](https://api.star-citizen.wiki) | Bildadressen der Gegenstände | `bauplan_planer_bauen.py` beim Bau | nicht geprüft |
 | Spieldaten von Star Citizen (`Game2.dcb`, englische `global.ini`) | Namen und Kategorien aller Baupläne, Rezepte der bei star-head fehlenden (`bauplaene_spiel.json`) | `werkzeuge/spieldaten/bauplaene_bauen.py`, vom eigenen Spielordner | © Cloud Imperium Games; nur Zahlen, Kennungen und Namen |
+| Spieldaten von Star Citizen (`Game2.dcb`, englische `global.ini`) | Wirkung der Materialqualität auf gecraftete Schiffsteile (`qualitaet_spiel.json`, genutzt vom Komponenten-Planer im Schiffskauf-Planer) | `werkzeuge/spieldaten/qualitaet_bauen.py`, vom eigenen Spielordner | © Cloud Imperium Games; nur Zahlen, Kennungen und Namen |
 
 ## Bilder
 
