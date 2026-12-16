@@ -36,6 +36,7 @@ A single-file, offline HTML tool that lists **every craftable Star Citizen bluep
 - Blueprints / recipes: **star-head.de**
 - Blueprint origin and, from 1.14.0, where each ore is mined: **Star Citizen game data** (`Game2.dcb` and object containers; `py werkzeuge/spieldaten/erze_bauen.py --patch <patch> --p4k "<…\StarCitizen\LIVE\Data.p4k>"`, rebuild on each patch and commit `erze_spiel.json`); four location-bound ores from the own guides
 - Names, categories and blueprints missing at star-head: **Star Citizen game data** (`bauplaene_spiel.json`, rebuild on each patch: `py werkzeuge/spieldaten/bauplaene_bauen.py --p4k "<…\StarCitizen\LIVE\Data.p4k>" --patch <version>`)
+- Effect of material quality on ship parts: **Star Citizen game data** (`qualitaet_spiel.json`, rebuild on each patch: `py werkzeuge/spieldaten/qualitaet_bauen.py --p4k "<…\StarCitizen\LIVE\Data.p4k>" --patch <version>`). This page does not use the file yet; a copy belongs in the Ship Purchase Planner
 - Owned-blueprint import format: SC-Deutsch-Launcher `sc_bp_erledigt.json`
 
 Recipes and prices are patch-dependent. This site is not endorsed by or affiliated with the Cloud Imperium or Roberts Space Industries group of companies. All game content and materials are copyright Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. Star Citizen®, Squadron 42®, Roberts Space Industries®, and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. All rights reserved. All sources with their terms: [QUELLEN.md](QUELLEN.md).
