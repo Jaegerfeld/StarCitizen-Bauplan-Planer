@@ -17,13 +17,18 @@
 #             Die Platznamen sind im Spiel auch auf Deutsch englisch.
 #             Art "x": Faktor, "+": ganze Punkte zum Wert dazu.
 #             Bereich: [von, bis, Wert bei von, Wert bei bis], dazwischen linear.
-#     teile   Kennung des Gegenstands (gid) -> [Nummer des Musters, [Material je Platz]]
+#     teile   Kennung des Gegenstands (gid) -> [Nummer des Musters, [Material je Platz],
+#             Klassenname, {Eigenschaft: Normalwert}]
+#             Normalwerte in der Einheit, in der das Spiel sie am Teil anzeigt
+#             (Beispiel: Schild WEB, Integrität 150 und Schildstärke 2160). Den
+#             Waffenschaden zeigt das Spiel als Änderung in Prozent, er hat keinen
+#             Normalwert.
 #   Teile, deren Werte nicht von der Qualität abhängen, fehlen in "teile".
 #
-#   Die Datei braucht der Komponenten-Planer (Repo StarCitizen-Schiffskauf-Planer):
-#   nach dem Bauen dorthin kopieren.
+#   Die Datei brauchen der Komponenten-Planer (Repo StarCitizen-Schiffskauf-Planer)
+#   und das Inventar (Repo StarCitizen-Handels-Planer): nach dem Bauen dorthin kopieren.
 #
-#   Aufruf (bei jedem neuen Patch einmal, dann die JSON in beiden Repos committen):
+#   Aufruf (bei jedem neuen Patch einmal, dann die JSON in allen drei Repos committen):
 #     py werkzeuge/spieldaten/qualitaet_bauen.py --p4k "F:\...\StarCitizen\LIVE\Data.p4k" --patch 4.10.3
 #     py werkzeuge/spieldaten/qualitaet_bauen.py --ordner "E:\ssc data\_claude_extrakt" --patch 4.10.3
 #
@@ -50,6 +55,8 @@ OUT = ROOT / "qualitaet_spiel.json"
 NORMAL = 500
 MODIFIERS = "CraftingCostContext_ResultGameplayPropertyModifiers"
 RANGE = "CraftingGameplayPropertyModifierValueRange_"
+#: Shown by the game as a change in percent, so there is no normal value.
+PERCENT = {"gpp_weapon_damage"}
 
 
 class Quality:
@@ -91,8 +98,50 @@ class Quality:
             raise ValueError(f"Platz {en}: Material nicht eindeutig: {mats}")
         return [en, eff], mats[0]
 
-    def all(self) -> dict[str, tuple[list, list]]:
-        """gid -> (slots, materials) of every ship part whose values depend on the quality."""
+    def base(self, ref) -> tuple[str, dict[str, float]]:
+        """Class name and normal values of a part, in the units the game shows (its CraftingDisplayTransformation scales)."""
+        rd, r = self.rd, self.rd.rec(ref)
+        comps = dict(rd.items(rd.db.read(r["struct"], r["inst"], 4)["Components"], 7, True))
+        out = {}
+
+        def put(prop: str, v: float | None, scale: float = 1) -> None:
+            if v:
+                out[prop] = float(f"{v * scale:.7g}")
+
+        put("gpp_health_maxhealth", (comps.get("SHealthComponentParams") or {}).get("Health"))
+        put("gpp_shield_maxhealth", (comps.get("SCItemShieldGeneratorParams") or {}).get("MaxShieldHealth"))
+        for st in rd.items((comps.get("ItemResourceComponentParams") or {}).get("states"), 6):
+            for _, d in rd.items(st["deltas"], 7, True):
+                gen = d.get("generation") or {}
+                amount = rd.ptr(gen.get("resourceAmountPerSecond"), 3) or {}
+                if gen.get("resource") == "Power":
+                    put("gpp_itemresource_powergeneration", amount.get("units"))
+                elif gen.get("resource") == "Coolant":
+                    put("gpp_itemresource_coolantgeneration", amount.get("standardResourceUnits"))
+        qd = comps.get("SCItemQuantumDriveParams")
+        if qd:
+            put("gpp_quantum_speed", qd["params"]["driveSpeed"], 1e-6)
+            put("gpp_quantum_fuelrequirement", qd["quantumFuelRequirement"], 1000)
+        aim = (comps.get("SCItemRadarComponentParams") or {}).get("aimAssist")
+        if aim:
+            put("gpp_radar_minaimassistdistance", aim["distanceMinAssignment"])
+            put("gpp_radar_maxaimassistdistance", aim["distanceMaxAssignment"])
+        for n, f in rd.items((comps.get("SCItemWeaponComponentParams") or {}).get("fireActions"), 6, True):
+            if n == "SWeaponActionFireTractorBeamParams":
+                put("gpp_weapon_tractor_force", f["maxForce"])
+                put("gpp_weapon_tractor_maxdist", f["maxDistance"])
+                put("gpp_weapon_tractor_fullstrengthdist", f["fullStrengthDistance"])
+                put("gpp_weapon_tractor_maxvolume", f["maxVolume"], 1e-4)
+        for n, m in rd.items((comps.get("EntityComponentAttachableModifierParams") or {}).get("modifiers"), 7, True):
+            if n == "ItemWeaponModifiersParams":
+                s = m["weaponModifier"]["weaponStats"]["salvageModifier"]
+                put("gpp_weapon_hullscraping_speed", s["salvageSpeedMultiplier"])
+                put("gpp_weapon_hullscraping_radius", s["radiusMultiplier"])
+                put("gpp_weapon_hullscraping_efficiency", s["extractionEfficiency"])
+        return r["name"].split(".")[-1], out
+
+    def all(self) -> dict[str, tuple[list, list, str, dict]]:
+        """gid -> (slots, materials, class name, normal values) of every ship part whose values depend on the quality."""
         out = {}
         for r in self.rd.recs:
             if r["sname"] != "CraftingBlueprintRecord" or "/vehiclegear/" not in r["file"]:
@@ -106,7 +155,9 @@ class Quality:
             slots = [self.slot(o) for n, o in self.rd.items(self.rd.ptr(costs, 6)["options"], 6, True)
                      if n == "CraftingCost_Select"]
             if any(s[1] for s, _ in slots):
-                out[ec[1]] = ([s for s, _ in slots], [m for _, m in slots])
+                cls, norm = self.base(ec)
+                used = dict.fromkeys(p for s, _ in slots for p, *_ in s[1])
+                out[ec[1]] = ([s for s, _ in slots], [m for _, m in slots], cls, {p: norm[p] for p in used if p in norm})
         return out
 
 
@@ -157,12 +208,12 @@ def main(argv: list[str]) -> int:
     parts = Quality(Reader(dcbmod.DCB(dcb_bytes)), ini(en)).all()
     patterns: dict[str, int] = {}
     teile = {}
-    for gid, (slots, mats) in sorted(parts.items()):
-        bad = check(slots)
+    for gid, (slots, mats, cls, norm) in sorted(parts.items()):
+        bad = check(slots) + [f"{p}: kein Normalwert" for s in slots for p, *_ in s[1] if p not in norm and p not in PERCENT]
         if bad:
-            print(f"Abbruch, {gid}: " + "; ".join(bad))
+            print(f"Abbruch, {cls}: " + "; ".join(bad))
             return 1
-        teile[gid] = [patterns.setdefault(json.dumps(slots, ensure_ascii=False), len(patterns)), mats]
+        teile[gid] = [patterns.setdefault(json.dumps(slots, ensure_ascii=False), len(patterns)), mats, cls, norm]
     if not teile:
         print("Abbruch: keine Baupläne mit Qualitätswirkung gefunden.")
         return 1
