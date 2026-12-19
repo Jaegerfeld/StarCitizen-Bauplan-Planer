@@ -119,6 +119,9 @@ TAXO = {
     "FPS, LMG": ("FPS-Waffen", "LMG"),
     "FPS Weapon": ("FPS-Waffen", "Sonstige Waffe"),
     "Magazine": ("Magazine", "Magazin"),
+    "Optic": ("Waffenzubehör", "Visier"),
+    "Barrel Attachment": ("Waffenzubehör", "Laufaufsatz"),
+    "Underbarrel": ("Waffenzubehör", "Unterlauf"),
     "Laser Cannon": ("Schiffswaffen", "Laser-Kanone"),
     "Laser Repeater": ("Schiffswaffen", "Laser-Repeater"),
     "Laser Gatling": ("Schiffswaffen", "Laser-Gatling"),
@@ -142,6 +145,7 @@ TAXO = {
     "Tractor Beam": ("Werkzeuge", "Traktorstrahl"),
     "Fuel Nozzle": ("Werkzeuge", "Tankdüse"),
     "Mining Module": ("Werkzeuge", "Mining-Modul"),
+    "Mining Gadget": ("Werkzeuge", "Mining-Gadget"),
     "Ore Pod": ("Werkzeuge", "Erzbehälter"),
     "Mission Item": ("Sonstiges", "Missionsgegenstand"),
 }
@@ -156,6 +160,8 @@ CAT_EN = {
     "FPS-Waffen": "FPS weapons", "Pistole": "Pistol", "Gewehr": "Rifle", "SMG": "SMG", "Schrotflinte": "Shotgun",
     "Scharfschützengewehr": "Sniper rifle", "LMG": "LMG", "Sonstige Waffe": "Other weapon",
     "Magazine": "Magazines", "Magazin": "Magazine",
+    "Waffenzubehör": "Weapon attachments", "Visier": "Optic", "Laufaufsatz": "Barrel attachment",
+    "Unterlauf": "Underbarrel",
     "Schiffswaffen": "Ship weapons", "Laser-Kanone": "Laser cannon", "Laser-Repeater": "Laser repeater",
     "Laser-Gatling": "Laser gatling", "Ballistik-Kanone": "Ballistic cannon", "Ballistik-Gatling": "Ballistic gatling",
     "Ballistik-Repeater": "Ballistic repeater", "Mass Driver": "Mass driver", "Neutronen-Kanone": "Neutron cannon",
@@ -164,12 +170,13 @@ CAT_EN = {
     "Radar": "Radar", "Quantum-Antrieb": "Quantum drive",
     "Werkzeuge": "Tools", "Mining-Laser": "Mining laser", "Salvage-Kopf": "Salvage head",
     "Salvage-Modul": "Salvage modifier", "Traktorstrahl": "Tractor beam", "Tankdüse": "Fuel nozzle",
-    "Mining-Modul": "Mining module", "Erzbehälter": "Ore pod", "Missionsgegenstand": "Mission item",
+    "Mining-Modul": "Mining module", "Mining-Gadget": "Mining gadget",
+    "Erzbehälter": "Ore pod", "Missionsgegenstand": "Mission item",
     "Sonstiges": "Other",
 }
 #: Order of the classes in the category filter.
 CLASS_ORDER = [
-    "Rüstung", "Helme", "Kleidung", "FPS-Waffen", "Magazine",
+    "Rüstung", "Helme", "Kleidung", "FPS-Waffen", "Magazine", "Waffenzubehör",
     "Schiffswaffen", "Schiffskomponenten", "Werkzeuge", "Sonstiges",
 ]
 

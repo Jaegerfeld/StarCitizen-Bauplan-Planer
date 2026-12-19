@@ -2,6 +2,13 @@
 
 All notable changes to this project. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), versions follow [SemVer](https://semver.org/). German version: [CHANGELOG.md](CHANGELOG.md).
 
+## [1.18.0] – 2026-12-19
+
+### Changed
+- **Game data of Star Citizen 5.0.** Blueprints, sources and mining locations now come from patch 5.0.0. 87 blueprints are new, now 1,720 in the game. A source is known for 800 items, up from 703. “Calculate with quality” uses the base values of 5.0: the shield strength of 62 shields and the aim-assist range of 11 radars have changed.
+- **New category “Weapon attachments”** with optic, barrel attachment and underbarrel. The 27 new attachments in 5.0 (scopes, suppressors, flashlights) would otherwise have shown under “Magazines”.
+- **Mining gadgets** (BoreMax, OptiMax, Okunis, Sabir, Stalwart, Waveshift) can be crafted from 5.0 and show under “Tools → Mining gadget”.
+
 ## [1.17.1] – 2026-12-15
 
 ### Changed

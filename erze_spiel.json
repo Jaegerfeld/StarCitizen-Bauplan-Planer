@@ -1,6 +1,6 @@
 {
- "patch": "4.10.3",
- "stand": "2026-12-07",
+ "patch": "5.0.0",
+ "stand": "2026-12-19",
  "quelle": "Spieldaten von Star Citizen (Lagerstätten und Gesteine in Game2.dcb, Orte aus den Objektcontainern, Namen aus global.ini); Carinite, Jaclium, Saldynium, Sadaryx aus den eigenen Guides",
  "gewicht": "Anteil der Gesteinsarten am Ort, die das Erz enthalten, in Prozent – keine Fundmenge",
  "erze": {

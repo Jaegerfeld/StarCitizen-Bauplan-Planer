@@ -2,6 +2,13 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.18.0] – 2026-12-19
+
+### Geändert
+- **Spieldaten von Star Citizen 5.0.** Baupläne, Herkunft und Abbau-Orte kommen jetzt aus Patch 5.0.0. 87 Baupläne sind neu, jetzt 1.720 im Spiel. Für 800 Gegenstände ist eine Herkunft bekannt, bisher 703. Für „Rechnen mit Qualität“ gelten die Grundwerte aus 5.0: geändert haben sich die Schildstärke von 62 Schilden und die Zielhilfe-Reichweite von 11 Radaren.
+- **Neue Kategorie „Waffenzubehör“** mit Visier, Laufaufsatz und Unterlauf. Die 27 neuen Aufsätze aus 5.0 (Zielfernrohre, Schalldämpfer, Lampen) standen sonst unter „Magazine“.
+- **Mining-Gadgets** (BoreMax, OptiMax, Okunis, Sabir, Stalwart, Waveshift) sind ab 5.0 herstellbar und stehen unter „Werkzeuge → Mining-Gadget“.
+
 ## [1.17.1] – 2026-12-15
 
 ### Geändert

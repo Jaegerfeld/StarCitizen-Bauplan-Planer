@@ -58,6 +58,8 @@ TYPES = {
     "MiningModifier": "Mining Module", "Container": "Ore Pod", "DockingCollar": "Fuel Nozzle",
     "WeaponAttachment": "Magazine", "Misc": "Mission Item", "Cargo": "Mission Item",
 }
+#: Subtype of a weapon attachment -> fine type; any other subtype stays "Magazine".
+ATTACH = {"IronSight": "Optic", "Barrel": "Barrel Attachment", "BottomAttachment": "Underbarrel"}
 #: "Item Type" / "Class" line of a weapon's description -> fine type.
 WEAPONS = {
     "Distortion Cannon": "Dist. Cannon", "Distortion Repeater": "Dist. Repeater", "Mass Driver Cannon": "Mass Driver",
@@ -76,10 +78,14 @@ def clean(text: str | None) -> str:
 
 def fine_type(kind: str, sub: str, desc: str) -> str:
     """Fine item type (key of TAXO) from the attach type, its subtype and the description; '' if unknown."""
+    if kind == "WeaponAttachment" and sub in ATTACH:
+        return ATTACH[sub]
     if kind in TYPES:
         return TYPES[kind]
     if kind == "Char_Armor_Helmet":
         return f"{sub} Helmet" if sub in ("Light", "Medium", "Heavy") else "Helmet"
+    if kind == "Gadget" and "Mining Gadget" in desc:
+        return "Mining Gadget"
     if kind.startswith("Char_Armor_"):
         return f"{sub} Armor" if sub in ("Light", "Medium", "Heavy") else "Core Armor"
     if kind in ("WeaponGun", "WeaponPersonal"):
