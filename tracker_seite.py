@@ -50,7 +50,7 @@ def tracker_data(data: dict, quellen: Path) -> dict:
         ``[name, class, subclass, granted by default, size, grade]``, pools as lists of blueprint indices,
         missions as in ``mis`` (pool indices into ``P``), the ladder the mobiGlas shows per
         organisation, and the stand of the game data. ``L`` are the places where the game offers a
-        mission ``[systems, name]`` (index in field 9 of a mission), ``TX`` the English mission texts
+        mission ``[systems, short name, [all places]]`` (index in field 9 of a mission), ``TX`` the English mission texts
         (field 10 holds their keys) as base64 of a zlib stream, ``TXS`` their source. Without the file
         the lists are empty.
     """
@@ -350,7 +350,7 @@ const I18N={
     added:n=>`${n}: gemerkt`,removed:n=>`${n}: entfernt`,
     txtBtn:'📄 Missionstext',txtClose:'✕ Schließen',txtRead:'Lese Missionstext …',txtNone:'Zu dieser Mission gibt es in den Spieldaten keinen Text.',
     txtFail:'Der Missionstext ließ sich in diesem Browser nicht entpacken.',txtVar:(i,n)=>`Variante ${i} von ${n}`,
-    offerIn:'Angebot in',wholeSys:s=>`ganzes System ${s}`,placeMore:n=>`+${n} ${n===1?'weiterer Ort':'weitere Orte'}`,
+    offerIn:'Angebot in',around:'und Umgebung',wholeSys:s=>`ganzes System ${s}`,placeMore:n=>`+${n} ${n===1?'weiterer Ort':'weitere Orte'}`,
     txtSrc:s=>`Englischer Originaltext aus den Spieldaten${s?` (${s})`:''} · © Cloud Imperium Games`,
     txtEnDe:'Für deutsche Texte wähl die Sprachdatei deiner Übersetzung (LIVE\\data\\Localization\\<Sprache>\\global.ini):',
     txtRuf:'Deutscher Text aus der Sprachdatei, die du im Ruf-Reiter gewählt hast.',txtOwn:'Deutscher Text aus deiner gewählten Sprachdatei.',
@@ -392,7 +392,7 @@ const I18N={
     added:n=>`${n}: kept`,removed:n=>`${n}: removed`,
     txtBtn:'📄 Mission text',txtClose:'✕ Close',txtRead:'Reading mission text …',txtNone:'The game data has no text for this mission.',
     txtFail:'The mission text could not be unpacked in this browser.',txtVar:(i,n)=>`Variant ${i} of ${n}`,
-    offerIn:'Offered in',wholeSys:s=>`the whole ${s} system`,placeMore:n=>`+${n} more ${n===1?'place':'places'}`,
+    offerIn:'Offered in',around:'and surroundings',wholeSys:s=>`the whole ${s} system`,placeMore:n=>`+${n} more ${n===1?'place':'places'}`,
     txtSrc:s=>`Original text from the game data${s?` (${s})`:''} · © Cloud Imperium Games`,
     txtEnDe:'',txtRuf:'',txtOwn:'',txtMixed:'',txtPick:'Choose language file',txtPickAgain:'Choose language file again',
     txtNoIni:f=>`“${f}” holds no mission texts. Wanted: LIVE\\data\\Localization\\<language>\\global.ini.`,
@@ -413,7 +413,7 @@ const catL=c=>LANG==='en'?(CAT_EN[c]||c):c;
 /* ---------- data ---------- */
 // B: [name, class, subclass, default]; P: pools as blueprint indices; M: missions
 // [org, system, min XP, rank de, rank en, ladder, [titles], [[pool, chance]], [contract keys], [places], [text keys]].
-// L: places where the game offers a mission [systems, name] (empty name = the whole system).
+// L: places where the game offers a mission [systems, short name, [all places]] (empty name = the whole system).
 const B=RAW.B||[], P=RAW.P||[], M=RAW.M||[], L=RAW.L||[], QMAIN=RAW.qmain||{}, ORDER=RAW.classOrder||[];
 const MBP=M.map(m=>{const s=new Set(); for(const [pi] of m[7]) for(const bi of (P[pi]||[])) s.add(bi); return [...s];});
 const BPM=B.map(()=>[]); MBP.forEach((l,mi)=>l.forEach(bi=>BPM[bi].push(mi)));
@@ -560,7 +560,10 @@ const orgName=m=>m[0]?esc(m[0]):`<span class="gap">${t('qNoOrg')}</span>`;
 const sysOf=m=>m[1]?[m[1]]:[...new Set((m[9]||[]).flatMap(li=>String((L[li]||[''])[0]).split(', ').filter(Boolean)))];
 const sysName=m=>{const s=sysOf(m); return s.length?esc(s.join(' / ')):`<span class="gap">${t('sysNone')}</span>`;};
 // Where the game offers a mission (prerequisite of the contract in the game data).
-function places(m){return (m[9]||[]).map(li=>{const [s,n]=L[li]||['','']; return n?`${n} (${s})`:t('wholeSys')(s);});}
+// Short: the planets of an area ("and surroundings" when it holds more); full: every place the game data list.
+function places(m){return (m[9]||[]).map(li=>{const [s,n,all]=L[li]||['','',[]];
+  return n?`${n}${(all||[]).length>n.split(', ').length?' '+t('around'):''} (${s})`:t('wholeSys')(s);});}
+function placesFull(m){return (m[9]||[]).map(li=>{const [s,n,all]=L[li]||['','',[]]; return n?`${s}: ${(all&&all.length?all:[n]).join(', ')}`:t('wholeSys')(s);});}
 function whereLine(m){const p=places(m); if(!p.length) return '';
   return `<div class="where">📍 ${t('offerIn')}: ${esc(p.slice(0,3).join(' · '))}${p.length>3?' '+esc(t('placeMore')(p.length-3)):''}</div>`;}
 const textBtn=mi=>(M[mi][10]||[]).length?`<button type="button" class="act" data-act="text" data-mi="${mi}">${t('txtBtn')}</button>`:'';
@@ -751,7 +754,7 @@ function iniText(v,m){const s=sysOf(m).join(' / ');
     .replace(/~mission\(Contractor\|SignOff\)/gi,'').replace(/~mission\(([^)|]*)(?:\|[^)]*)?\)/g,'[$1]').replace(/\n{3,}/g,'\n\n').trim();}
 async function showText(mi){const m=M[mi], dlg=$('txtDlg'), box=$('txtBody'), note=$('txtNote'); TXMI=mi;
   $('txtH').textContent=titles(m).join(' / ')||t('noTitle');
-  const p=places(m); $('txtWhere').textContent=[m[0],sysOf(m).join(' / ')].filter(Boolean).join(' · ')+(p.length?` · 📍 ${t('offerIn')}: ${p.join(' · ')}`:'');
+  const p=placesFull(m); $('txtWhere').textContent=[m[0],sysOf(m).join(' / ')].filter(Boolean).join(' · ')+(p.length?` · 📍 ${t('offerIn')}: ${p.join(' · ')}`:'');
   box.textContent=t('txtRead'); note.textContent=''; if(!dlg.open) dlg.showModal();
   let en; try{en=await enTexts();}catch(e){box.textContent=t('txtFail'); return;}
   if(TXOWN===undefined) TXOWN=await idbGet('scbt_texts');

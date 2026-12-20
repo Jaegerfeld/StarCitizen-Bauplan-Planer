@@ -28,10 +28,11 @@
 #           Auftrags-ID ohne Bindestriche, wie im Ruf-Reiter (contractDefinitionId
 #           im Game.log).
 #     pools [[Pool-Name, [gid …]], …]  Baupläne je Pool (Index aus mis)
-#     orte  [[Systeme, Ortsname], …]  Angebotsorte (seit 20.12.2026): die Bedingung
-#           „localityAvailable“/„locationAvailable“ eines Auftrags (missiondata/
+#     orte  [[Systeme, Kurzname, [alle Orte …]], …]  Angebotsorte (seit 20.12.2026): die
+#           Bedingung „localityAvailable“/„locationAvailable“ eines Auftrags (missiondata/
 #           pu_missionlocality bzw. ein Ort der Sternenkarte) – dort bietet das Spiel den
-#           Auftrag an. Ortsname = Planeten und Stationen des Gebiets, leer = ganzes System
+#           Auftrag an. Kurzname = Planeten des Gebiets (sonst seine ersten Orte), alle Orte
+#           ohne Kliniken; leerer Kurzname = ganzes System
 #     texte Text-Schlüssel -> englische Missionsbeschreibung (global.ini, © CIG); dieselben
 #           Schlüssel wie im Ruf-Reiter des Handels-Planers, damit eine deutsche Sprachdatei
 #           des Spielers sie ersetzen kann. Eine Beschreibung, die nur aus dem Platzhalter
@@ -363,19 +364,20 @@ def pool_items(rd: Reader, ref) -> list[str]:
 
 
 RE_PLACE_SYS = re.compile(r"(stanton|pyro|nyx)", re.I)
-RE_REGION = re.compile(r"pyro_regions/region|/stanton\d\.xml$|/pyro\d\.xml$")
+RE_PLANET = re.compile(r"/system/[^/]+/([a-z]+\d+)/(?:starmapobject\.)?\1\.xml$")  # not moons (stanton1a)
 
 
-def place(rd: Reader, en: dict[str, str], guid: str) -> tuple[str, str]:
-    """(Systems, place name) of a record where a contract is offered; an empty name means the whole system.
+def place(rd: Reader, en: dict[str, str], guid: str) -> tuple[str, str, tuple]:
+    """(Systems, short name, all places) of a record where a contract is offered; no name = the whole system.
 
-    A mission locality lists its locations: the place name is their planets and stations (moons, Lagrange
-    points, clinics and asteroid bases left out). A location of the star map names itself.
+    A mission locality lists its locations. The short name is their planets (else their first places); all
+    places are every named location without clinics. A location of the star map names itself.
     """
     r = rd.by_guid[guid]
     path = r["file"].lower()
     fname = path.rsplit("/", 1)[-1][:-4]
     o = rd.db.read(r["struct"], r["inst"], 2)
+
     def nm(x):
         return en.get(str(x.get("name") or "").lstrip("@").lower(), "").strip().replace("\xa0", " ")
     if "/pu_missionlocality/" in path:
@@ -393,18 +395,11 @@ def place(rd: Reader, en: dict[str, str], guid: str) -> tuple[str, str]:
                 systems.append(s.capitalize())
     whole = any(f.endswith("solarsystem.xml") or n.endswith(" System") or n in systems for f, n in members)
     if whole or not members:
-        return ", ".join(systems), ""
-    names = []
-    for f, n in members:
-        if not n or n.startswith("<") or "clinic" in f:
-            continue
-        planet = re.search(r"/system/[^/]+/([^/]+)/\1\.xml$", f)  # e.g. system/pyro/pyro1/pyro1.xml
-        station = "/station/" in f or "landingzone" in f
-        if (planet or station or "/pu_missionlocality/" not in path) and n not in names:
-            names.append(n)
-    if not names:  # no planet or station listed: the first named places
-        names = [n for _f, n in members if n and not n.startswith("<")][:3]
-    return ", ".join(systems), ", ".join(names)
+        return ", ".join(systems), "", ()
+    full = tuple(dict.fromkeys(n for f, n in members if n and not n.startswith("<") and "clinic" not in f))
+    planets = [n for f, n in members if n and RE_PLANET.search(f)]
+    short = list(dict.fromkeys(planets)) or list(full[:2])
+    return ", ".join(systems), ", ".join(short), full
 
 
 def rank_de(ruf: dict, org: str, mscope: str | None, xp) -> str:
@@ -434,7 +429,7 @@ def mission_rows(rd: Reader, en: dict[str, str], ruf: dict, missions: dict, pidx
                 pv = place(rd, en, g)
                 if pv not in pl_idx:
                     pl_idx[pv] = len(places)
-                    places.append(list(pv))
+                    places.append([pv[0], pv[1], list(pv[2])])
                 if pl_idx[pv] not in where:
                     where.append(pl_idx[pv])
             for k in ms["texts"]:
