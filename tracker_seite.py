@@ -304,9 +304,9 @@ const I18N={
     logTest:d=>`„${d}“ ist ein Testserver. Die Merkliste liest nur LIVE.`,logErr:e=>`Lesen fehlgeschlagen (${e}).`,logBad:n=>`${n} ${n===1?'Log':'Logs'} nicht lesbar.`,
     logStat:(d,n,k,w)=>`Gelesen ${d} · ${nf(n)} ${n===1?'Log':'Logs'} · ${nf(k)} ${k===1?'Auftrag':'Aufträge'} mit Bauplan erkannt${w?`, ${nf(w)} davon zu gemerkten Missionen`:''}.`,
     logNever:'Noch nicht gelesen. Der Tracker liest deine Game.logs nur auf deinem Rechner und hakt gemerkte Missionen ab: angenommen, abgeschlossen (gezählt ab dem Merken).',
-    logHint:'Der Ordner gilt auch für den Bauplan-Planer, die Sitzungen und den Ruf. Erworbene Baupläne liest der Bauplan-Planer; der Tracker übernimmt sie.',
+    logHint:'Der Ordner gilt auch für den Bauplan-Planer, die Sitzungen und den Ruf. Erworbene Baupläne („Bauplan erhalten“) liest der Tracker aus denselben Logs und übernimmt dazu die Haken aus dem Bauplan-Planer.',
     logNew:n=>n?`${n} ${n===1?'neuer Auftrag':'neue Aufträge'} mit Bauplan im Log`:'Nichts Neues im Log',
-    ownFrom:d=>`Erworbene Baupläne: aus dem Bauplan-Planer${d?`, Logs dort zuletzt gelesen ${d}`:''}.`,
+    ownFrom:(d,n)=>`Erworbene Baupläne: aus dem Bauplan-Planer${d?` (Logs dort zuletzt gelesen ${d})`:''}${n?` und ${nf(n)} aus den Logs hier`:''}.`,
     added:n=>`${n}: gemerkt`,removed:n=>`${n}: entfernt`},
   en:{searchPh:'Search … (blueprint, mission, organisation)',allArt:'all types',allOrg:'all organisations',allSys:'all systems',
     msClear:'Clear selection (all)',ownAll:'owned and missing',ownNo:'missing only',ownYes:'owned only',onlyMis:'with mission only',
@@ -337,9 +337,9 @@ const I18N={
     logTest:d=>`“${d}” is a test server. The list reads LIVE only.`,logErr:e=>`Reading failed (${e}).`,logBad:n=>`${n} ${n===1?'log':'logs'} unreadable.`,
     logStat:(d,n,k,w)=>`Read ${d} · ${nf(n)} ${n===1?'log':'logs'} · ${nf(k)} ${k===1?'contract':'contracts'} with a blueprint found${w?`, ${nf(w)} of them for kept missions`:''}.`,
     logNever:'Not read yet. The tracker reads your Game.logs only on your computer and ticks off kept missions: accepted, completed (counted from when you kept them).',
-    logHint:'The folder is the same for the Blueprint Planner, the sessions and the reputation. Owned blueprints are read by the Blueprint Planner; the tracker takes them over.',
+    logHint:'The folder is the same for the Blueprint Planner, the sessions and the reputation. Owned blueprints (“Received Blueprint”) the tracker reads from the same logs, and it takes over the ticks of the Blueprint Planner as well.',
     logNew:n=>n?`${n} new ${n===1?'contract':'contracts'} with a blueprint in the log`:'Nothing new in the log',
-    ownFrom:d=>`Owned blueprints: from the Blueprint Planner${d?`, logs read there ${d}`:''}.`,
+    ownFrom:(d,n)=>`Owned blueprints: from the Blueprint Planner${d?` (logs read there ${d})`:''}${n?` and ${nf(n)} from the logs here`:''}.`,
     added:n=>`${n}: kept`,removed:n=>`${n}: removed`}
 };
 // Storage: language and theme shared with the planner; owned blueprints are the planner's (read only here).
@@ -363,7 +363,7 @@ const BPM=B.map(()=>[]); MBP.forEach((l,mi)=>l.forEach(bi=>BPM[bi].push(mi)));
 // Pool size and chance of a mission for one blueprint (smallest pool holding it).
 function poolOf(mi,bi){let best=null; for(const [pi,ch] of M[mi][7]){const p=P[pi]||[]; if(p.includes(bi)&&(!best||p.length<best[0])) best=[p.length,ch];} return best||[0,1];}
 let OWNED=load(LS.owned)||{};
-const owned=bi=>!!OWNED[B[bi][0]];
+const owned=bi=>!!(OWNED[B[bi][0]]||(LOG.bp&&LOG.bp[B[bi][0]]));
 function toast(m){const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2200);}
 
 /* ---------- reminder list (step 3) ----------
@@ -401,14 +401,20 @@ const GAMELOG=/^Game ?\(\d+\)\.log$|^Game\.log$/i, TESTDIR=/^(E?PTU|TECH-?PREVIE
 const RX={note:/^<([^>]+)> \[Notice\] <SHUDEvent_OnNotification> Added notification "[^"]*" \[\d+\] to queue\. New queue size: \d+, MissionId: \[([0-9a-f-]{36})\]/gm,
   end:/^<([^>]+)> \[Notice\] <EndMission> Ending mission for player\. MissionId\[([0-9a-f-]{36})\].*?CompletionType\[(\w+)\]/gm,
   mark:/missionId \[([0-9a-f-]{36})\], generator name \[[^\]]*\], contract \[[^\]]*\](?:\[[0-9a-f-]*\])?, contractDefinitionId\[([0-9a-f-]{36})\]/g};
-let LOG=load(LS.log)||{}; LOG.runs=LOG.runs||{}; LOG.seen=LOG.seen||[];
+let LOG=load(LS.log)||{}; LOG.runs=LOG.runs||{}; LOG.seen=LOG.seen||[]; LOG.bp=LOG.bp||{};
 let LOGDIR=null, LOGBUSY=false, LOGMSG='', LOGCUR='';
 const ckey=id=>String(id||'').replace(/-/g,'').slice(-8);
 function allOf(re,text){re.lastIndex=0; const out=[]; let m; while((m=re.exec(text))) out.push(m); return out;}
-function misScan(text,cur){const first={}, ck={}; let n=0;
+const BPMARK=['Received Blueprint: ','Bauplan erhalten: '];
+function bpFind(text){
+  for(const mark of BPMARK) for(let i=text.indexOf(mark);i>=0;i=text.indexOf(mark,i+mark.length)){
+    const from=i+mark.length, end=text.indexOf(': " [',from), nl=text.indexOf('\n',from); if(end<0||(nl>=0&&end>nl)||text[i-1]!=='"') continue;
+    const name=text.slice(from,end).trim(), ls=text.lastIndexOf('\n',i)+1, m=/^<(\d{4}-\d\d-\d\dT[\d:.]+Z)>/.exec(text.slice(ls,ls+40));
+    if(name&&BIDX[name]!=null){const tm=m?m[1]:''; if(!(name in LOG.bp)||(tm&&tm<LOG.bp[name])) LOG.bp[name]=tm;}}}
+function misScan(text,cur){bpFind(text); const first={}, ck={}; let n=0;
   for(const m of allOf(RX.note,text)) if(!first[m[2]]) first[m[2]]=m[1];
   for(const m of allOf(RX.mark,text)){const k=ckey(m[2]); if(KEYMAP[k]!=null&&!ck[m[1]]) ck[m[1]]=k;}
-  const ends={}; for(const m of allOf(RX.end,text)) ends[m[2]]=[m[1],m[3]];
+  const ends={}; for(const m of allOf(RX.end,text)){ends[m[2]]=[m[1],m[3]]; const r=LOG.runs[m[2]]; if(r&&!ck[m[2]]){r[2]=m[1]; r[3]=m[3];}}
   for(const [id,k] of Object.entries(ck)){const r=LOG.runs[id], e=ends[id]||[];
     if(!r){LOG.runs[id]=[k,first[id]||e[0]||'',e[0]||'',e[1]||'',cur?1:0]; n++;}
     else{if(first[id]&&(!r[1]||first[id]<r[1])) r[1]=first[id]; if(e[1]){r[2]=e[0]; r[3]=e[1];} if(cur) r[4]=1;}}
@@ -621,7 +627,7 @@ function renderMis(){const hits=misHits(), q=qEl.value.trim();
 function renderLog(){const b=$('logRead'); if(!b) return; b.textContent=t(LOG.t?'logAgain':'logFirst'); b.disabled=LOGBUSY;
   const k=Object.keys(LOG.runs).length, w=Object.values(LOG.runs).filter(r=>LIST.mis[mkey(M[KEYMAP[r[0]]])]).length;
   const om=load(LS.ownMeta), od=om&&om.logT?fmtD(om.logT):'';
-  $('logStat').textContent=(LOGMSG?LOGMSG+' · ':'')+(LOG.t?t('logStat')(fmtD(LOG.t),LOG.n||0,k,w):t('logNever'))+' '+t('ownFrom')(od);}
+  $('logStat').textContent=(LOGMSG?LOGMSG+' · ':'')+(LOG.t?t('logStat')(fmtD(LOG.t),LOG.n||0,k,w):t('logNever'))+' '+t('ownFrom')(od,Object.keys(LOG.bp).length);}
 function fmtD(s){const d=new Date(s); return isNaN(d)?'':d.toLocaleString(LANG==='en'?'en-GB':'de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
 function renderList(){
   const ws=Object.keys(LIST.want), wo=ws.filter(n=>BIDX[n]!=null&&owned(BIDX[n])).length, ks=Object.keys(LIST.mis);
