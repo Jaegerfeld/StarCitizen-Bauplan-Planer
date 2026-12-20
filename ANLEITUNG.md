@@ -80,6 +80,18 @@ Ziel: Du willst sehen, welche Baupläne dir noch fehlen, und deinen Stand auf ei
 - **📂 Laden** ersetzt deine aktuelle Auswahl und deinen Bestand durch den Inhalt der Datei.
 - Ist ein gewählter Bauplan nach einer Datenaktualisierung nicht mehr im Katalog, ist er in der Auswahlleiste durchgestrichen und zählt nicht in der Summe.
 
+## Blueprint Tracker: welche Mission gibt welchen Bauplan?
+
+Der Blueprint Tracker ist eine eigene Seite neben dem Planer: <https://jaegerfeld.github.io/StarCitizen-Bauplan-Planer/tracker.html>. Er zeigt, welche Missionen einen Bauplan geben können. Die Missionen stammen aus den Spieldaten.
+
+1. **Baupläne:** Die Baupläne sind nach Art gegliedert (Rüstung, Helme, FPS-Waffen …). Klapp eine Art auf oder such nach Name, Mission oder Organisation. Ein Klick auf einen Bauplan zeigt seine Missionen mit Organisation, System, Mindestrang und „1 von n im Pool“.
+2. **Missionen:** Diese Ansicht zeigt je Mission alle Baupläne, die sie geben kann, und wie viele davon du schon hast. Mit „meiste fehlende Baupläne“ steht oben, was dir am meisten bringt.
+3. **Filter:** Art, Organisation, System, „nur fehlende“ und „nur mit Mission“ (ist am Anfang an).
+
+Erworbene Baupläne übernimmt der Tracker aus dem Planer (Tutorial oben), deinen Ruf aus dem Ruf-Reiter. Er braucht dafür denselben Browser. Mit einem Ruf-Stand steht beim Rang „✓ freigeschaltet“ oder „noch ≈ … XP“.
+
+Zum Merken und Abhaken von Missionen kommt später eine Liste dazu.
+
 ## Fragen
 
 ### Warum sind manche Kacheln ohne Bild?

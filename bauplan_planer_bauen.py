@@ -53,6 +53,7 @@ from pathlib import Path
 import changelog_en as ce
 import kopfzeile as kz
 import sc_design as sd
+import tracker_seite as ts
 from version import VERSION
 
 #: star-head.de endpoint that returns all blueprints with recipes and reward sources.
@@ -71,6 +72,8 @@ HANDELS_VERSION = HERE.parent / "StarCitizen-Handels-Planer" / "version.py"
 OUT_HTML = HERE / "SC_Bauplan_Planer.html"
 #: The same data set as a separate file (plus image cache) for the in-app refresh.
 OUT_JSON = HERE / "data.json"
+#: The Blueprint Tracker page (tracker_seite.py); on GitHub Pages it is tracker.html.
+OUT_TRACKER = HERE / "SC_Blueprint_Tracker.html"
 #: Published data set (daily GitHub build); source for the refresh button in the app.
 DATA_URL = "https://jaegerfeld.github.io/StarCitizen-Bauplan-Planer/data.json"
 
@@ -655,7 +658,7 @@ def build_data() -> dict:
     }
 
 
-def fill_header(html: str) -> str:
+def fill_header(html: str, tracker: bool = False) -> str:
     """
     Insert the shared header, design assets, "What's new?" dialog and changelog.
 
@@ -665,11 +668,26 @@ def fill_header(html: str) -> str:
 
     Args:
         html: The page template.
+        tracker: Header of the Blueprint Tracker page instead of the planner (no data refresh button).
 
     Returns:
         The template with all shared parts filled in.
     """
     b = kz.bi
+    if tracker:
+        head = kz.header_html(
+            "bauplan",
+            eyebrow=("Crafting · Missionen", "Crafting · Missions"),
+            title=("SC Blueprint Tracker", "SC Blueprint Tracker"),
+            lede=("Welche Mission gibt welchen Bauplan? Alle Baupläne nach Art, mit den Missionen aus den "
+                  "Spieldaten – patch-abhängig, im Spiel gegenprüfen.",
+                  "Which mission gives which blueprint? All blueprints by type, with the missions from the game "
+                  "data – patch-dependent, verify in game."),
+            version=VERSION)
+        html = html.replace("<!--FH_HEADER-->", head)
+        html = html.replace("/*FH_CSS*/", kz.CSS + sd.CSS).replace("/*FH_JS*/", kz.JS + sd.JS)
+        html = html.replace("<!--SD_FONTS-->", sd.FONTS)
+        return html.replace("<!--FH_DIALOG-->", ce.whats_new("bauplan", VERSION, HERE))
     refresh = ('<button class="btn fh-btn" id="refreshBtn" type="button" title="Neuesten täglich gebauten Datenstand von GitHub laden / Load the latest daily data build from GitHub">'
                f'🔄 {b("Neuesten Stand laden (GitHub)", "Load latest build (GitHub)")}</button>')
     head = kz.header_html(
@@ -714,6 +732,9 @@ def main() -> int:
             .replace("/*__CAT_EN__*/{}", json.dumps(CAT_EN, ensure_ascii=False)))
     OUT_HTML.write_text(html, encoding="utf-8")
     print(f"Geschrieben: {OUT_HTML} ({OUT_HTML.stat().st_size // 1024} KB)")
+    tdata = ts.tracker_data(data, QUELLEN)
+    OUT_TRACKER.write_text(ts.tracker_html(fill_header(ts.TEMPLATE, tracker=True), tdata, CAT_EN), encoding="utf-8")
+    print(f"Geschrieben: {OUT_TRACKER} ({OUT_TRACKER.stat().st_size // 1024} KB, {len(tdata['M'])} Missionen)")
     # Same data set as a separate file: the "Load latest build" button in the
     # app fetches it from GitHub Pages instead of calling star-head directly.
     OUT_JSON.write_text(payload, encoding="utf-8")

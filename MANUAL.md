@@ -80,6 +80,18 @@ Goal: you want to see which blueprints you are still missing and continue on ano
 - **📂 Load** replaces your current selection and stock with the content of the file.
 - If a selected blueprint is no longer in the catalog after a data update, it is struck through in the selection bar and not counted in the totals.
 
+## Blueprint Tracker: which mission gives which blueprint?
+
+The Blueprint Tracker is a page of its own next to the planner: <https://jaegerfeld.github.io/StarCitizen-Bauplan-Planer/tracker.html>. It shows which missions can give a blueprint. The missions come from the game data.
+
+1. **Blueprints:** The blueprints are grouped by type (armor, helmets, FPS weapons …). Open a type, or search by name, mission or organisation. Click a blueprint to see its missions with organisation, system, minimum rank and “1 of n in the pool”.
+2. **Missions:** This view shows, per mission, every blueprint it can give and how many of them you already own. With “most missing blueprints” the missions that help you most come first.
+3. **Filters:** type, organisation, system, “missing only” and “with mission only” (on at the start).
+
+The tracker takes owned blueprints from the planner (tutorial above) and your reputation from the reputation tab. It needs the same browser for that. With a reputation stand the rank shows “✓ unlocked” or “≈ … XP to go”.
+
+A list to keep and tick off missions comes later.
+
 ## FAQ
 
 ### Why do some tiles have no image?
