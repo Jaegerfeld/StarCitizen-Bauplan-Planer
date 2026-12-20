@@ -19,6 +19,24 @@
 #           je Organisation · System · Mindeststufe · Pool eine Gruppe
 #     main  Organisation -> Leiter, die das mobiGlas für sie zeigt (aus der
 #           Ruf-Tabelle des Handels-Planers)
+#     mis   Missionen für den Blueprint Tracker (seit 20.12.2026):
+#           [[Organisation, System, Mindest-XP|None, Rang DE, Rang EN, Leiter,
+#             [Titel …], [[Pool-Index, Chance], …], [Auftrags-Schlüssel …]], …]
+#           Eine Mission = Organisation · System · Mindest-Rang · Titel
+#           (Entscheidung T2). Auftrags-Schlüssel = letzte 8 Zeichen der
+#           Auftrags-ID ohne Bindestriche, wie im Ruf-Reiter (contractDefinitionId
+#           im Game.log).
+#     pools [[Pool-Name, [gid …]], …]  Baupläne je Pool (Index aus mis)
+#
+#   Lücken werden aus den Spieldaten selbst gefüllt, nie geraten:
+#     Titel        vom Hauptauftrag, sonst vom Generator (stringParamOverrides);
+#                  „~mission(Contractor|Tag)“ = alle Titel, die der Auftraggeber
+#                  (missiondata/pu_organizations) unter diesem Tag führt
+#     Organisation aus dem Ruf-Ergebnis, sonst Fraktion des Generators, sonst
+#                  Fraktion des Auftraggebers, sonst der Anzeigename „Contractor“
+#                  des Generators, wenn er eine bekannte Organisation ist
+#     System       aus dem internen Auftragsnamen, sonst aus dem Namen oder dem
+#                  Dateinamen des Generators
 #
 #   Deutsche Rangnamen und die Leiter je Organisation kommen aus der
 #   Ruf-Tabelle des Handels-Planers (Standard: ../StarCitizen-Handels-Planer/
@@ -50,7 +68,8 @@ import dcb as dcbmod  # noqa: E402
 OUT = ROOT / "bauplan_quellen.json"
 RUF = ROOT.parent / "StarCitizen-Handels-Planer" / "ruf_tabelle.json"
 GEN_DIR = "/contracts/contractgenerator/"
-RE_SYS = re.compile(r"(?:^|_)(Stanton|Pyro|Nyx)(?:_|$)", re.I)
+RE_SYS = re.compile(r"(?:^|[_/ ])(Stanton|Pyro|Nyx)(?:[_/. ]|$)", re.I)
+RE_CTAG = re.compile(r"~mission\(Contractor\|([^)]+)\)", re.I)
 RE_TAGS = re.compile(r"<[^>]+>|\[BP\]\*?|\*")
 
 
@@ -150,18 +169,62 @@ def rank_scopes(rd: Reader) -> dict[str, set]:
 class Contracts:
     """Contracts of the contract generators with their blueprint rewards."""
 
-    INHERIT = ("name", "title", "orgs", "min", "minname", "minscope", "pools")
+    INHERIT = ("name", "title", "orgs", "min", "minname", "minscope", "pools", "corgs")
 
     def __init__(self, rd: Reader, en: dict[str, str]):
         self.rd, self.en = rd, en
         self.scope_of = rank_scopes(rd)
         self.out: dict[str, dict] = {}
 
-    def title(self, c: dict) -> str:
-        for sp in self.rd.items((c.get("paramOverrides") or {}).get("stringParamOverrides")):
-            if isinstance(sp, dict) and sp.get("param") == "Title":
+    def sparam(self, params, name: str) -> str:
+        """English text of a string parameter (Title, Contractor) of a parameter block ('' when missing)."""
+        for sp in self.rd.items((params or {}).get("stringParamOverrides")):
+            if isinstance(sp, dict) and sp.get("param") == name:
                 return self.en.get(str(sp.get("value") or "").lstrip("@").lower(), "")
         return ""
+
+    def title(self, c: dict) -> str:
+        return self.sparam(c.get("paramOverrides"), "Title")
+
+    def contractors(self, params) -> list:
+        """Contractor records (missiondata/pu_organizations) named by a parameter block."""
+        out = []
+        for p in self.rd.items((params or {}).get("propertyOverrides"), 3):
+            if not (isinstance(p, dict) and p.get("extendedTextToken") == "Contractor"):
+                continue
+            val = self.rd.ptr(p.get("value"), 4) if isinstance(p.get("value"), tuple) else p.get("value")
+            for _n, mc in self.rd.items((val or {}).get("matchConditions"), 3, named=True):
+                for ref in self.rd.items((mc or {}).get("organizations")):
+                    if self.rd.rec(ref) and ref not in out:
+                        out.append(ref)
+        return out
+
+    def titles(self, title: str, corgs: list) -> list[str]:
+        """Possible titles: a contractor placeholder becomes every title the contractor keeps under that tag."""
+        m = RE_CTAG.search(title or "")
+        if not m:
+            return [title] if title else []
+        tag, out = m.group(1).lower(), []
+        for ref in corgs:
+            o = self.rd.obj(ref, 5) or {}
+            for v in self.rd.items((o.get("stringVariants") or {}).get("variants"), 3):
+                tr = self.rd.rec(v.get("tag")) if isinstance(v, dict) else None
+                tn = str(self.rd.db.read(tr["struct"], tr["inst"], 1).get("tagName") or "") if tr else ""
+                t = self.en.get(str(v.get("string") or "").lstrip("@").lower(), "")
+                if tn.lower() == tag and t:
+                    t = RE_CTAG.sub("", title.replace(m.group(0), t)).strip()
+                    if t not in out:
+                        out.append(t)
+        return out or [title]
+
+    def contractor_orgs(self, corgs: list) -> list:
+        """Faction files of contractor records."""
+        out = []
+        for ref in corgs:
+            f = self.rd.fname((self.rd.obj(ref, 2) or {}).get("factionReputation"))
+            if f and f not in out:
+                out.append(f)
+        return out
 
     def results(self, c: dict) -> tuple[list, list]:
         """Organisations paying reputation, and blueprint rewards as (chance, pool reference)."""
@@ -190,21 +253,32 @@ class Contracts:
         scope = gscope if (not sc or gscope in sc) else sorted(sc)[0]
         return o.get("minReputation"), self.en.get(k, "").strip(), scope
 
-    def walk(self, c, par=None, gscope=None, gorg=None):
+    def walk(self, c, par=None, gscope=None, gorg=None, gen=None):
         if not isinstance(c, dict):
             return
+        gen = gen or {}
         orgs, pools = self.results(c)
         mn, mname, mscope = self.standing(c.get("minStanding"), gscope)
         e = {"name": c.get("debugName") or "", "title": self.title(c), "orgs": orgs or ([gorg] if gorg else []),
-             "min": mn, "minname": mname, "minscope": mscope, "pools": pools}
+             "min": mn, "minname": mname, "minscope": mscope, "pools": pools,
+             "corgs": self.contractors(c.get("paramOverrides"))}
         if par:
             for k in self.INHERIT:
                 if not e[k] and e[k] != 0:
                     e[k] = par[k]
+        if not e["title"]:
+            e["title"] = gen.get("title", "")
+        if not e["corgs"]:
+            e["corgs"] = gen.get("corgs", [])
+        if not e["orgs"]:
+            e["orgs"] = self.contractor_orgs(e["corgs"])
+        e["cname"] = gen.get("contractor", "")
+        e["gname"] = gen.get("name", "")
+        e["titles"] = self.titles(e["title"], e["corgs"])
         if c.get("id"):
             self.out[c["id"]] = e
         for sub in self.rd.items(c.get("subContracts")):
-            self.walk(sub, e, gscope, gorg)
+            self.walk(sub, e, gscope, gorg, gen)
 
     def all(self) -> dict:
         for r in self.rd.recs:
@@ -216,9 +290,12 @@ class Contracts:
                     continue
                 gscope = self.rd.fname(g.get("reputationScope"))
                 gorg = self.rd.fname(g.get("factionReputation"))
+                cp = g.get("contractParams")
+                gen = {"title": self.sparam(cp, "Title"), "contractor": self.sparam(cp, "Contractor").strip(),
+                       "corgs": self.contractors(cp), "name": f'{g.get("debugName") or ""} {r["file"]}'}
                 for key in ("contracts", "introContracts", "legacyContracts"):
                     for c in self.rd.items(g.get(key)):
-                        self.walk(c, None, gscope, gorg)
+                        self.walk(c, None, gscope, gorg, gen)
         return self.out
 
 
@@ -249,40 +326,64 @@ def rank_de(ruf: dict, org: str, mscope: str | None, xp) -> str:
     return next((r[1] for r in lad if r[0] == xp), "")
 
 
-def build(rd: Reader, en: dict[str, str], ruf: dict) -> tuple[dict, dict]:
+def ckey(cid: str) -> str:
+    """Contract key as the reputation tab uses it: last 8 characters of the id without hyphens."""
+    return str(cid or "").replace("-", "")[-8:]
+
+
+def build(rd: Reader, en: dict[str, str], ruf: dict) -> tuple[dict, dict, list, list]:
     names = org_names(rd, en)
+    known = set(names.values())
     cons = Contracts(rd, en).all()
     pools: dict[str, list] = {}
     groups: dict[tuple, dict] = {}
+    missions: dict[tuple, dict] = {}
     stats = {"auftraege": 0}
-    for e in cons.values():
+    for cid, e in cons.items():
         if not e["pools"]:
             continue
         stats["auftraege"] += 1
-        m = RE_SYS.search(e["name"])
+        m = RE_SYS.search(e["name"]) or RE_SYS.search(e["gname"])
         sysn = m.group(1).capitalize() if m else ""
-        for org_f in e["orgs"] or [""]:
-            org = names.get(org_f, "")
+        onames = [names.get(f, "") for f in e["orgs"]] if e["orgs"] else []
+        if not any(onames) and e["cname"] in known:
+            onames = [e["cname"]]
+        tits = sorted({norm_title(t) for t in e["titles"]} - {""})
+        for org in onames or [""]:
+            mk = (org, sysn, e["min"], e["minscope"], tuple(tits))
+            ms = missions.setdefault(mk, {"en": e["minname"] or "", "pools": {}, "ids": []})
+            if ckey(cid) not in ms["ids"]:
+                ms["ids"].append(ckey(cid))
             for chance, pref in e["pools"]:
                 pn = rd.fname(pref) or ""
                 if pn not in pools:
                     pools[pn] = pool_items(rd, pref)
                 items = pools[pn]
+                ms["pools"].setdefault(pn, chance)
                 for gid in items:
                     key = (gid, org, sysn, e["min"], e["minscope"], pn)
                     g = groups.setdefault(key, {"chance": chance, "n": len(items), "titles": [],
                                                 "en": e["minname"] or ""})
-                    t = norm_title(e["title"])
-                    if t and t not in g["titles"]:
-                        g["titles"].append(t)
+                    for t in tits:
+                        if t not in g["titles"]:
+                            g["titles"].append(t)
     src: dict[str, list] = {}
     for (gid, org, sysn, mn, msc, _pn), g in groups.items():
         src.setdefault(gid, []).append([org, sysn, mn, rank_de(ruf, org, msc, mn), g["en"], msc or "",
                                         g["n"], round(g["chance"] or 0, 2), sorted(g["titles"])])
     for v in src.values():
         v.sort(key=lambda x: (x[0], x[2] if x[2] is not None else -1, x[1]))
-    stats.update(pools=len(pools), gegenstaende=len(src))
-    return src, stats
+    pnames = sorted(p for p in pools if pools[p])
+    pidx = {p: i for i, p in enumerate(pnames)}
+    mis = []
+    for (org, sysn, mn, msc, tits), ms in missions.items():
+        pl = [[pidx[p], round(ch or 0, 2)] for p, ch in sorted(ms["pools"].items()) if p in pidx]
+        if pl:
+            mis.append([org, sysn, mn, rank_de(ruf, org, msc, mn), ms["en"], msc or "", list(tits), pl,
+                        sorted(ms["ids"])])
+    mis.sort(key=lambda x: (x[0] == "", x[0], x[1], x[2] if x[2] is not None else -1, x[6]))
+    stats.update(pools=len(pools), gegenstaende=len(src), missionen=len(mis))
+    return src, stats, mis, [[p, pools[p]] for p in pnames]
 
 
 def main(argv: list[str]) -> int:
@@ -317,14 +418,14 @@ def main(argv: list[str]) -> int:
     if not ruf:
         print(f"Hinweis: {a.ruf} fehlt – Rangnamen nur englisch, keine Leiter je Organisation.")
     rd = Reader(dcbmod.DCB(dcb_bytes))
-    src, st = build(rd, ini(en_t), ruf)
+    src, st, mis, pls = build(rd, ini(en_t), ruf)
     out = {"stand": date.today().isoformat(),
            "quelle": "Spieldaten" + (f" {build_info}" if build_info else "") +
                      " (Auftragsgeneratoren, Bauplan-Pools, Game2.dcb; Titel aus global.ini)",
-           "main": ruf.get("scopes", {}), "src": src}
+           "main": ruf.get("scopes", {}), "src": src, "mis": mis, "pools": pls}
     a.aus.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Geschrieben: {a.aus.name} – {st['gegenstaende']} Gegenstände aus {st['auftraege']} Aufträgen "
-          f"und {st['pools']} Pools.")
+          f"und {st['pools']} Pools, {st['missionen']} Missionen.")
     return 0
 
 
