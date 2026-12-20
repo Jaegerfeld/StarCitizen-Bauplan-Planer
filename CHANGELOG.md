@@ -2,6 +2,16 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.19.0] – 2026-12-20
+
+### Hinzugefügt
+- **Blueprint Tracker:** eine neue Seite, die zeigt, welche Mission welchen Bauplan gibt. Online unter `tracker.html` neben dem Planer.
+  - **Baupläne:** nach Art und Unterart gegliedert und durchsuchbar. Je Bauplan stehen die Missionen mit Organisation, System, Mindestrang und „1 von n im Pool“ da.
+  - **Missionen:** je Mission die Baupläne, die sie geben kann, und wie viele davon du schon hast, sortierbar nach „meiste fehlende Baupläne“.
+  - **Filter:** Art, Organisation, System, erworben oder fehlend, „nur mit Mission“.
+  - Erworbene Baupläne und den Ruf-Stand liest der Tracker aus dem Planer und dem Ruf-Reiter im selben Browser.
+  - Die Daten stammen aus Star Citizen 5.0: 545 Missionen für 800 Baupläne.
+
 ## [1.18.1] – 2026-12-20
 
 ### Geändert

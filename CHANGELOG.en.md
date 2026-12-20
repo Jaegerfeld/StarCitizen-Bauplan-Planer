@@ -2,6 +2,16 @@
 
 All notable changes to this project. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), versions follow [SemVer](https://semver.org/). German version: [CHANGELOG.md](CHANGELOG.md).
 
+## [1.19.0] – 2026-12-20
+
+### Added
+- **Blueprint Tracker:** a new page that shows which mission gives which blueprint. Online as `tracker.html` next to the planner.
+  - **Blueprints:** grouped by type and subtype, searchable. Each blueprint lists its missions with organisation, system, minimum rank and “1 of n in the pool”.
+  - **Missions:** per mission the blueprints it can give and how many of them you already own, sortable by “most missing blueprints”.
+  - **Filters:** type, organisation, system, owned or missing, “with mission only”.
+  - The tracker reads owned blueprints and your reputation stand from the planner and the reputation tab in the same browser.
+  - The data come from Star Citizen 5.0: 545 missions for 800 blueprints.
+
 ## [1.18.1] – 2026-12-20
 
 ### Changed

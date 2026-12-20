@@ -35,6 +35,8 @@ jobs:
           mkdir -p _site
           # Die Adresse leitet ins SC Cockpit weiter; die Seite selbst liegt als app.html daneben.
           cp SC_Bauplan_Planer.html _site/app.html
+          # Blueprint Tracker (tracker_seite.py), eigene Seite neben dem Planer.
+          cp SC_Blueprint_Tracker.html _site/tracker.html
           cp weiterleitung.html _site/index.html
           cp data.json _site/data.json
           if [ -d bilder ]; then cp -r bilder _site/bilder; fi
