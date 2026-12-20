@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.18.1] – 2026-12-20
+
+### Geändert
+- **Genauere Herkunft der Baupläne.** Wo die Spieldaten den Auftraggeber, den Titel oder das System nur indirekt nennen, holt der Planer sie jetzt aus dem Datensatz des Auftraggebers oder des Auftragsgenerators. Bei 104 Herkunftsangaben steht jetzt die Organisation dabei, bei 124 das System. Der Platzhalter „[Contractor]“ ist überall durch die echten Auftragstitel ersetzt, zum Beispiel „Bleeding Edge Tech“, „Turning the Tables“ und „Upgrade Grab“ bei Bit Zeros. Dort, wo das Spiel einen von mehreren Titeln auswürfelt, stehen alle.
+- Die Herkunftsdatei enthält jetzt zusätzlich eine Liste der Missionen mit ihren Auftrags-Kennungen. Das ist die Grundlage für den kommenden Blueprint Tracker.
+
 ## [1.18.0] – 2026-12-19
 
 ### Geändert

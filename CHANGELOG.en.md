@@ -2,6 +2,12 @@
 
 All notable changes to this project. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), versions follow [SemVer](https://semver.org/). German version: [CHANGELOG.md](CHANGELOG.md).
 
+## [1.18.1] – 2026-12-20
+
+### Changed
+- **More precise blueprint sources.** Where the game data name the contractor, the title or the system only indirectly, the planner now takes them from the record of the contractor or of the contract generator. 104 source entries now show the organisation, 124 the system. The placeholder “[Contractor]” is replaced everywhere by the real contract titles, for example “Bleeding Edge Tech”, “Turning the Tables” and “Upgrade Grab” for Bit Zeros. Where the game picks one of several titles at random, all of them are listed.
+- The source file now also holds a list of the missions with their contract ids. This is the basis for the upcoming Blueprint Tracker.
+
 ## [1.18.0] – 2026-12-19
 
 ### Changed
