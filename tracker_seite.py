@@ -39,12 +39,13 @@ def tracker_data(data: dict, quellen: Path) -> dict:
 
     Returns:
         ``{"B", "P", "M", "qmain", "stand", "classOrder", "generated"}``: blueprints as
-        ``[name, class, subclass, granted by default]``, pools as lists of blueprint indices,
+        ``[name, class, subclass, granted by default, size, grade]``, pools as lists of blueprint indices,
         missions as in ``mis`` (pool indices into ``P``), the ladder the mobiGlas shows per
         organisation, and the stand of the game data. Without the file the lists are empty.
     """
     bps = data["blueprints"]
-    out = {"B": [[b["name"], b["cls"], b["sub"], b.get("def", 0)] for b in bps], "P": [], "M": [],
+    out = {"B": [[b["name"], b["cls"], b["sub"], b.get("def", 0), b.get("sz", ""), b.get("gr", "")] for b in bps],
+           "P": [], "M": [],
            "qmain": data.get("qmain", {}), "stand": "", "classOrder": data.get("classOrder", []),
            "generated": data.get("generated", "")}
     if not quellen.exists():
@@ -145,6 +146,10 @@ TEMPLATE = r"""<!DOCTYPE html>
   details.grp>summary .n{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--muted)}
   details.grp>summary:focus-visible,details.row>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   .gbody{padding:0 12px 10px}
+  .gbody details.grp{background:var(--panel2);margin:0 0 6px;border-radius:8px}
+  .gbody details.grp>summary{font-size:14px;min-height:42px;padding:6px 10px}
+  .gbody .gbody{padding:0 10px 8px}
+  .tag.spec{color:var(--muted)}
   .sub{font-family:var(--disp);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
   /* rows (blueprint, mission) */
   details.row{border-top:1px solid var(--line)}
@@ -290,7 +295,7 @@ const I18N={
     emptyHit:'Keine Treffer.',reset:'Filter zurücksetzen',more:n=>`${n} weitere zeigen`,
     stat:(b,m,s)=>`${b} Baupläne · ${m} Missionen · Spieldaten Stand ${s}`,
     ph:{Location:'(Ort)',DefendLocationWrapperLocation:'(Ort)',TargetName:'(Ziel)',Objects:'(Objekte)',Ship:'(Schiff)',Danger:'(Gefahr)',ReputationRank:'(Rang)',CargoGradeToken:'(Frachtstufe)'},
-    phOther:'(…)',
+    phOther:'(…)',grade:g=>g?`Gütegrad ${g}`:'ohne Gütegrad',
     want:'☆ Will ich',wanted:'★ Will ich – entfernen',wantTip:n=>`merkt alle ${n} Missionen für diesen Bauplan`,
     keep:'＋ merken',kept:'✓ gemerkt',tagWant:'★ gewünscht',tagKept:'★ gemerkt',
     lHead:(w,o,m)=>`${w?`${nf(w)} Wunsch-${w===1?'Bauplan':'Baupläne'} · ${nf(o)} erworben · `:''}${nf(m)} ${m===1?'Mission':'Missionen'} gemerkt`,
@@ -323,7 +328,7 @@ const I18N={
     emptyHit:'No matches.',reset:'Reset filters',more:n=>`Show ${n} more`,
     stat:(b,m,s)=>`${b} blueprints · ${m} missions · game data as of ${s}`,
     ph:{Location:'(place)',DefendLocationWrapperLocation:'(place)',TargetName:'(target)',Objects:'(objects)',Ship:'(ship)',Danger:'(danger)',ReputationRank:'(rank)',CargoGradeToken:'(cargo grade)'},
-    phOther:'(…)',
+    phOther:'(…)',grade:g=>g?`Grade ${g}`:'no grade',
     want:'☆ I want this',wanted:'★ Wanted – remove',wantTip:n=>`keeps all ${n} missions for this blueprint`,
     keep:'＋ keep',kept:'✓ kept',tagWant:'★ wanted',tagKept:'★ kept',
     lHead:(w,o,m)=>`${w?`${nf(w)} wanted ${w===1?'blueprint':'blueprints'} · ${nf(o)} owned · `:''}${nf(m)} ${m===1?'mission':'missions'} kept`,
@@ -554,11 +559,13 @@ function bpHits(){const q=lower(qEl.value.trim()), out=[];
     if(!artOk(bi)||!ownOk(bi)) continue;
     const ms=BPM[bi].filter(misOk);
     if((onlyMis.checked||misFilter())&&!ms.length) continue;
-    if(q&&!lower(B[bi][0]).includes(q)&&!ms.some(mi=>lower(M[mi][0]).includes(q)||M[mi][6].some(x=>lower(title(x)).includes(q)))) continue;
+    if(q&&!lower(B[bi][0]).includes(q)&&!lower(catL(B[bi][2]||'')).includes(q)&&!lower(catL(B[bi][1])).includes(q)&&!ms.some(mi=>lower(M[mi][0]).includes(q)||M[mi][6].some(x=>lower(title(x)).includes(q)))) continue;
     out.push([bi,ms]);}
   return out;}
-function bpRow(bi,ms){const b=B[bi], key='b'+bi, own=owned(bi);
-  const tags=(own?`<span class="tag own">✓ ${t('own')}</span>`:'')+(wanted(bi)?`<span class="tag want">${t('tagWant')}</span>`:'')+(ms.length?`<span class="tag">${t('misN')(ms.length)}</span>`:`<span class="tag none">${t('noMis')}</span>`);
+// Size and grade of ship components ("S2 · A"); empty for everything else.
+const spec=bi=>[B[bi][4]?'S'+B[bi][4]:'',B[bi][5]||''].filter(Boolean).join(' · ');
+function bpRow(bi,ms){const b=B[bi], key='b'+bi, own=owned(bi), sp=spec(bi);
+  const tags=(sp?`<span class="tag spec">${esc(sp)}</span>`:'')+(own?`<span class="tag own">✓ ${t('own')}</span>`:'')+(wanted(bi)?`<span class="tag want">${t('tagWant')}</span>`:'')+(ms.length?`<span class="tag">${t('misN')(ms.length)}</span>`:`<span class="tag none">${t('noMis')}</span>`);
   if(!ms.length) return `<div class="row"><span class="nm">${esc(b[0])}</span>${tags}</div>`;
   const open=OPEN.has(key);
   return `<details class="row" data-k="${key}" data-bi="${bi}"${open?' open':''}><summary><span class="nm">${esc(b[0])}</span>${tags}</summary><div class="rbody">${open?bpBody(bi,ms):''}</div></details>`;}
@@ -572,18 +579,29 @@ function renderBp(){const hits=bpHits(), q=qEl.value.trim();
   $('count').textContent=t('nBp')(hits.length,hits.filter(h=>h[1].length).length);
   if(!hits.length) return empty();
   const by=new Map(); for(const h of hits){const c=B[h[0]][1]; if(!by.has(c)) by.set(c,[]); by.get(c).push(h);}
-  let html=''; const searching=!!q||misFilter();
+  let html='';
   for(const c of ORDER.concat([...by.keys()].filter(k=>!ORDER.includes(k)))){const list=by.get(c); if(!list) continue;
-    const key='a'+c, open=OPEN.has(key)||searching, withM=list.filter(h=>h[1].length).length;
-    html+=`<details class="grp" data-k="${esc(key)}"${open?' open':''}><summary>${esc(catL(c))}<span class="n">${t('grpBp')(list.length,withM)}</span></summary><div class="gbody">${open?artBody(list):''}</div></details>`;}
+    html+=grp('a'+c,esc(catL(c)),list,()=>artBody(list,c));}
   if(!onlyMis.checked&&hits.some(h=>!h[1].length)) html+=`<p class="hint">${t('hintNoMis')}</p>`;
   body.innerHTML=html;}
-function artBody(list){const subs=new Map();
+// Levels below a type: sub-type, and for ship components the grade. Every level is a group that draws its
+// content when it opens; a search or a mission filter opens all of them. A type with a single sub-type skips that level.
+const searching=()=>!!qEl.value.trim()||misFilter();
+const GRADES=['A','B','C','D'];
+const SUBN={}; {const seen={}; for(const b of B){(seen[b[1]]=seen[b[1]]||new Set()).add(b[2]||'');} for(const c in seen) SUBN[c]=seen[c].size;}
+function grp(key,label,list,inner){const open=OPEN.has(key)||searching(), withM=list.filter(h=>h[1].length).length;
+  return `<details class="grp" data-k="${esc(key)}"${open?' open':''}><summary>${label}<span class="n">${t('grpBp')(list.length,withM)}</span></summary><div class="gbody">${open?inner():''}</div></details>`;}
+function rowsBody(list){
+  return [...list].sort((a,b)=>(+B[a[0]][4]||0)-(+B[b[0]][4]||0)||B[a[0]][0].localeCompare(B[b[0]][0])).map(h=>bpRow(h[0],h[1])).join('');}
+function subBody(list,c,s){
+  if(!list.some(h=>B[h[0]][5])) return rowsBody(list);
+  const by=new Map(); for(const h of list){const g=B[h[0]][5]||''; if(!by.has(g)) by.set(g,[]); by.get(g).push(h);}
+  const order=[...by.keys()].sort((a,b)=>(a===''?9:GRADES.indexOf(a)>=0?GRADES.indexOf(a):8)-(b===''?9:GRADES.indexOf(b)>=0?GRADES.indexOf(b):8)||a.localeCompare(b));
+  return order.map(g=>grp(`g${c}|${s}|${g}`,esc(t('grade')(g)),by.get(g),()=>rowsBody(by.get(g)))).join('');}
+function artBody(list,c){const subs=new Map();
   for(const h of list){const s=B[h[0]][2]||''; if(!subs.has(s)) subs.set(s,[]); subs.get(s).push(h);}
-  let html=''; for(const [s,l] of [...subs.entries()].sort((a,b)=>a[0].localeCompare(b[0]))){
-    l.sort((a,b)=>B[a[0]][0].localeCompare(B[b[0]][0]));
-    html+=(subs.size>1||s?`<div class="sub">${esc(catL(s))} · ${nf(l.length)}</div>`:'')+l.map(h=>bpRow(h[0],h[1])).join('');}
-  return html;}
+  if(SUBN[c]===1){const [s,l]=[...subs.entries()][0]; return subBody(l,c,s);}
+  return [...subs.entries()].sort((a,b)=>catL(a[0]).localeCompare(catL(b[0]))).map(([s,l])=>grp(`s${c}|${s}`,esc(catL(s)||'–'),l,()=>subBody(l,c,s))).join('');}
 
 /* ---------- view: missions ---------- */
 function misHits(){const q=lower(qEl.value.trim()), out=[];
@@ -604,7 +622,7 @@ function misBody(h){const m=M[h.mi];
   const pools=m[7].map(([pi,ch])=>`${t('qPool')(nf((P[pi]||[]).length))}${ch<1?` (${t('qChance')(Math.round(ch*100))})`:''}`);
   const list=[...h.bps].sort((a,b)=>owned(a)-owned(b)||B[a][0].localeCompare(B[b][0]));
   return `<div class="actrow">${keepBtn(h.mi)}</div><div class="meta">${[...new Set(pools)].join(' · ')} · ${t('jobs')(m[8].length)}</div>`+
-    `<ul class="bplist">${list.map(bi=>`<li${owned(bi)?' class="own"':''}>${owned(bi)?'✓ ':''}${esc(B[bi][0])} <span class="art">${esc(catL(B[bi][1]))}${B[bi][2]?' · '+esc(catL(B[bi][2])):''}</span></li>`).join('')}</ul>`+
+    `<ul class="bplist">${list.map(bi=>`<li${owned(bi)?' class="own"':''}>${owned(bi)?'✓ ':''}${esc(B[bi][0])} <span class="art">${esc(catL(B[bi][1]))}${B[bi][2]?' · '+esc(catL(B[bi][2])):''}${spec(bi)?' · '+esc(spec(bi)):''}</span></li>`).join('')}</ul>`+
     `<p class="hint">${t('hintPool')}</p>`;}
 // Missions of one organisation: by system, then by minimum rank.
 function sortOrg(list){list.sort((a,b)=>(M[a.mi][1]||'~').localeCompare(M[b.mi][1]||'~')||(M[a.mi][2]??-1)-(M[b.mi][2]??-1));}
@@ -697,7 +715,9 @@ body.addEventListener('toggle',e=>{const d=e.target; if(!d.dataset||!d.dataset.k
   if(!d.open){OPEN.delete(k); return;} OPEN.add(k); const box=d.querySelector(':scope>.gbody,:scope>.rbody'); if(!box||box.innerHTML) return;
   if(d.dataset.bi!=null){const bi=+d.dataset.bi; box.innerHTML=bpBody(bi,BPM[bi].filter(misOk));}
   else if(d.dataset.mi!=null){const h=misHits().find(x=>x.mi===+d.dataset.mi); if(h) box.innerHTML=misBody(h);}
-  else if(k[0]==='a'){const c=k.slice(1); box.innerHTML=artBody(bpHits().filter(h=>B[h[0]][1]===c));}
+  else if(k[0]==='a'){const c=k.slice(1); box.innerHTML=artBody(bpHits().filter(h=>B[h[0]][1]===c),c);}
+  else if(k[0]==='s'){const [c,s]=k.slice(1).split('|'); box.innerHTML=subBody(bpHits().filter(h=>B[h[0]][1]===c&&(B[h[0]][2]||'')===s),c,s);}
+  else if(k[0]==='g'){const [c,s,g]=k.slice(1).split('|'); box.innerHTML=rowsBody(bpHits().filter(h=>B[h[0]][1]===c&&(B[h[0]][2]||'')===s&&(B[h[0]][5]||'')===g));}
   else if(k[0]==='o'){const o=k.slice(1), list=misHits().filter(h=>M[h.mi][0]===o); sortOrg(list); box.innerHTML=list.map(h=>misRow(h,false)).join('');}},true);
 // Owned blueprints or reputation changed in another tab or in the cockpit.
 window.addEventListener('storage',e=>{if(e.key===LS.owned){OWNED=load(LS.owned)||{}; render();}

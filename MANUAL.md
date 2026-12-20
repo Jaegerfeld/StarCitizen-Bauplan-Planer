@@ -84,7 +84,7 @@ Goal: you want to see which blueprints you are still missing and continue on ano
 
 The Blueprint Tracker is a page of its own next to the planner: <https://jaegerfeld.github.io/StarCitizen-Bauplan-Planer/tracker.html>. It shows which missions can give a blueprint. The missions come from the game data.
 
-1. **Blueprints:** The blueprints are grouped by type (armor, helmets, FPS weapons …). Open a type, or search by name, mission or organisation. Click a blueprint to see its missions with organisation, system, minimum rank and “1 of n in the pool”.
+1. **Blueprints:** The blueprints are grouped by type (armor, helmets, FPS weapons …), below that by sub-type (for example heavy armor, power plant) and for ship components by grade (A to D, sorted by size within). Open the levels, or search by name, type, sub-type, mission or organisation; a search opens every level. Click a blueprint to see its missions with organisation, system, minimum rank and “1 of n in the pool”.
 2. **Missions:** This view shows, per mission, every blueprint it can give and how many of them you already own. With “most missing blueprints” the missions that help you most come first.
 3. **Filters:** type, organisation, system, “missing only” and “with mission only” (on at the start).
 
