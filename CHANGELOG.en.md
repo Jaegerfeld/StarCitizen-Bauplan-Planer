@@ -2,6 +2,12 @@
 
 All notable changes to this project. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), versions follow [SemVer](https://semver.org/). German version: [CHANGELOG.md](CHANGELOG.md).
 
+## [1.21.0] – 2026-12-20
+
+### Changed
+- **Blueprint Tracker: finer grouping.** Below each type you can now open the sub-types, for example "heavy armor" or "power plant". A type with a single sub-type skips this level. Ship components are grouped below that by grade (A to D, then Bespoke and no grade), sorted by size within a grade. Size and grade are shown on every component, for example "S2 · A".
+- The search now also finds types and sub-types. "Power plant", for example, shows all 75 power plants.
+
 ## [1.20.0] – 2026-12-20
 
 ### Added

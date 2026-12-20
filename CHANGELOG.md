@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.21.0] – 2026-12-20
+
+### Geändert
+- **Blueprint Tracker: feinere Gliederung.** Unter jeder Art lassen sich jetzt die Unterarten aufklappen, zum Beispiel „Schwere Rüstung“ oder „Kraftwerk“. Hat eine Art nur eine Unterart, entfällt diese Ebene. Schiffskomponenten sind darunter nach Gütegrad gegliedert (A bis D, dann Bespoke und ohne Gütegrad), innerhalb eines Gütegrads nach Größe sortiert. Größe und Gütegrad stehen an jeder Komponente, zum Beispiel „S2 · A“.
+- Die Suche findet jetzt auch Arten und Unterarten. „Kraftwerk“ zeigt zum Beispiel alle 75 Kraftwerke.
+
 ## [1.20.0] – 2026-12-20
 
 ### Hinzugefügt
