@@ -90,7 +90,15 @@ The Blueprint Tracker is a page of its own next to the planner: <https://jaegerf
 
 The tracker takes owned blueprints from the planner (tutorial above) and your reputation from the reputation tab. It needs the same browser for that. With a reputation stand the rank shows “✓ unlocked” or “≈ … XP to go”.
 
-A list to keep and tick off missions comes later.
+### My list
+
+1. Under “Blueprints”, find a blueprint you want, open it and tap **“☆ I want this”**. The tracker keeps the blueprint and every mission that can give it. A single mission you keep with **“＋ keep”**, in both views.
+2. The **“My list”** tab shows the kept missions. The state is at the top; each mission shows the wanted blueprints it was kept for.
+3. **“📜 Read Game.log”** reads your logs, on your computer only. The first time you choose the folder `StarCitizen\LIVE`; it is the same for the planner and the cockpit. After that a mission shows “▶ accepted” while it is open in the running game, and “✓ completed n×”. Counting starts when you kept it. Abandoned and failed contracts do not count.
+4. If something is off, correct it by hand: **“＋1 done”**, **“reset”** (counts anew from now), note, **“✕ remove”**.
+5. Whether a blueprint is owned the tracker takes from the planner. Read your logs there or tick it off there. Once every wanted blueprint of a mission is owned, the list says so; you remove it yourself.
+
+Whether a mission really gives you a blueprint is up to the game: a mission gives one blueprint of its pool, “1 of n”.
 
 ## FAQ
 

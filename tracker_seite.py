@@ -13,6 +13,10 @@
 #                Missionen aus den Spieldaten mit Rang und Ruf-Stand
 #     Missionen  je Mission die Baupläne, die sie geben kann, und wie viele
 #                davon schon erworben sind; sortierbar nach „meiste fehlende“
+#     Merkliste  (Schritt 3) Wunsch-Baupläne und gemerkte Missionen; abgehakt
+#                aus dem Game.log über die Auftrags-Kennung (contractDefinitionId
+#                in den Zielmarken, Ergebnis aus <EndMission> CompletionType),
+#                gezählt ab dem Merken; von Hand korrigierbar
 #   Daten: data.json des Planers (Baupläne, Arten) und bauplan_quellen.json
 #   (mis, pools). Erworbene Baupläne (scbp_owned) und Ruf (sc_cockpit_ruf,
 #   scha_rep_v1) liest die Seite aus dem Browserspeicher, wie der Planer.
@@ -167,6 +171,35 @@ TEMPLATE = r"""<!DOCTYPE html>
   .bplist .art{font-size:12px;color:var(--muted)}
   .hint{font-size:12.5px;color:var(--muted);font-style:italic;margin:8px 0 0}
   .morebtn{display:block;width:100%;margin:8px 0 0}
+  /* reminder list (step 3) */
+  .act{font-family:var(--disp);font-weight:600;font-size:13px;min-height:36px;background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer}
+  .act:hover{border-color:var(--accent)}
+  .act[aria-pressed="true"]{color:var(--accent2);border-color:var(--accent2)}
+  .act.quiet{color:var(--muted)}
+  .act.quiet:hover{color:var(--bad);border-color:var(--bad)}
+  .actrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px}
+  .mline .act{margin-left:6px;min-height:32px;padding:3px 9px}
+  .tag.want{color:var(--accent2);border-color:var(--accent2)}
+  .tag.run{color:var(--accent);border-color:var(--accent)}
+  .logbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .logbar .btn.pri{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+  .logbar details>summary{cursor:pointer;color:var(--accent);font-size:13px;min-height:36px;display:flex;align-items:center}
+  .logbar details[open]{flex:1 1 100%}
+  .ldstat{font-size:12.5px;color:var(--muted);flex:1 1 100%;overflow-wrap:anywhere}
+  .lhead{font-family:var(--disp);font-weight:700;font-size:15px;margin:4px 0 10px}
+  .wishes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .wchip{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:3px 4px 3px 10px;font-size:13.5px}
+  .wchip.own{border-color:var(--ok);color:var(--ok)}
+  .wchip button{border:none;background:none;color:var(--muted);font-size:15px;cursor:pointer;min-width:28px;min-height:28px;border-radius:14px}
+  .wchip button:hover{color:var(--bad)}
+  .lrow{border-top:1px solid var(--line);padding:10px 4px}
+  .lrow .top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+  .lrow .for{font-size:13.5px;margin:4px 0 0}
+  .lrow .for .own{color:var(--ok)}
+  .lrow .spacer{flex:1 1 auto}
+  .lrow input.note{font-family:var(--body);font-size:14px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px;flex:1 1 200px;max-width:420px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-family:var(--disp);font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+  .toast.show{opacity:1}
 
   footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
   footer a{color:var(--accent)}
@@ -178,7 +211,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     .filters:not(.showmore) .fopt{display:none}
     .filters{padding:10px}
     .filters input[type=search]{flex:1 1 100%}
-    .btn,details.grp>summary,details.row>summary,.chk,.views button{min-height:44px}
+    .btn,.act,details.grp>summary,details.row>summary,.chk,.views button,.lrow input.note{min-height:44px}
     .body{padding:8px}
     .rbody{padding-left:8px}
   }
@@ -193,6 +226,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   <div class="views" role="tablist" aria-label="Ansicht / View">
     <button type="button" role="tab" data-v="bp" aria-selected="true"><span class="de">Baupläne</span><span class="en">Blueprints</span><span class="n" id="vnBp"></span></button>
     <button type="button" role="tab" data-v="mis" aria-selected="false"><span class="de">Missionen</span><span class="en">Missions</span><span class="n" id="vnMis"></span></button>
+    <button type="button" role="tab" data-v="list" aria-selected="false"><span class="de">Merkliste</span><span class="en">My list</span><span class="n" id="vnList"></span></button>
   </div>
 
   <div class="card">
@@ -214,6 +248,13 @@ TEMPLATE = r"""<!DOCTYPE html>
       </select>
       <span class="fx" id="count" role="status"></span>
     </div>
+    <div class="logbar hide" id="logBar">
+      <button class="btn pri" id="logRead" type="button"></button>
+      <details id="logMore"><summary><span class="de">Mehr</span><span class="en">More</span></summary>
+        <button class="btn" id="logDir" type="button">📁 <span class="de">Log-Ordner wählen …</span><span class="en">Choose log folder …</span></button>
+        <p class="ldstat" data-i18n="logHint"></p></details>
+      <span class="ldstat" id="logStat" role="status"></span>
+    </div>
     <div class="body" id="body"></div>
   </div>
 
@@ -223,6 +264,8 @@ TEMPLATE = r"""<!DOCTYPE html>
   </footer>
 </div>
 
+<input type="file" id="fileLogs" webkitdirectory hidden>
+<div class="toast" id="toast" role="status"></div>
 <script>
 const RAW = /*__DATA__*/{};
 // English display names of the German category labels (filled in by the build script).
@@ -247,7 +290,24 @@ const I18N={
     emptyHit:'Keine Treffer.',reset:'Filter zurücksetzen',more:n=>`${n} weitere zeigen`,
     stat:(b,m,s)=>`${b} Baupläne · ${m} Missionen · Spieldaten Stand ${s}`,
     ph:{Location:'(Ort)',DefendLocationWrapperLocation:'(Ort)',TargetName:'(Ziel)',Objects:'(Objekte)',Ship:'(Schiff)',Danger:'(Gefahr)',ReputationRank:'(Rang)',CargoGradeToken:'(Frachtstufe)'},
-    phOther:'(…)'},
+    phOther:'(…)',
+    want:'☆ Will ich',wanted:'★ Will ich – entfernen',wantTip:n=>`merkt alle ${n} Missionen für diesen Bauplan`,
+    keep:'＋ merken',kept:'✓ gemerkt',tagWant:'★ gewünscht',tagKept:'★ gemerkt',
+    lHead:(w,o,m)=>`${w?`${nf(w)} Wunsch-${w===1?'Bauplan':'Baupläne'} · ${nf(o)} erworben · `:''}${nf(m)} ${m===1?'Mission':'Missionen'} gemerkt`,
+    lEmpty:'Noch nichts gemerkt. Tipp in „Baupläne“ bei einem Bauplan auf „☆ Will ich“ – dann stehen hier alle Missionen, die ihn geben. Einzelne Missionen merkst du mit „＋ merken“.',
+    toBp:'Zu den Bauplänen',stOpen:'offen',stRun:'▶ angenommen',stDone:n=>`✓ ${n}× abgeschlossen`,
+    forW:'Für',givesN:(n,k)=>`gibt ${nf(n)} ${n===1?'Bauplan':'Baupläne'}, ${k?`${nf(k)} davon ${k===1?'fehlt':'fehlen'} dir`:'alle erworben'}`,allWish:'Alle Wunsch-Baupläne dieser Mission sind da. Du kannst sie entfernen.',
+    plus1:'＋1 erledigt',resetM:'zurücksetzen',remove:'✕ entfernen',notePh:'Notiz',gone:'Nicht mehr in den Spieldaten (neuer Patch?)',
+    unwant:n=>`${n} nicht mehr wünschen`,
+    logFirst:'📜 Aus Game.log lesen',logAgain:'📜 Logs neu lesen',logBusy:(i,n)=>`Lese Log ${i} von ${n} …`,
+    logNone:d=>`In „${d}“ liegt kein Game.log. Wähl unter „Mehr“ den Ordner StarCitizen\\LIVE.`,logPerm:d=>`„${d}“ ist gemerkt, der Browser braucht deine Erlaubnis: noch einmal auf „Aus Game.log lesen“.`,
+    logTest:d=>`„${d}“ ist ein Testserver. Die Merkliste liest nur LIVE.`,logErr:e=>`Lesen fehlgeschlagen (${e}).`,logBad:n=>`${n} ${n===1?'Log':'Logs'} nicht lesbar.`,
+    logStat:(d,n,k,w)=>`Gelesen ${d} · ${nf(n)} ${n===1?'Log':'Logs'} · ${nf(k)} ${k===1?'Auftrag':'Aufträge'} mit Bauplan erkannt${w?`, ${nf(w)} davon zu gemerkten Missionen`:''}.`,
+    logNever:'Noch nicht gelesen. Der Tracker liest deine Game.logs nur auf deinem Rechner und hakt gemerkte Missionen ab: angenommen, abgeschlossen (gezählt ab dem Merken).',
+    logHint:'Der Ordner gilt auch für den Bauplan-Planer, die Sitzungen und den Ruf. Erworbene Baupläne liest der Bauplan-Planer; der Tracker übernimmt sie.',
+    logNew:n=>n?`${n} ${n===1?'neuer Auftrag':'neue Aufträge'} mit Bauplan im Log`:'Nichts Neues im Log',
+    ownFrom:d=>`Erworbene Baupläne: aus dem Bauplan-Planer${d?`, Logs dort zuletzt gelesen ${d}`:''}.`,
+    added:n=>`${n}: gemerkt`,removed:n=>`${n}: entfernt`},
   en:{searchPh:'Search … (blueprint, mission, organisation)',allArt:'all types',allOrg:'all organisations',allSys:'all systems',
     msClear:'Clear selection (all)',ownAll:'owned and missing',ownNo:'missing only',ownYes:'owned only',onlyMis:'with mission only',
     sortMiss:'most missing blueprints',sortOrg:'by organisation',sysNone:'system open',
@@ -263,10 +323,28 @@ const I18N={
     emptyHit:'No matches.',reset:'Reset filters',more:n=>`Show ${n} more`,
     stat:(b,m,s)=>`${b} blueprints · ${m} missions · game data as of ${s}`,
     ph:{Location:'(place)',DefendLocationWrapperLocation:'(place)',TargetName:'(target)',Objects:'(objects)',Ship:'(ship)',Danger:'(danger)',ReputationRank:'(rank)',CargoGradeToken:'(cargo grade)'},
-    phOther:'(…)'}
+    phOther:'(…)',
+    want:'☆ I want this',wanted:'★ Wanted – remove',wantTip:n=>`keeps all ${n} missions for this blueprint`,
+    keep:'＋ keep',kept:'✓ kept',tagWant:'★ wanted',tagKept:'★ kept',
+    lHead:(w,o,m)=>`${w?`${nf(w)} wanted ${w===1?'blueprint':'blueprints'} · ${nf(o)} owned · `:''}${nf(m)} ${m===1?'mission':'missions'} kept`,
+    lEmpty:'Nothing kept yet. Under “Blueprints”, tap “☆ I want this” on a blueprint – then every mission that gives it shows up here. Single missions you keep with “＋ keep”.',
+    toBp:'To the blueprints',stOpen:'open',stRun:'▶ accepted',stDone:n=>`✓ completed ${n}×`,
+    forW:'For',givesN:(n,k)=>`gives ${nf(n)} ${n===1?'blueprint':'blueprints'}, ${k?`you lack ${nf(k)}`:'all owned'}`,allWish:'You own every wanted blueprint of this mission. You can remove it.',
+    plus1:'＋1 done',resetM:'reset',remove:'✕ remove',notePh:'Note',gone:'No longer in the game data (new patch?)',
+    unwant:n=>`stop wanting ${n}`,
+    logFirst:'📜 Read Game.log',logAgain:'📜 Read logs again',logBusy:(i,n)=>`Reading log ${i} of ${n} …`,
+    logNone:d=>`There is no Game.log in “${d}”. Under “More”, choose the folder StarCitizen\\LIVE.`,logPerm:d=>`“${d}” is remembered; the browser needs your permission: click “Read Game.log” once more.`,
+    logTest:d=>`“${d}” is a test server. The list reads LIVE only.`,logErr:e=>`Reading failed (${e}).`,logBad:n=>`${n} ${n===1?'log':'logs'} unreadable.`,
+    logStat:(d,n,k,w)=>`Read ${d} · ${nf(n)} ${n===1?'log':'logs'} · ${nf(k)} ${k===1?'contract':'contracts'} with a blueprint found${w?`, ${nf(w)} of them for kept missions`:''}.`,
+    logNever:'Not read yet. The tracker reads your Game.logs only on your computer and ticks off kept missions: accepted, completed (counted from when you kept them).',
+    logHint:'The folder is the same for the Blueprint Planner, the sessions and the reputation. Owned blueprints are read by the Blueprint Planner; the tracker takes them over.',
+    logNew:n=>n?`${n} new ${n===1?'contract':'contracts'} with a blueprint in the log`:'Nothing new in the log',
+    ownFrom:d=>`Owned blueprints: from the Blueprint Planner${d?`, logs read there ${d}`:''}.`,
+    added:n=>`${n}: kept`,removed:n=>`${n}: removed`}
 };
 // Storage: language and theme shared with the planner; owned blueprints are the planner's (read only here).
-const LS={lang:'scbp_lang',theme:'scbp_theme',owned:'scbp_owned',view:'scbt_view',onlyMis:'scbt_onlymis'};
+const LS={lang:'scbp_lang',theme:'scbp_theme',owned:'scbp_owned',ownMeta:'scbp_ownmeta',view:'scbt_view',onlyMis:'scbt_onlymis',
+  list:'scbt_list_v1',log:'scbt_log_v1'};
 function load(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
@@ -286,6 +364,111 @@ const BPM=B.map(()=>[]); MBP.forEach((l,mi)=>l.forEach(bi=>BPM[bi].push(mi)));
 function poolOf(mi,bi){let best=null; for(const [pi,ch] of M[mi][7]){const p=P[pi]||[]; if(p.includes(bi)&&(!best||p.length<best[0])) best=[p.length,ch];} return best||[0,1];}
 let OWNED=load(LS.owned)||{};
 const owned=bi=>!!OWNED[B[bi][0]];
+function toast(m){const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2200);}
+
+/* ---------- reminder list (step 3) ----------
+   LIST.want: blueprint name -> {t}; LIST.mis: mission key -> {t (counted from), man (kept by hand), by (wanted
+   blueprints it was kept for), m (completions ticked by hand), note}. A mission key survives a rebuild of the data
+   as long as organisation, system, minimum rank and titles stay. */
+const mkey=m=>[m[0],m[1],m[2]==null?'':m[2],m[6].join(' / ')].join('|');
+const MKEY={}; M.forEach((m,mi)=>{MKEY[mkey(m)]=mi;});
+const KEYMAP={}; M.forEach((m,mi)=>m[8].forEach(k=>{KEYMAP[k]=mi;}));
+const BIDX={}; B.forEach((b,bi)=>{BIDX[b[0]]=bi;});
+let LIST=load(LS.list)||{}; LIST.want=LIST.want||{}; LIST.mis=LIST.mis||{};
+const now=()=>new Date().toISOString();
+const listSave=()=>save(LS.list,LIST);
+const wanted=bi=>!!LIST.want[B[bi][0]];
+const kept=mi=>!!LIST.mis[mkey(M[mi])];
+function wantToggle(bi){const n=B[bi][0];
+  if(LIST.want[n]){delete LIST.want[n];
+    for(const [k,e] of Object.entries(LIST.mis)){e.by=(e.by||[]).filter(x=>x!==n); if(!e.by.length&&!e.man) delete LIST.mis[k];}
+    toast(t('removed')(n));}
+  else{LIST.want[n]={t:now()};
+    for(const mi of BPM[bi]){const k=mkey(M[mi]), e=LIST.mis[k]||(LIST.mis[k]={t:now(),man:false,by:[],m:0,note:''}); if(!e.by.includes(n)) e.by.push(n);}
+    toast(t('added')(n));}
+  listSave(); render();}
+function keepToggle(mi){const k=mkey(M[mi]), tt=M[mi][6].map(title).join(' / ')||M[mi][0];
+  if(LIST.mis[k]){delete LIST.mis[k]; toast(t('removed')(tt));}
+  else{LIST.mis[k]={t:now(),man:true,by:[],m:0,note:''}; toast(t('added')(tt));}
+  listSave(); render();}
+
+/* ---------- log reading: missions of the game log ----------
+   The remembered folder is the one of the planner, the trade planner and the cockpit (same origin, database
+   scha_sessions). Per mission id: contract key (contractDefinitionId of the objective markers), first time,
+   end time and result (<EndMission> CompletionType Complete/Fail/Abandon), and whether it is in the current
+   Game.log. Only missions with a blueprint (KEYMAP) are kept. */
+const GAMELOG=/^Game ?\(\d+\)\.log$|^Game\.log$/i, TESTDIR=/^(E?PTU|TECH-?PREVIEW)$/i, DIR_OK=typeof window.showDirectoryPicker==='function';
+const RX={note:/^<([^>]+)> \[Notice\] <SHUDEvent_OnNotification> Added notification "[^"]*" \[\d+\] to queue\. New queue size: \d+, MissionId: \[([0-9a-f-]{36})\]/gm,
+  end:/^<([^>]+)> \[Notice\] <EndMission> Ending mission for player\. MissionId\[([0-9a-f-]{36})\].*?CompletionType\[(\w+)\]/gm,
+  mark:/missionId \[([0-9a-f-]{36})\], generator name \[[^\]]*\], contract \[[^\]]*\](?:\[[0-9a-f-]*\])?, contractDefinitionId\[([0-9a-f-]{36})\]/g};
+let LOG=load(LS.log)||{}; LOG.runs=LOG.runs||{}; LOG.seen=LOG.seen||[];
+let LOGDIR=null, LOGBUSY=false, LOGMSG='', LOGCUR='';
+const ckey=id=>String(id||'').replace(/-/g,'').slice(-8);
+function allOf(re,text){re.lastIndex=0; const out=[]; let m; while((m=re.exec(text))) out.push(m); return out;}
+function misScan(text,cur){const first={}, ck={}; let n=0;
+  for(const m of allOf(RX.note,text)) if(!first[m[2]]) first[m[2]]=m[1];
+  for(const m of allOf(RX.mark,text)){const k=ckey(m[2]); if(KEYMAP[k]!=null&&!ck[m[1]]) ck[m[1]]=k;}
+  const ends={}; for(const m of allOf(RX.end,text)) ends[m[2]]=[m[1],m[3]];
+  for(const [id,k] of Object.entries(ck)){const r=LOG.runs[id], e=ends[id]||[];
+    if(!r){LOG.runs[id]=[k,first[id]||e[0]||'',e[0]||'',e[1]||'',cur?1:0]; n++;}
+    else{if(first[id]&&(!r[1]||first[id]<r[1])) r[1]=first[id]; if(e[1]){r[2]=e[0]; r[3]=e[1];} if(cur) r[4]=1;}}
+  return n;}
+function ldb(){return new Promise((res,rej)=>{const r=indexedDB.open('scha_sessions',1); r.onupgradeneeded=()=>r.result.createObjectStore('h'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);});}
+async function ldbGet(){try{const db=await ldb(); return await new Promise(res=>{const r=db.transaction('h').objectStore('h').get('dir'); r.onsuccess=()=>res(r.result||null); r.onerror=()=>res(null);});}catch(e){return null;}}
+async function ldbSet(v){try{const db=await ldb(); await new Promise(res=>{const tx=db.transaction('h','readwrite'); tx.objectStore('h').put(v,'dir'); tx.oncomplete=res; tx.onerror=res;});}catch(e){}}
+async function liveDir(d){
+  try{for await (const [n,h] of d.entries()) if((h.kind==='file'&&GAMELOG.test(n))||(h.kind==='directory'&&n==='logbackups')) return d;}catch(e){}
+  try{return await d.getDirectoryHandle('LIVE');}catch(e){return d;}}
+async function logsOfDir(d){const out=[];
+  for await (const [n,h] of d.entries()) if(h.kind==='file'&&GAMELOG.test(n)) out.push({name:n,cur:true,get:()=>h.getFile()});
+  try{const b=await d.getDirectoryHandle('logbackups'); for await (const [n,h] of b.entries()) if(h.kind==='file'&&n.endsWith('.log')) out.push({name:n,cur:false,get:()=>h.getFile()});}catch(e){}
+  return out;}
+function logsOfList(list){const out=[];
+  for(const f of list){const p=(f.webkitRelativePath||f.name).split('/'), n=p.pop(), bak=p[p.length-1]==='logbackups', dir=bak?p.slice(0,-1):p;
+    if(dir.length>2||(dir.length===2&&dir[1]!=='LIVE')) continue;
+    if(bak?n.endsWith('.log'):GAMELOG.test(n)) out.push({name:n,cur:!bak,get:async()=>f});}
+  return out;}
+async function logRead(x){for(let k=0;;k++){try{return await (await x.get()).text();}catch(e){if(k>=3) throw e; await new Promise(r=>setTimeout(r,200));}}}
+// A click reads every log; quiet (in the background) only new backups and the current Game.log.
+async function logScan(logs,dir,quiet){
+  if(!logs.length){LOGMSG=t('logNone')(dir); renderLog(); return;}
+  const seen=new Set(LOG.seen), todo=quiet?logs.filter(x=>x.cur||!seen.has(x.name)):logs; let bad=0, i=0, last=0, neu=0;
+  for(const r of Object.values(LOG.runs)) r[4]=0;
+  for(const x of todo){i++;
+    if(Date.now()-last>150){last=Date.now(); if(!quiet||todo.length>5){LOGMSG=t('logBusy')(i,todo.length); renderLog();} await new Promise(r=>setTimeout(r,0));}
+    try{neu+=misScan(await logRead(x),x.cur); if(!x.cur) seen.add(x.name);}catch(e){bad++;}}
+  const there=new Set(logs.map(x=>x.name));
+  Object.assign(LOG,{seen:[...seen].filter(n=>there.has(n)),t:now(),n:logs.length,dir});
+  LOGMSG=bad?t('logBad')(bad):''; save(LS.log,LOG);
+  if(neu||!quiet) toast(t('logNew')(neu));
+  render();}
+async function logRun(job){if(LOGBUSY) return; LOGBUSY=true; renderLog(); try{await job();}catch(e){LOGMSG=t('logErr')(e&&e.name||'Error');} finally{LOGBUSY=false; renderLog();}}
+async function scanDir(quiet){const d=await liveDir(LOGDIR);
+  if(TESTDIR.test(d.name)){LOGMSG=t('logTest')(d.name); return;}
+  const logs=await logsOfDir(d);
+  if(quiet){const sig=[]; for(const x of logs) if(x.cur){const f=await x.get(); sig.push(f.name+f.size+'|'+f.lastModified);} sig.push(logs.length);
+    const s=sig.join(';'); if(s===LOGCUR) return; LOGCUR=s;}
+  await logScan(logs,d===LOGDIR?d.name:LOGDIR.name+'\\'+d.name,quiet);}
+async function logFromDir(){
+  if(!DIR_OK){document.getElementById('fileLogs').click(); return;}
+  if(!LOGDIR) LOGDIR=await ldbGet();
+  if(!LOGDIR) return logPick();
+  let ok=false; try{ok=(await LOGDIR.requestPermission({mode:'read'}))==='granted';}catch(e){}
+  if(!ok){LOGMSG=t('logPerm')(LOGDIR.name); renderLog(); return;}
+  logRun(()=>scanDir(false));}
+async function logPick(){
+  if(!DIR_OK){document.getElementById('fileLogs').click(); return;}
+  let d; try{d=await window.showDirectoryPicker({id:'sc-logs',mode:'read'});}catch(e){return;}
+  LOGDIR=d; LOGCUR=''; await ldbSet(d); logRun(()=>scanDir(false));}
+// While playing: look again when the page is visible, once the logs have been read on a click.
+async function logAuto(){if(LOGBUSY||document.hidden||!LOG.t||!DIR_OK) return;
+  if(!LOGDIR) LOGDIR=await ldbGet(); if(!LOGDIR) return;
+  let ok=false; try{ok=(await LOGDIR.queryPermission({mode:'read'}))==='granted';}catch(e){}
+  if(ok&&!LOGBUSY){LOGBUSY=true; try{await scanDir(true);}catch(e){} finally{LOGBUSY=false; renderLog();}}}
+// State of a kept mission: completions since it was kept (log + by hand), accepted (in the current Game.log, no end).
+function misState(e,mi){const runs=Object.values(LOG.runs).filter(r=>KEYMAP[r[0]]===mi);
+  const done=runs.filter(r=>r[3]==='Complete'&&(r[2]||r[1])>=e.t).length+(e.m||0);
+  return {done,run:runs.some(r=>r[4]&&!r[3])};}
 
 /* ---------- reputation (same reading as the planner) ---------- */
 function rufState(){const out={};
@@ -340,7 +523,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape') Object.values(MS).f
 const $=id=>document.getElementById(id);
 const qEl=$('q'), fOwned=$('fOwned'), fSort=$('fSort'), onlyMis=$('onlyMis'), body=$('body');
 [['fArt','allArt'],['fOrg','allOrg'],['fSys','allSys']].forEach(([id,k])=>msInit($(id),k));
-let VIEW=load(LS.view)==='mis'?'mis':'bp';
+let VIEW=['mis','list'].includes(load(LS.view))?load(LS.view):'bp';
 if(load(LS.onlyMis)===false) onlyMis.checked=false;
 const OPEN=new Set();      // open groups and rows (kept while the page is open)
 let cap=100;               // rows of the flat mission list drawn at once
@@ -369,14 +552,16 @@ function bpHits(){const q=lower(qEl.value.trim()), out=[];
     out.push([bi,ms]);}
   return out;}
 function bpRow(bi,ms){const b=B[bi], key='b'+bi, own=owned(bi);
-  const tags=(own?`<span class="tag own">✓ ${t('own')}</span>`:'')+(ms.length?`<span class="tag">${t('misN')(ms.length)}</span>`:`<span class="tag none">${t('noMis')}</span>`);
+  const tags=(own?`<span class="tag own">✓ ${t('own')}</span>`:'')+(wanted(bi)?`<span class="tag want">${t('tagWant')}</span>`:'')+(ms.length?`<span class="tag">${t('misN')(ms.length)}</span>`:`<span class="tag none">${t('noMis')}</span>`);
   if(!ms.length) return `<div class="row"><span class="nm">${esc(b[0])}</span>${tags}</div>`;
   const open=OPEN.has(key);
   return `<details class="row" data-k="${key}" data-bi="${bi}"${open?' open':''}><summary><span class="nm">${esc(b[0])}</span>${tags}</summary><div class="rbody">${open?bpBody(bi,ms):''}</div></details>`;}
-function bpBody(bi,ms){
+function keepBtn(mi){const on=kept(mi); return `<button type="button" class="act" data-act="keep" data-mi="${mi}" aria-pressed="${on}">${t(on?'kept':'keep')}</button>`;}
+function bpBody(bi,ms){const w=wanted(bi);
+  const head=`<div class="actrow"><button type="button" class="act" data-act="want" data-bi="${bi}" aria-pressed="${w}" title="${esc(t('wantTip')(BPM[bi].length))}">${t(w?'wanted':'want')}</button></div>`;
   const rows=ms.map(mi=>{const m=M[mi], [n,ch]=poolOf(mi,bi);
-    return {mi,html:`<div class="mline"><b>${orgName(m)}</b> · ${sysName(m)} · ${rankText(m)}${repStatus(m)} · ${t('qPool')(n)}${ch<1?` · ${t('qChance')(Math.round(ch*100))}`:''}<ul><li>${titleLine(m)}</li></ul></div>`};});
-  return rows.map(r=>r.html).join('')+`<p class="hint">${t('hintPool')}</p>`;}
+    return `<div class="mline"><b>${orgName(m)}</b> · ${sysName(m)} · ${rankText(m)}${repStatus(m)} · ${t('qPool')(n)}${ch<1?` · ${t('qChance')(Math.round(ch*100))}`:''}${keepBtn(mi)}<ul><li>${titleLine(m)}</li></ul></div>`;});
+  return head+rows.join('')+`<p class="hint">${t('hintPool')}</p>`;}
 function renderBp(){const hits=bpHits(), q=qEl.value.trim();
   $('count').textContent=t('nBp')(hits.length,hits.filter(h=>h[1].length).length);
   if(!hits.length) return empty();
@@ -405,14 +590,14 @@ function misHits(){const q=lower(qEl.value.trim()), out=[];
     out.push({mi,bps,all:all.length,got,miss:all.length-got});}
   return out;}
 function misRow(h,withOrg){const m=M[h.mi], key='m'+h.mi, open=OPEN.has(key);
-  const st=h.miss?`<span class="tag miss">${t('missing')(h.miss)}</span>`:`<span class="tag own">✓ ${t('allOwn')}</span>`;
+  const st=(h.miss?`<span class="tag miss">${t('missing')(h.miss)}</span>`:`<span class="tag own">✓ ${t('allOwn')}</span>`)+(kept(h.mi)?`<span class="tag want">${t('tagKept')}</span>`:'');
   return `<details class="row" data-k="${key}" data-mi="${h.mi}"${open?' open':''}><summary><span class="nm">${titleLine(m)}</span>${st}`+
     `<span class="meta">${withOrg?orgName(m)+' · ':''}${sysName(m)} · ${rankText(m)}${repStatus(m)} · ${t('ownOf')(nf(h.got),nf(h.all))}</span></summary>`+
     `<div class="rbody">${open?misBody(h):''}</div></details>`;}
 function misBody(h){const m=M[h.mi];
   const pools=m[7].map(([pi,ch])=>`${t('qPool')(nf((P[pi]||[]).length))}${ch<1?` (${t('qChance')(Math.round(ch*100))})`:''}`);
   const list=[...h.bps].sort((a,b)=>owned(a)-owned(b)||B[a][0].localeCompare(B[b][0]));
-  return `<div class="meta">${[...new Set(pools)].join(' · ')} · ${t('jobs')(m[8].length)}</div>`+
+  return `<div class="actrow">${keepBtn(h.mi)}</div><div class="meta">${[...new Set(pools)].join(' · ')} · ${t('jobs')(m[8].length)}</div>`+
     `<ul class="bplist">${list.map(bi=>`<li${owned(bi)?' class="own"':''}>${owned(bi)?'✓ ':''}${esc(B[bi][0])} <span class="art">${esc(catL(B[bi][1]))}${B[bi][2]?' · '+esc(catL(B[bi][2])):''}</span></li>`).join('')}</ul>`+
     `<p class="hint">${t('hintPool')}</p>`;}
 // Missions of one organisation: by system, then by minimum rank.
@@ -432,6 +617,36 @@ function renderMis(){const hits=misHits(), q=qEl.value.trim();
     html+=`<details class="grp" data-k="${esc(key)}"${open?' open':''}><summary>${o?esc(o):`<span class="gap">${t('qNoOrg')}</span>`}<span class="n">${t('grpMis')(list.length)}</span></summary><div class="gbody">${open?list.map(h=>misRow(h,false)).join(''):''}</div></details>`;}
   body.innerHTML=html;}
 
+/* ---------- view: reminder list ---------- */
+function renderLog(){const b=$('logRead'); if(!b) return; b.textContent=t(LOG.t?'logAgain':'logFirst'); b.disabled=LOGBUSY;
+  const k=Object.keys(LOG.runs).length, w=Object.values(LOG.runs).filter(r=>LIST.mis[mkey(M[KEYMAP[r[0]]])]).length;
+  const om=load(LS.ownMeta), od=om&&om.logT?fmtD(om.logT):'';
+  $('logStat').textContent=(LOGMSG?LOGMSG+' · ':'')+(LOG.t?t('logStat')(fmtD(LOG.t),LOG.n||0,k,w):t('logNever'))+' '+t('ownFrom')(od);}
+function fmtD(s){const d=new Date(s); return isNaN(d)?'':d.toLocaleString(LANG==='en'?'en-GB':'de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
+function renderList(){
+  const ws=Object.keys(LIST.want), wo=ws.filter(n=>BIDX[n]!=null&&owned(BIDX[n])).length, ks=Object.keys(LIST.mis);
+  $('count').textContent='';
+  if(!ws.length&&!ks.length){body.innerHTML=`<p class="empty">${t('lEmpty')}</p><button class="btn" type="button" data-act="tobp">${t('toBp')}</button>`; return;}
+  let html=`<p class="lhead">${t('lHead')(ws.length,wo,ks.length)}</p>`;
+  if(ws.length) html+=`<div class="wishes">${ws.sort((a,b)=>a.localeCompare(b)).map(n=>{const o=BIDX[n]!=null&&owned(BIDX[n]);
+    return `<span class="wchip${o?' own':''}">${o?'✓ ':'★ '}${esc(n)}<button type="button" data-act="unwant" data-n="${esc(n)}" aria-label="${esc(t('unwant')(n))}" title="${esc(t('unwant')(n))}">✕</button></span>`;}).join('')}</div>`;
+  const rows=ks.map(k=>{const e=LIST.mis[k], mi=MKEY[k];
+    if(mi==null) return {k,e,mi,o:9,html:''};
+    const st=misState(e,mi), wish=(e.by||[]).filter(n=>LIST.want[n]), left=wish.filter(n=>BIDX[n]==null||!owned(BIDX[n]));
+    const lack=MBP[mi].filter(bi=>!owned(bi)).length;
+    return {k,e,mi,st,wish,left,lack,o:st.run?0:left.length?1:wish.length?3:lack?2:3};});
+  rows.sort((a,b)=>a.o-b.o||(b.left?b.left.length:0)-(a.left?a.left.length:0)||String(a.k).localeCompare(String(b.k)));
+  html+=rows.map(r=>{const ek=esc(r.k);
+    if(r.mi==null) return `<div class="lrow"><div class="top"><span class="nm">${esc(r.k.split('|')[3]||r.k)}</span><span class="gap">${t('gone')}</span><span class="spacer"></span><button type="button" class="act quiet" data-act="drop" data-k="${ek}">${t('remove')}</button></div></div>`;
+    const m=M[r.mi], st=r.st.run?`<span class="tag run">${t('stRun')}</span>`:r.st.done?`<span class="tag own">${t('stDone')(r.st.done)}</span>`:`<span class="tag none">${t('stOpen')}</span>`;
+    const forLine=r.wish.length?`${t('forW')}: ${r.wish.map(n=>{const o=BIDX[n]!=null&&owned(BIDX[n]); return `<span${o?' class="own"':''}>${o?'✓':'★'} ${esc(n)}</span>`;}).join(', ')}`:t('givesN')(MBP[r.mi].length,r.lack);
+    return `<div class="lrow"><div class="top"><span class="nm">${titleLine(m)}</span>${st}<span class="meta">${orgName(m)} · ${sysName(m)} · ${rankText(m)}${repStatus(m)}</span></div>`+
+      `<div class="for">${forLine}</div>${r.wish.length&&!r.left.length?`<p class="hint">${t('allWish')}</p>`:''}`+
+      `<div class="actrow"><button type="button" class="act" data-act="plus" data-k="${ek}">${t('plus1')}</button><button type="button" class="act" data-act="reset" data-k="${ek}">${t('resetM')}</button>`+
+      `<input class="note" type="text" data-note="${ek}" value="${esc(r.e.note||'')}" placeholder="${esc(t('notePh'))}" aria-label="${esc(t('notePh'))}" maxlength="200">`+
+      `<span class="spacer"></span><button type="button" class="act quiet" data-act="drop" data-k="${ek}">${t('remove')}</button></div></div>`;}).join('');
+  body.innerHTML=html;}
+
 /* ---------- common ---------- */
 function empty(){body.innerHTML=`<p class="empty">${t('emptyHit')} <button class="btn" type="button" id="resetBtn">${t('reset')}</button></p>`;}
 function resetFilters(){qEl.value=''; ['fArt','fOrg','fSys'].forEach(id=>{MS[id].sel.clear(); msRender(id);}); fOwned.value='all'; onlyMis.checked=true; save(LS.onlyMis,true); render();}
@@ -439,7 +654,9 @@ function syncMoreN(){const n=(sel('fSys').size?1:0)+(fOwned.value!=='all'?1:0)+(
 function render(){
   document.querySelectorAll('.views [data-v]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v===VIEW)));
   $('onlyMisBox').classList.toggle('hide',VIEW!=='bp'); fSort.classList.toggle('hide',VIEW!=='mis');
-  syncMoreN(); if(VIEW==='bp') renderBp(); else renderMis();}
+  $('filters').classList.toggle('hide',VIEW==='list'); $('logBar').classList.toggle('hide',VIEW!=='list');
+  $('vnList').textContent=nf(Object.keys(LIST.mis).length);
+  syncMoreN(); if(VIEW==='bp') renderBp(); else if(VIEW==='mis') renderMis(); else{renderLog(); renderList();}}
 function counts(){$('vnBp').textContent=nf(B.length); $('vnMis').textContent=nf(M.length);
   $('footStat').textContent=t('stat')(nf(B.length),nf(M.length),RAW.stand||'–');}
 function applyI18n(){document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n);});
@@ -454,7 +671,21 @@ onlyMis.addEventListener('change',()=>{save(LS.onlyMis,onlyMis.checked); render(
 $('fMoreBtn').addEventListener('click',e=>{const on=$('filters').classList.toggle('showmore'); e.currentTarget.setAttribute('aria-expanded',on?'true':'false');});
 document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b||b.dataset.v===VIEW) return;
   VIEW=b.dataset.v; save(LS.view,VIEW); cap=100; render();});
-body.addEventListener('click',e=>{if(e.target.id==='resetBtn') resetFilters(); else if(e.target.id==='moreBtn'){cap+=100; render();}});
+body.addEventListener('click',e=>{if(e.target.id==='resetBtn') return resetFilters(); if(e.target.id==='moreBtn'){cap+=100; render(); return;}
+  const a=e.target.closest('[data-act]'); if(!a) return; const k=a.dataset.k, en=LIST.mis[k];
+  switch(a.dataset.act){
+    case 'want': wantToggle(+a.dataset.bi); break;
+    case 'keep': keepToggle(+a.dataset.mi); break;
+    case 'unwant': {const bi=BIDX[a.dataset.n]; if(bi!=null) wantToggle(bi); else{delete LIST.want[a.dataset.n]; listSave(); render();} break;}
+    case 'plus': if(en){en.m=(en.m||0)+1; listSave(); render();} break;
+    case 'reset': if(en){en.t=now(); en.m=0; listSave(); render();} break;
+    case 'drop': if(en){delete LIST.mis[k]; listSave(); toast(t('removed')(k.split('|')[3]||k)); render();} break;
+    case 'tobp': VIEW='bp'; save(LS.view,VIEW); render(); break;}});
+body.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.note; if(k==null||!LIST.mis[k]) return; LIST.mis[k].note=e.target.value.trim(); listSave();});
+$('logRead').addEventListener('click',logFromDir);
+$('logDir').addEventListener('click',logPick);
+$('fileLogs').addEventListener('change',e=>{const l=[...e.target.files]; e.target.value=''; if(!l.length) return; const dir=(l[0].webkitRelativePath||'').split('/')[0];
+  if(TESTDIR.test(dir)){LOGMSG=t('logTest')(dir); renderLog(); return;} logRun(()=>logScan(logsOfList(l),dir,false));});
 // Groups and rows draw their content when they open; the open state survives a redraw.
 body.addEventListener('toggle',e=>{const d=e.target; if(!d.dataset||!d.dataset.k) return; const k=d.dataset.k;
   if(!d.open){OPEN.delete(k); return;} OPEN.add(k); const box=d.querySelector(':scope>.gbody,:scope>.rbody'); if(!box||box.innerHTML) return;
@@ -465,7 +696,10 @@ body.addEventListener('toggle',e=>{const d=e.target; if(!d.dataset||!d.dataset.k
 // Owned blueprints or reputation changed in another tab or in the cockpit.
 window.addEventListener('storage',e=>{if(e.key===LS.owned){OWNED=load(LS.owned)||{}; render();}
   if(e.key==='sc_cockpit_ruf'||e.key==='scha_rep_v1'){REP=rufState(); render();}});
-window.addEventListener('focus',()=>{const o=load(LS.owned)||{}; if(JSON.stringify(o)!==JSON.stringify(OWNED)){OWNED=o; render();}});
+// Inside the cockpit the planner runs in the same page (no storage event): look on focus and once a minute.
+function ownedCheck(){const o=load(LS.owned)||{}; if(JSON.stringify(o)!==JSON.stringify(OWNED)){OWNED=o; render();}}
+window.addEventListener('focus',()=>{ownedCheck(); logAuto();});
+setInterval(()=>{ownedCheck(); logAuto();},60000);
 $('langBtn').addEventListener('click',e=>{const lb=e.target.closest('[data-lang]'); if(!lb||lb.dataset.lang===LANG) return;
   LANG=lb.dataset.lang; save(LS.lang,LANG); root.setAttribute('data-lang',LANG); root.setAttribute('lang',LANG);
   applyI18n(); buildFilters(); counts(); render();});
@@ -474,7 +708,7 @@ $('themeBtn').addEventListener('click',()=>{const next=root.getAttribute('data-t
 /* ---------- init ---------- */
 (function init(){const th=load(LS.theme); if(th) root.setAttribute('data-theme',th);
   root.setAttribute('data-lang',LANG); root.setAttribute('lang',LANG);
-  applyI18n(); buildFilters(); counts(); render();})();
+  applyI18n(); buildFilters(); counts(); render(); logAuto();})();
 /*FH_JS*/
 </script>
 <!--FH_DIALOG-->

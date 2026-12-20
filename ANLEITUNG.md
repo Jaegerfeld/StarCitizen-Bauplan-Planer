@@ -90,7 +90,15 @@ Der Blueprint Tracker ist eine eigene Seite neben dem Planer: <https://jaegerfel
 
 Erworbene Baupläne übernimmt der Tracker aus dem Planer (Tutorial oben), deinen Ruf aus dem Ruf-Reiter. Er braucht dafür denselben Browser. Mit einem Ruf-Stand steht beim Rang „✓ freigeschaltet“ oder „noch ≈ … XP“.
 
-Zum Merken und Abhaken von Missionen kommt später eine Liste dazu.
+### Merkliste
+
+1. Such in „Baupläne“ einen Bauplan, den du willst, klapp ihn auf und tipp auf **„☆ Will ich“**. Der Tracker merkt den Bauplan und alle Missionen, die ihn geben können. Eine einzelne Mission merkst du mit **„＋ merken“**, in beiden Ansichten.
+2. Im Reiter **„Merkliste“** stehen die gemerkten Missionen. Oben steht der Stand, je Mission die Wunsch-Baupläne, für die sie gemerkt ist.
+3. **„📜 Aus Game.log lesen“** liest deine Logs, nur auf deinem Rechner. Beim ersten Mal wählst du den Ordner `StarCitizen\LIVE`; er gilt auch für den Planer und das Cockpit. Danach zeigt eine Mission „▶ angenommen“, solange sie im laufenden Spiel offen ist, und „✓ n× abgeschlossen“. Gezählt wird ab dem Zeitpunkt, an dem du sie gemerkt hast. Abgebrochene und gescheiterte Aufträge zählen nicht.
+4. Stimmt etwas nicht, korrigierst du es von Hand: **„＋1 erledigt“**, **„zurücksetzen“** (zählt ab jetzt neu), Notiz, **„✕ entfernen“**.
+5. Ob ein Bauplan erworben ist, übernimmt der Tracker aus dem Planer. Lies dort die Logs ein oder hak ihn dort ab. Sind alle Wunsch-Baupläne einer Mission da, sagt die Liste das; entfernen musst du sie selbst.
+
+Ob du einen Bauplan aus einer Mission wirklich bekommst, entscheidet das Spiel: Eine Mission gibt einen Bauplan aus ihrem Pool, „1 von n“.
 
 ## Fragen
 
