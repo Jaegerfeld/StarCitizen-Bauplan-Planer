@@ -2,6 +2,16 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.20.0] – 2026-12-20
+
+### Hinzugefügt
+- **Blueprint Tracker – Merkliste:** ein dritter Reiter „Merkliste“ neben „Baupläne“ und „Missionen“.
+  - **„☆ Will ich“** bei einem Bauplan merkt ihn als Wunsch und dazu alle Missionen, die ihn geben können. **„＋ merken“** merkt eine einzelne Mission.
+  - Die Merkliste zeigt oben den Stand, zum Beispiel „3 Wunsch-Baupläne · 1 erworben · 9 Missionen gemerkt“. Je Mission steht, für welche Wunsch-Baupläne sie gemerkt ist und welche davon du schon hast.
+  - **Abhaken aus dem Game.log:** „📜 Aus Game.log lesen“ erkennt angenommene und abgeschlossene Aufträge über ihre Kennung aus den Spieldaten. Eine gemerkte Mission zeigt „▶ angenommen“, solange sie im laufenden Log offen ist, und „✓ n× abgeschlossen“ ab dem Zeitpunkt, an dem du sie gemerkt hast. Abgebrochene und gescheiterte Aufträge zählen nicht. Der Log-Ordner ist derselbe wie im Planer und im Cockpit. Während du spielst, liest die Seite neue Zeilen nach, wenn du zu ihr zurückkehrst.
+  - **Von Hand:** „＋1 erledigt“, „zurücksetzen“, eine Notiz je Mission, „✕ entfernen“. Ohne Log-Ordner geht alles von Hand.
+  - Sind alle Wunsch-Baupläne einer Mission erworben, sagt die Liste das. Sie entfernt die Mission nicht von selbst.
+
 ## [1.19.0] – 2026-12-20
 
 ### Hinzugefügt

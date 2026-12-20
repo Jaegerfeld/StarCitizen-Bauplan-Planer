@@ -2,6 +2,16 @@
 
 All notable changes to this project. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), versions follow [SemVer](https://semver.org/). German version: [CHANGELOG.md](CHANGELOG.md).
 
+## [1.20.0] – 2026-12-20
+
+### Added
+- **Blueprint Tracker – my list:** a third tab “My list” next to “Blueprints” and “Missions”.
+  - **“☆ I want this”** on a blueprint keeps it as wanted, together with every mission that can give it. **“＋ keep”** keeps a single mission.
+  - The list shows the state at the top, for example “3 wanted blueprints · 1 owned · 9 missions kept”. Each mission shows which wanted blueprints it was kept for and which of them you already own.
+  - **Ticked off from Game.log:** “📜 Read Game.log” finds accepted and completed contracts by their id from the game data. A kept mission shows “▶ accepted” while it is open in the current log, and “✓ completed n×” from the moment you kept it. Abandoned and failed contracts do not count. The log folder is the same as in the planner and the cockpit. While you play, the page reads new lines when you come back to it.
+  - **By hand:** “＋1 done”, “reset”, a note per mission, “✕ remove”. Without a log folder everything works by hand.
+  - Once you own every wanted blueprint of a mission, the list says so. It does not remove the mission by itself.
+
 ## [1.19.0] – 2026-12-20
 
 ### Added
