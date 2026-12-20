@@ -2,6 +2,15 @@
 
 All notable changes to this project. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), versions follow [SemVer](https://semver.org/). German version: [CHANGELOG.md](CHANGELOG.md).
 
+## [1.22.0] – 2026-12-20
+
+### Added
+- **Blueprint Tracker: mission text and place.** Every mission now has **“📄 Mission text”**, in the Blueprints, Missions and My list views. The button opens the description from the game in a window; a mission with several texts shows them as variants one below the other. 540 of the 545 missions have a text.
+- **“📍 Offered in”** names where the game offers a mission, for example “Hurston (Stanton)”, an area of Pyro with its planets and stations, or “the whole Nyx system”. It comes from the game data (a condition of the contract) and covers 343 missions; it is not yet checked in the game. The search finds these places too.
+- Where a mission had no system so far, the tracker now takes it from this place: 36 of the 150 missions with “system open” now have a system, in the filter as well.
+- The texts are built in as the English originals (© Cloud Imperium Games). On the German page the tracker can show the texts of a translation.
+- Kept missions stay valid: a mission's key does not change.
+
 ## [1.21.0] – 2026-12-20
 
 ### Changed

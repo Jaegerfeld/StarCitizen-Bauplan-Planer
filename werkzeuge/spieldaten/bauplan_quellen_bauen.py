@@ -21,12 +21,21 @@
 #           Ruf-Tabelle des Handels-Planers)
 #     mis   Missionen für den Blueprint Tracker (seit 20.12.2026):
 #           [[Organisation, System, Mindest-XP|None, Rang DE, Rang EN, Leiter,
-#             [Titel …], [[Pool-Index, Chance], …], [Auftrags-Schlüssel …]], …]
+#             [Titel …], [[Pool-Index, Chance], …], [Auftrags-Schlüssel …],
+#             [Angebotsort-Index …], [Text-Schlüssel …]], …]
 #           Eine Mission = Organisation · System · Mindest-Rang · Titel
 #           (Entscheidung T2). Auftrags-Schlüssel = letzte 8 Zeichen der
 #           Auftrags-ID ohne Bindestriche, wie im Ruf-Reiter (contractDefinitionId
 #           im Game.log).
 #     pools [[Pool-Name, [gid …]], …]  Baupläne je Pool (Index aus mis)
+#     orte  [[Systeme, Ortsname], …]  Angebotsorte (seit 20.12.2026): die Bedingung
+#           „localityAvailable“/„locationAvailable“ eines Auftrags (missiondata/
+#           pu_missionlocality bzw. ein Ort der Sternenkarte) – dort bietet das Spiel den
+#           Auftrag an. Ortsname = Planeten und Stationen des Gebiets, leer = ganzes System
+#     texte Text-Schlüssel -> englische Missionsbeschreibung (global.ini, © CIG); dieselben
+#           Schlüssel wie im Ruf-Reiter des Handels-Planers, damit eine deutsche Sprachdatei
+#           des Spielers sie ersetzen kann. Eine Beschreibung, die nur aus dem Platzhalter
+#           ~mission(Contractor|Tag) besteht, wird zu den Texten des Auftraggebers unter dem Tag
 #
 #   Lücken werden aus den Spieldaten selbst gefüllt, nie geraten:
 #     Titel        vom Hauptauftrag, sonst vom Generator (stringParamOverrides);
@@ -71,6 +80,7 @@ GEN_DIR = "/contracts/contractgenerator/"
 RE_SYS = re.compile(r"(?:^|[_/ ])(Stanton|Pyro|Nyx)(?:[_/. ]|$)", re.I)
 RE_CTAG = re.compile(r"~mission\(Contractor\|([^)]+)\)", re.I)
 RE_TAGS = re.compile(r"<[^>]+>|\[BP\]\*?|\*")
+RE_ONLY_CTAG = re.compile(r"\s*~mission\(Contractor\|([^)]+)\)\s*", re.I)
 
 
 def ini(text: str) -> dict[str, str]:
@@ -169,7 +179,7 @@ def rank_scopes(rd: Reader) -> dict[str, set]:
 class Contracts:
     """Contracts of the contract generators with their blueprint rewards."""
 
-    INHERIT = ("name", "title", "orgs", "min", "minname", "minscope", "pools", "corgs")
+    INHERIT = ("name", "title", "orgs", "min", "minname", "minscope", "pools", "corgs", "desc", "where")
 
     def __init__(self, rd: Reader, en: dict[str, str]):
         self.rd, self.en = rd, en
@@ -185,6 +195,44 @@ class Contracts:
 
     def title(self, c: dict) -> str:
         return self.sparam(c.get("paramOverrides"), "Title")
+
+    def skey(self, params, name: str) -> str:
+        """Localisation key (lower case, without @) of a string parameter ('' when missing)."""
+        for sp in self.rd.items((params or {}).get("stringParamOverrides")):
+            if isinstance(sp, dict) and sp.get("param") == name:
+                return str(sp.get("value") or "").lstrip("@").lower()
+        return ""
+
+    def where(self, c: dict) -> list:
+        """Records where the game offers a contract (prerequisites localityAvailable / locationAvailable)."""
+        out = []
+        for it in self.rd.items(c.get("additionalPrerequisites"), 4, named=True):
+            name, p = it if isinstance(it, tuple) else ("", it)
+            if name in ("ContractPrerequisite_Locality", "ContractPrerequisite_Location") and isinstance(p, dict):
+                r = self.rd.rec(p.get("localityAvailable") or p.get("locationAvailable"))
+                if r and r["guid"] not in out:
+                    out.append(r["guid"])
+        return out
+
+    def variants(self, tag: str, corgs: list) -> list[tuple[str, str]]:
+        """(Key, English text) of every string a contractor keeps under a tag of its stringVariants."""
+        out = []
+        for ref in corgs:
+            o = self.rd.obj(ref, 5) or {}
+            for v in self.rd.items((o.get("stringVariants") or {}).get("variants"), 3):
+                tr = self.rd.rec(v.get("tag")) if isinstance(v, dict) else None
+                tn = str(self.rd.db.read(tr["struct"], tr["inst"], 1).get("tagName") or "") if tr else ""
+                k = str(v.get("string") or "").lstrip("@").lower()
+                if tn.lower() == tag.lower() and self.en.get(k) and (k, self.en[k]) not in out:
+                    out.append((k, self.en[k]))
+        return out
+
+    def descs(self, key: str, corgs: list) -> list[str]:
+        """Text keys of a description: a bare contractor placeholder becomes the contractor's texts."""
+        m = RE_ONLY_CTAG.fullmatch(self.en.get(key, "")) if key else None
+        if not m:
+            return [key] if key and self.en.get(key) else []
+        return [k for k, _t in self.variants(m.group(1), corgs)]
 
     def contractors(self, params) -> list:
         """Contractor records (missiondata/pu_organizations) named by a parameter block."""
@@ -204,17 +252,11 @@ class Contracts:
         m = RE_CTAG.search(title or "")
         if not m:
             return [title] if title else []
-        tag, out = m.group(1).lower(), []
-        for ref in corgs:
-            o = self.rd.obj(ref, 5) or {}
-            for v in self.rd.items((o.get("stringVariants") or {}).get("variants"), 3):
-                tr = self.rd.rec(v.get("tag")) if isinstance(v, dict) else None
-                tn = str(self.rd.db.read(tr["struct"], tr["inst"], 1).get("tagName") or "") if tr else ""
-                t = self.en.get(str(v.get("string") or "").lstrip("@").lower(), "")
-                if tn.lower() == tag and t:
-                    t = RE_CTAG.sub("", title.replace(m.group(0), t)).strip()
-                    if t not in out:
-                        out.append(t)
+        out = []
+        for _k, t in self.variants(m.group(1), corgs):
+            t = RE_CTAG.sub("", title.replace(m.group(0), t)).strip()
+            if t not in out:
+                out.append(t)
         return out or [title]
 
     def contractor_orgs(self, corgs: list) -> list:
@@ -261,7 +303,8 @@ class Contracts:
         mn, mname, mscope = self.standing(c.get("minStanding"), gscope)
         e = {"name": c.get("debugName") or "", "title": self.title(c), "orgs": orgs or ([gorg] if gorg else []),
              "min": mn, "minname": mname, "minscope": mscope, "pools": pools,
-             "corgs": self.contractors(c.get("paramOverrides"))}
+             "corgs": self.contractors(c.get("paramOverrides")),
+             "desc": self.skey(c.get("paramOverrides"), "Description"), "where": self.where(c)}
         if par:
             for k in self.INHERIT:
                 if not e[k] and e[k] != 0:
@@ -270,11 +313,14 @@ class Contracts:
             e["title"] = gen.get("title", "")
         if not e["corgs"]:
             e["corgs"] = gen.get("corgs", [])
+        if not e["desc"]:
+            e["desc"] = gen.get("desc", "")
         if not e["orgs"]:
             e["orgs"] = self.contractor_orgs(e["corgs"])
         e["cname"] = gen.get("contractor", "")
         e["gname"] = gen.get("name", "")
         e["titles"] = self.titles(e["title"], e["corgs"])
+        e["texts"] = self.descs(e["desc"], e["corgs"])
         if c.get("id"):
             self.out[c["id"]] = e
         for sub in self.rd.items(c.get("subContracts")):
@@ -292,6 +338,7 @@ class Contracts:
                 gorg = self.rd.fname(g.get("factionReputation"))
                 cp = g.get("contractParams")
                 gen = {"title": self.sparam(cp, "Title"), "contractor": self.sparam(cp, "Contractor").strip(),
+                       "desc": self.skey(cp, "Description"),
                        "corgs": self.contractors(cp), "name": f'{g.get("debugName") or ""} {r["file"]}'}
                 for key in ("contracts", "introContracts", "legacyContracts"):
                     for c in self.rd.items(g.get(key)):
@@ -315,6 +362,51 @@ def pool_items(rd: Reader, ref) -> list[str]:
     return out
 
 
+RE_PLACE_SYS = re.compile(r"(stanton|pyro|nyx)", re.I)
+RE_REGION = re.compile(r"pyro_regions/region|/stanton\d\.xml$|/pyro\d\.xml$")
+
+
+def place(rd: Reader, en: dict[str, str], guid: str) -> tuple[str, str]:
+    """(Systems, place name) of a record where a contract is offered; an empty name means the whole system.
+
+    A mission locality lists its locations: the place name is their planets and stations (moons, Lagrange
+    points, clinics and asteroid bases left out). A location of the star map names itself.
+    """
+    r = rd.by_guid[guid]
+    path = r["file"].lower()
+    fname = path.rsplit("/", 1)[-1][:-4]
+    o = rd.db.read(r["struct"], r["inst"], 2)
+    def nm(x):
+        return en.get(str(x.get("name") or "").lstrip("@").lower(), "").strip().replace("\xa0", " ")
+    if "/pu_missionlocality/" in path:
+        members = []
+        for ref in rd.items(o.get("availableLocations")):
+            mr = rd.rec(ref)
+            if mr:
+                members.append((mr["file"].lower(), nm(rd.db.read(mr["struct"], mr["inst"], 1))))
+    else:
+        members = [(path, nm(o))]
+    systems = []
+    for f, _n in members + [(fname, "")]:
+        for s in RE_PLACE_SYS.findall(f.rsplit("/", 1)[-1] if "/system/" not in f else f.split("/system/")[1]):
+            if s.capitalize() not in systems:
+                systems.append(s.capitalize())
+    whole = any(f.endswith("solarsystem.xml") or n.endswith(" System") or n in systems for f, n in members)
+    if whole or not members:
+        return ", ".join(systems), ""
+    names = []
+    for f, n in members:
+        if not n or n.startswith("<") or "clinic" in f:
+            continue
+        planet = re.search(r"/system/[^/]+/([^/]+)/\1\.xml$", f)  # e.g. system/pyro/pyro1/pyro1.xml
+        station = "/station/" in f or "landingzone" in f
+        if (planet or station or "/pu_missionlocality/" not in path) and n not in names:
+            names.append(n)
+    if not names:  # no planet or station listed: the first named places
+        names = [n for _f, n in members if n and not n.startswith("<")][:3]
+    return ", ".join(systems), ", ".join(names)
+
+
 def rank_de(ruf: dict, org: str, mscope: str | None, xp) -> str:
     """German rank name of the Ruf table for a threshold on the given ladder ('' when unknown)."""
     if xp is None:
@@ -331,7 +423,28 @@ def ckey(cid: str) -> str:
     return str(cid or "").replace("-", "")[-8:]
 
 
-def build(rd: Reader, en: dict[str, str], ruf: dict) -> tuple[dict, dict, list, list]:
+def mission_rows(rd: Reader, en: dict[str, str], ruf: dict, missions: dict, pidx: dict) -> tuple[list, list, dict]:
+    """Rows of ``mis``, the places they point to and the English texts they use."""
+    mis, places, pl_idx, texts = [], [], {}, {}
+    for (org, sysn, mn, msc, tits), ms in missions.items():
+        pl = [[pidx[p], round(ch or 0, 2)] for p, ch in sorted(ms["pools"].items()) if p in pidx]
+        if pl:
+            where = []
+            for g in ms["where"]:
+                pv = place(rd, en, g)
+                if pv not in pl_idx:
+                    pl_idx[pv] = len(places)
+                    places.append(list(pv))
+                if pl_idx[pv] not in where:
+                    where.append(pl_idx[pv])
+            for k in ms["texts"]:
+                texts[k] = en[k]
+            mis.append([org, sysn, mn, rank_de(ruf, org, msc, mn), ms["en"], msc or "", list(tits), pl,
+                        sorted(ms["ids"]), where, ms["texts"]])
+    return mis, places, texts
+
+
+def build(rd: Reader, en: dict[str, str], ruf: dict) -> tuple[dict, dict, list, list, list, dict]:
     names = org_names(rd, en)
     known = set(names.values())
     cons = Contracts(rd, en).all()
@@ -351,9 +464,11 @@ def build(rd: Reader, en: dict[str, str], ruf: dict) -> tuple[dict, dict, list, 
         tits = sorted({norm_title(t) for t in e["titles"]} - {""})
         for org in onames or [""]:
             mk = (org, sysn, e["min"], e["minscope"], tuple(tits))
-            ms = missions.setdefault(mk, {"en": e["minname"] or "", "pools": {}, "ids": []})
+            ms = missions.setdefault(mk, {"en": e["minname"] or "", "pools": {}, "ids": [], "where": [], "texts": []})
             if ckey(cid) not in ms["ids"]:
                 ms["ids"].append(ckey(cid))
+            for x, y in (("where", e["where"]), ("texts", e["texts"])):
+                ms[x].extend(v for v in y if v not in ms[x])
             for chance, pref in e["pools"]:
                 pn = rd.fname(pref) or ""
                 if pn not in pools:
@@ -375,15 +490,11 @@ def build(rd: Reader, en: dict[str, str], ruf: dict) -> tuple[dict, dict, list, 
         v.sort(key=lambda x: (x[0], x[2] if x[2] is not None else -1, x[1]))
     pnames = sorted(p for p in pools if pools[p])
     pidx = {p: i for i, p in enumerate(pnames)}
-    mis = []
-    for (org, sysn, mn, msc, tits), ms in missions.items():
-        pl = [[pidx[p], round(ch or 0, 2)] for p, ch in sorted(ms["pools"].items()) if p in pidx]
-        if pl:
-            mis.append([org, sysn, mn, rank_de(ruf, org, msc, mn), ms["en"], msc or "", list(tits), pl,
-                        sorted(ms["ids"])])
+    mis, places, texts = mission_rows(rd, en, ruf, missions, pidx)
     mis.sort(key=lambda x: (x[0] == "", x[0], x[1], x[2] if x[2] is not None else -1, x[6]))
-    stats.update(pools=len(pools), gegenstaende=len(src), missionen=len(mis))
-    return src, stats, mis, [[p, pools[p]] for p in pnames]
+    stats.update(pools=len(pools), gegenstaende=len(src), missionen=len(mis),
+                 mit_text=sum(1 for m in mis if m[10]), mit_ort=sum(1 for m in mis if m[9]), texte=len(texts))
+    return src, stats, mis, [[p, pools[p]] for p in pnames], places, dict(sorted(texts.items()))
 
 
 def main(argv: list[str]) -> int:
@@ -400,6 +511,8 @@ def main(argv: list[str]) -> int:
     if a.ordner:
         dcb_bytes = (a.ordner / "Game2.dcb").read_bytes()
         en_t = (a.ordner / "global_en.ini").read_text(encoding="utf-8-sig", errors="replace")
+        if re.fullmatch(r"\d+\.\d+\.\d+", a.ordner.name):  # extract folder named after the patch
+            build_info = f"LIVE {a.ordner.name}"
     elif a.p4k:
         import p4k
         got = p4k.get(a.p4k, ["Data\\Game2.dcb", "Data\\Localization\\english\\global.ini"])
@@ -418,14 +531,15 @@ def main(argv: list[str]) -> int:
     if not ruf:
         print(f"Hinweis: {a.ruf} fehlt – Rangnamen nur englisch, keine Leiter je Organisation.")
     rd = Reader(dcbmod.DCB(dcb_bytes))
-    src, st, mis, pls = build(rd, ini(en_t), ruf)
+    src, st, mis, pls, orte, texte = build(rd, ini(en_t), ruf)
     out = {"stand": date.today().isoformat(),
            "quelle": "Spieldaten" + (f" {build_info}" if build_info else "") +
-                     " (Auftragsgeneratoren, Bauplan-Pools, Game2.dcb; Titel aus global.ini)",
-           "main": ruf.get("scopes", {}), "src": src, "mis": mis, "pools": pls}
+                     " (Auftragsgeneratoren, Bauplan-Pools, Game2.dcb; Titel und Missionstexte aus global.ini)",
+           "main": ruf.get("scopes", {}), "src": src, "mis": mis, "pools": pls, "orte": orte, "texte": texte}
     a.aus.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Geschrieben: {a.aus.name} – {st['gegenstaende']} Gegenstände aus {st['auftraege']} Aufträgen "
-          f"und {st['pools']} Pools, {st['missionen']} Missionen.")
+          f"und {st['pools']} Pools, {st['missionen']} Missionen ({st['mit_text']} mit Missionstext, "
+          f"{st['mit_ort']} mit Angebotsort; {st['texte']} Texte).")
     return 0
 
 

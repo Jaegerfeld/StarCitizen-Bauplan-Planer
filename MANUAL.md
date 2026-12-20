@@ -87,6 +87,8 @@ The Blueprint Tracker is a page of its own next to the planner: <https://jaegerf
 1. **Blueprints:** The blueprints are grouped by type (armor, helmets, FPS weapons …), below that by sub-type (for example heavy armor, power plant) and for ship components by grade (A to D, sorted by size within). Open the levels, or search by name, type, sub-type, mission or organisation; a search opens every level. Click a blueprint to see its missions with organisation, system, minimum rank and “1 of n in the pool”.
 2. **Missions:** This view shows, per mission, every blueprint it can give and how many of them you already own. With “most missing blueprints” the missions that help you most come first.
 3. **Filters:** type, organisation, system, “missing only” and “with mission only” (on at the start).
+4. **Mission text and place:** **“📄 Mission text”** on every mission opens its description from the game, in all three views. A mission with several texts shows them as variants one below the other. **“📍 Offered in”** names where the game offers the mission, for example “Hurston (Stanton)” or “the whole Nyx system”. That is what the game data say (a condition of the contract); it is not yet checked in the game. Where the contract itself names no system, the tracker takes it from this place.
+   - The texts are built in as the English originals. On the German page the tracker can show the texts of a translation: from the language file you chose in the reputation tab, or choose it in the text window with **“Choose language file”**.
 
 The tracker takes owned blueprints from the planner (tutorial above) and your reputation from the reputation tab. It needs the same browser for that. With a reputation stand the rank shows “✓ unlocked” or “≈ … XP to go”.
 
