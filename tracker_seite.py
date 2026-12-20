@@ -17,6 +17,12 @@
 #                aus dem Game.log über die Auftrags-Kennung (contractDefinitionId
 #                in den Zielmarken, Ergebnis aus <EndMission> CompletionType),
 #                gezählt ab dem Merken; von Hand korrigierbar
+#   Missionstext und Ort (1.22.0, 20.12.2026): „📄 Missionstext“ an jeder Mission
+#   öffnet ein Fenster mit der Beschreibung (englisches Original gepackt in der
+#   Seite; deutsch aus der Sprachdatei des Spielers, gewählt hier oder im
+#   Ruf-Reiter des Handels-Planers, IndexedDB scbt_texts / scha_rep_texts).
+#   „📍 Angebot in“ = Angebotsorte aus den Spieldaten (orte, Feld 9 der Mission);
+#   fehlt das System einer Mission, kommt es von dort (Feld 1 bleibt der Schlüssel).
 #   Daten: data.json des Planers (Baupläne, Arten) und bauplan_quellen.json
 #   (mis, pools). Erworbene Baupläne (scbp_owned) und Ruf (sc_cockpit_ruf,
 #   scha_rep_v1) liest die Seite aus dem Browserspeicher, wie der Planer.
@@ -26,7 +32,9 @@
 """Page of the SC Blueprint Tracker: which mission gives which blueprint."""
 from __future__ import annotations
 
+import base64
 import json
+import zlib
 from pathlib import Path
 
 
@@ -38,14 +46,17 @@ def tracker_data(data: dict, quellen: Path) -> dict:
         quellen: Path of ``bauplan_quellen.json``.
 
     Returns:
-        ``{"B", "P", "M", "qmain", "stand", "classOrder", "generated"}``: blueprints as
+        ``{"B", "P", "M", "L", "TX", "TXS", "qmain", "stand", "classOrder", "generated"}``: blueprints as
         ``[name, class, subclass, granted by default, size, grade]``, pools as lists of blueprint indices,
         missions as in ``mis`` (pool indices into ``P``), the ladder the mobiGlas shows per
-        organisation, and the stand of the game data. Without the file the lists are empty.
+        organisation, and the stand of the game data. ``L`` are the places where the game offers a
+        mission ``[systems, short name, [all places]]`` (index in field 9 of a mission), ``TX`` the English mission texts
+        (field 10 holds their keys) as base64 of a zlib stream, ``TXS`` their source. Without the file
+        the lists are empty.
     """
     bps = data["blueprints"]
     out = {"B": [[b["name"], b["cls"], b["sub"], b.get("def", 0), b.get("sz", ""), b.get("gr", "")] for b in bps],
-           "P": [], "M": [],
+           "P": [], "M": [], "L": [], "TX": "", "TXS": "",
            "qmain": data.get("qmain", {}), "stand": "", "classOrder": data.get("classOrder", []),
            "generated": data.get("generated", "")}
     if not quellen.exists():
@@ -55,6 +66,13 @@ def tracker_data(data: dict, quellen: Path) -> dict:
     out["P"] = [[index[g] for g in gids if g in index] for _name, gids in q.get("pools", [])]
     out["M"] = [m for m in q.get("mis", []) if any(out["P"][pi] for pi, _ch in m[7])]
     out["stand"] = q.get("stand", "")
+    out["L"] = q.get("orte", [])
+    used = {k for m in out["M"] for k in (m[10] if len(m) > 10 else [])}
+    texts = {k: v for k, v in q.get("texte", {}).items() if k in used}
+    if texts:
+        raw = json.dumps(texts, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        out["TX"] = base64.b64encode(zlib.compress(raw, 9)).decode("ascii")
+        out["TXS"] = q.get("quelle", "").split(" (")[0].replace("Spieldaten", "").strip()
     return out
 
 
@@ -197,6 +215,15 @@ TEMPLATE = r"""<!DOCTYPE html>
   .wchip.own{border-color:var(--ok);color:var(--ok)}
   .wchip button{border:none;background:none;color:var(--muted);font-size:15px;cursor:pointer;min-width:28px;min-height:28px;border-radius:14px}
   .wchip button:hover{color:var(--bad)}
+  .where{font-size:13px;margin:3px 0 0;color:var(--ink)}
+  .tdlg{width:min(720px,94vw);max-height:88vh;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+  .tdlg::backdrop{background:rgba(0,0,0,.55)}
+  .tdlg .thead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+  .tdlg h2{font-family:var(--disp);font-size:18px;margin:4px 0 0}
+  .tdlg .ttexts{max-height:58vh;overflow:auto;margin:10px 0 0}
+  .tdlg .ttext{white-space:pre-wrap;font-size:15px;line-height:1.45;margin:0}
+  .tdlg .ttext+.tvar{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
+  .tdlg .tvar{font-family:var(--disp);font-size:12.5px;color:var(--muted);margin:0 0 4px}
   .lrow{border-top:1px solid var(--line);padding:10px 4px}
   .lrow .top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
   .lrow .for{font-size:13.5px;margin:4px 0 0}
@@ -217,6 +244,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     .filters{padding:10px}
     .filters input[type=search]{flex:1 1 100%}
     .btn,.act,details.grp>summary,details.row>summary,.chk,.views button,.lrow input.note{min-height:44px}
+    .tdlg{padding:12px}
     .body{padding:8px}
     .rbody{padding-left:8px}
   }
@@ -271,6 +299,13 @@ TEMPLATE = r"""<!DOCTYPE html>
 
 <input type="file" id="fileLogs" webkitdirectory hidden>
 <div class="toast" id="toast" role="status"></div>
+<dialog class="tdlg" id="txtDlg" aria-labelledby="txtH">
+  <div class="thead"><h2 id="txtH"></h2><button type="button" class="act" id="txtClose" data-i18n="txtClose"></button></div>
+  <p class="where" id="txtWhere"></p>
+  <div class="ttexts" id="txtBody" aria-live="polite"></div>
+  <p class="hint" id="txtNote"></p>
+</dialog>
+<input type="file" id="fileIni" accept=".ini" hidden>
 <script>
 const RAW = /*__DATA__*/{};
 // English display names of the German category labels (filled in by the build script).
@@ -312,7 +347,16 @@ const I18N={
     logHint:'Der Ordner gilt auch für den Bauplan-Planer, die Sitzungen und den Ruf. Erworbene Baupläne („Bauplan erhalten“) liest der Tracker aus denselben Logs und übernimmt dazu die Haken aus dem Bauplan-Planer.',
     logNew:n=>n?`${n} ${n===1?'neuer Auftrag':'neue Aufträge'} mit Bauplan im Log`:'Nichts Neues im Log',
     ownFrom:(d,n)=>`Erworbene Baupläne: aus dem Bauplan-Planer${d?` (Logs dort zuletzt gelesen ${d})`:''}${n?` und ${nf(n)} aus den Logs hier`:''}.`,
-    added:n=>`${n}: gemerkt`,removed:n=>`${n}: entfernt`},
+    added:n=>`${n}: gemerkt`,removed:n=>`${n}: entfernt`,
+    txtBtn:'📄 Missionstext',txtClose:'✕ Schließen',txtRead:'Lese Missionstext …',txtNone:'Zu dieser Mission gibt es in den Spieldaten keinen Text.',
+    txtFail:'Der Missionstext ließ sich in diesem Browser nicht entpacken.',txtVar:(i,n)=>`Variante ${i} von ${n}`,
+    offerIn:'Angebot in',around:'und Umgebung',wholeSys:s=>`ganzes System ${s}`,placeMore:n=>`+${n} ${n===1?'weiterer Ort':'weitere Orte'}`,
+    txtSrc:s=>`Englischer Originaltext aus den Spieldaten${s?` (${s})`:''} · © Cloud Imperium Games`,
+    txtEnDe:'Für deutsche Texte wähl die Sprachdatei deiner Übersetzung (LIVE\\data\\Localization\\<Sprache>\\global.ini):',
+    txtRuf:'Deutscher Text aus der Sprachdatei, die du im Ruf-Reiter gewählt hast.',txtOwn:'Deutscher Text aus deiner gewählten Sprachdatei.',
+    txtMixed:'Fehlende Texte im englischen Original.',txtPick:'Sprachdatei wählen',txtPickAgain:'Sprachdatei neu wählen',
+    txtNoIni:f=>`„${f}“ enthält keine Missionstexte. Gesucht ist LIVE\\data\\Localization\\<Sprache>\\global.ini.`,
+    txtSaved:n=>`${nf(n)} Missionstexte gespeichert.`,txtBad:'Die Datei ließ sich nicht lesen.',noTexts:'kein Missionstext'},
   en:{searchPh:'Search … (blueprint, mission, organisation)',allArt:'all types',allOrg:'all organisations',allSys:'all systems',
     msClear:'Clear selection (all)',ownAll:'owned and missing',ownNo:'missing only',ownYes:'owned only',onlyMis:'with mission only',
     sortMiss:'most missing blueprints',sortOrg:'by organisation',sysNone:'system open',
@@ -345,7 +389,14 @@ const I18N={
     logHint:'The folder is the same for the Blueprint Planner, the sessions and the reputation. Owned blueprints (“Received Blueprint”) the tracker reads from the same logs, and it takes over the ticks of the Blueprint Planner as well.',
     logNew:n=>n?`${n} new ${n===1?'contract':'contracts'} with a blueprint in the log`:'Nothing new in the log',
     ownFrom:(d,n)=>`Owned blueprints: from the Blueprint Planner${d?` (logs read there ${d})`:''}${n?` and ${nf(n)} from the logs here`:''}.`,
-    added:n=>`${n}: kept`,removed:n=>`${n}: removed`}
+    added:n=>`${n}: kept`,removed:n=>`${n}: removed`,
+    txtBtn:'📄 Mission text',txtClose:'✕ Close',txtRead:'Reading mission text …',txtNone:'The game data has no text for this mission.',
+    txtFail:'The mission text could not be unpacked in this browser.',txtVar:(i,n)=>`Variant ${i} of ${n}`,
+    offerIn:'Offered in',around:'and surroundings',wholeSys:s=>`the whole ${s} system`,placeMore:n=>`+${n} more ${n===1?'place':'places'}`,
+    txtSrc:s=>`Original text from the game data${s?` (${s})`:''} · © Cloud Imperium Games`,
+    txtEnDe:'',txtRuf:'',txtOwn:'',txtMixed:'',txtPick:'Choose language file',txtPickAgain:'Choose language file again',
+    txtNoIni:f=>`“${f}” holds no mission texts. Wanted: LIVE\\data\\Localization\\<language>\\global.ini.`,
+    txtSaved:n=>`${nf(n)} mission texts saved.`,txtBad:'The file could not be read.',noTexts:'no mission text'}
 };
 // Storage: language and theme shared with the planner; owned blueprints are the planner's (read only here).
 const LS={lang:'scbp_lang',theme:'scbp_theme',owned:'scbp_owned',ownMeta:'scbp_ownmeta',view:'scbt_view',onlyMis:'scbt_onlymis',
@@ -361,8 +412,9 @@ const catL=c=>LANG==='en'?(CAT_EN[c]||c):c;
 
 /* ---------- data ---------- */
 // B: [name, class, subclass, default]; P: pools as blueprint indices; M: missions
-// [org, system, min XP, rank de, rank en, ladder, [titles], [[pool, chance]], [contract keys]].
-const B=RAW.B||[], P=RAW.P||[], M=RAW.M||[], QMAIN=RAW.qmain||{}, ORDER=RAW.classOrder||[];
+// [org, system, min XP, rank de, rank en, ladder, [titles], [[pool, chance]], [contract keys], [places], [text keys]].
+// L: places where the game offers a mission [systems, short name, [all places]] (empty name = the whole system).
+const B=RAW.B||[], P=RAW.P||[], M=RAW.M||[], L=RAW.L||[], QMAIN=RAW.qmain||{}, ORDER=RAW.classOrder||[];
 const MBP=M.map(m=>{const s=new Set(); for(const [pi] of m[7]) for(const bi of (P[pi]||[])) s.add(bi); return [...s];});
 const BPM=B.map(()=>[]); MBP.forEach((l,mi)=>l.forEach(bi=>BPM[bi].push(mi)));
 // Pool size and chance of a mission for one blueprint (smallest pool holding it).
@@ -504,7 +556,17 @@ const title=s=>String(s).replace(/\[([^\]]+)\]/g,(_,k)=>t('ph')[k]||t('phOther')
 const titles=m=>m[6].length?m[6].map(title):[];
 const titleLine=m=>m[6].length?esc(titles(m).join(' / ')):`<span class="gap">${t('noTitle')}</span>`;
 const orgName=m=>m[0]?esc(m[0]):`<span class="gap">${t('qNoOrg')}</span>`;
-const sysName=m=>m[1]?esc(m[1]):`<span class="gap">${t('sysNone')}</span>`;
+// System of a mission: from its contract names, else from the places that offer it (field 1 stays the key).
+const sysOf=m=>m[1]?[m[1]]:[...new Set((m[9]||[]).flatMap(li=>String((L[li]||[''])[0]).split(', ').filter(Boolean)))];
+const sysName=m=>{const s=sysOf(m); return s.length?esc(s.join(' / ')):`<span class="gap">${t('sysNone')}</span>`;};
+// Where the game offers a mission (prerequisite of the contract in the game data).
+// Short: the planets of an area ("and surroundings" when it holds more); full: every place the game data list.
+function places(m){return (m[9]||[]).map(li=>{const [s,n,all]=L[li]||['','',[]];
+  return n?`${n}${(all||[]).length>n.split(', ').length?' '+t('around'):''} (${s})`:t('wholeSys')(s);});}
+function placesFull(m){return (m[9]||[]).map(li=>{const [s,n,all]=L[li]||['','',[]]; return n?`${s}: ${(all&&all.length?all:[n]).join(', ')}`:t('wholeSys')(s);});}
+function whereLine(m){const p=places(m); if(!p.length) return '';
+  return `<div class="where">📍 ${t('offerIn')}: ${esc(p.slice(0,3).join(' · '))}${p.length>3?' '+esc(t('placeMore')(p.length-3)):''}</div>`;}
+const textBtn=mi=>(M[mi][10]||[]).length?`<button type="button" class="act" data-act="text" data-mi="${mi}">${t('txtBtn')}</button>`:'';
 // Rank names are proper names of the game: the English original (German only when the game data have none).
 const rankText=m=>m[2]==null?t('qNoMin'):`${t('qFrom')} ${esc(m[4]||m[3]||String(m[2]))}`;
 const lower=s=>String(s||'').toLowerCase();
@@ -543,12 +605,12 @@ function buildFilters(){
   msSet('fArt',ORDER.filter(c=>B.some(b=>b[1]===c)).map(c=>({v:c,label:catL(c)})));
   const orgs=[...new Set(M.map(m=>m[0]))].sort((a,b)=>(a==='')-(b==='')||a.localeCompare(b));
   msSet('fOrg',orgs.map(o=>({v:o,label:o||t('qNoOrg')})));
-  const syss=[...new Set(M.map(m=>m[1]))].sort((a,b)=>(a==='')-(b==='')||a.localeCompare(b));
+  const syss=[...new Set(M.flatMap(m=>{const s=sysOf(m); return s.length?s:[''];}))].sort((a,b)=>(a==='')-(b==='')||a.localeCompare(b));
   msSet('fSys',syss.map(s=>({v:s||SYS_NONE,label:s||t('sysNone')})));}
 const sel=id=>MS[id].sel;
 // Does a mission pass the organisation and system filters?
 function misOk(mi){const m=M[mi], o=sel('fOrg'), s=sel('fSys');
-  return (!o.size||o.has(m[0]))&&(!s.size||s.has(m[1]||SYS_NONE));}
+  const ms=sysOf(m); return (!o.size||o.has(m[0]))&&(!s.size||(ms.length?ms.some(x=>s.has(x)):s.has(SYS_NONE)));}
 const ownOk=bi=>fOwned.value==='all'||(fOwned.value==='yes')===owned(bi);
 const artOk=bi=>!sel('fArt').size||sel('fArt').has(B[bi][1]);
 const misFilter=()=>sel('fOrg').size||sel('fSys').size;
@@ -573,7 +635,7 @@ function keepBtn(mi){const on=kept(mi); return `<button type="button" class="act
 function bpBody(bi,ms){const w=wanted(bi);
   const head=`<div class="actrow"><button type="button" class="act" data-act="want" data-bi="${bi}" aria-pressed="${w}" title="${esc(t('wantTip')(BPM[bi].length))}">${t(w?'wanted':'want')}</button></div>`;
   const rows=ms.map(mi=>{const m=M[mi], [n,ch]=poolOf(mi,bi);
-    return `<div class="mline"><b>${orgName(m)}</b> · ${sysName(m)} · ${rankText(m)}${repStatus(m)} · ${t('qPool')(n)}${ch<1?` · ${t('qChance')(Math.round(ch*100))}`:''}${keepBtn(mi)}<ul><li>${titleLine(m)}</li></ul></div>`;});
+    return `<div class="mline"><b>${orgName(m)}</b> · ${sysName(m)} · ${rankText(m)}${repStatus(m)} · ${t('qPool')(n)}${ch<1?` · ${t('qChance')(Math.round(ch*100))}`:''}${keepBtn(mi)}${textBtn(mi)}<ul><li>${titleLine(m)}</li></ul>${whereLine(m)}</div>`;});
   return head+rows.join('')+`<p class="hint">${t('hintPool')}</p>`;}
 function renderBp(){const hits=bpHits(), q=qEl.value.trim();
   $('count').textContent=t('nBp')(hits.length,hits.filter(h=>h[1].length).length);
@@ -609,7 +671,7 @@ function misHits(){const q=lower(qEl.value.trim()), out=[];
     if(!misOk(mi)) continue;
     const bps=MBP[mi].filter(bi=>artOk(bi)&&ownOk(bi)); if(!bps.length) continue;
     const m=M[mi];
-    if(q&&!lower(m[0]).includes(q)&&!m[6].some(x=>lower(title(x)).includes(q))&&!bps.some(bi=>lower(B[bi][0]).includes(q))) continue;
+    if(q&&!lower(m[0]).includes(q)&&!m[6].some(x=>lower(title(x)).includes(q))&&!bps.some(bi=>lower(B[bi][0]).includes(q))&&!places(m).some(x=>lower(x).includes(q))) continue;
     const all=MBP[mi].filter(artOk), got=all.filter(owned).length;
     out.push({mi,bps,all:all.length,got,miss:all.length-got});}
   return out;}
@@ -621,7 +683,7 @@ function misRow(h,withOrg){const m=M[h.mi], key='m'+h.mi, open=OPEN.has(key);
 function misBody(h){const m=M[h.mi];
   const pools=m[7].map(([pi,ch])=>`${t('qPool')(nf((P[pi]||[]).length))}${ch<1?` (${t('qChance')(Math.round(ch*100))})`:''}`);
   const list=[...h.bps].sort((a,b)=>owned(a)-owned(b)||B[a][0].localeCompare(B[b][0]));
-  return `<div class="actrow">${keepBtn(h.mi)}</div><div class="meta">${[...new Set(pools)].join(' · ')} · ${t('jobs')(m[8].length)}</div>`+
+  return `<div class="actrow">${keepBtn(h.mi)}${textBtn(h.mi)}</div>${whereLine(m)}<div class="meta">${[...new Set(pools)].join(' · ')} · ${t('jobs')(m[8].length)}</div>`+
     `<ul class="bplist">${list.map(bi=>`<li${owned(bi)?' class="own"':''}>${owned(bi)?'✓ ':''}${esc(B[bi][0])} <span class="art">${esc(catL(B[bi][1]))}${B[bi][2]?' · '+esc(catL(B[bi][2])):''}${spec(bi)?' · '+esc(spec(bi)):''}</span></li>`).join('')}</ul>`+
     `<p class="hint">${t('hintPool')}</p>`;}
 // Missions of one organisation: by system, then by minimum rank.
@@ -665,11 +727,63 @@ function renderList(){
     const m=M[r.mi], st=r.st.run?`<span class="tag run">${t('stRun')}</span>`:r.st.done?`<span class="tag own">${t('stDone')(r.st.done)}</span>`:`<span class="tag none">${t('stOpen')}</span>`;
     const forLine=r.wish.length?`${t('forW')}: ${r.wish.map(n=>{const o=BIDX[n]!=null&&owned(BIDX[n]); return `<span${o?' class="own"':''}>${o?'✓':'★'} ${esc(n)}</span>`;}).join(', ')}`:t('givesN')(MBP[r.mi].length,r.lack);
     return `<div class="lrow"><div class="top"><span class="nm">${titleLine(m)}</span>${st}<span class="meta">${orgName(m)} · ${sysName(m)} · ${rankText(m)}${repStatus(m)}</span></div>`+
-      `<div class="for">${forLine}</div>${r.wish.length&&!r.left.length?`<p class="hint">${t('allWish')}</p>`:''}`+
-      `<div class="actrow"><button type="button" class="act" data-act="plus" data-k="${ek}">${t('plus1')}</button><button type="button" class="act" data-act="reset" data-k="${ek}">${t('resetM')}</button>`+
+      `<div class="for">${forLine}</div>${whereLine(m)}${r.wish.length&&!r.left.length?`<p class="hint">${t('allWish')}</p>`:''}`+
+      `<div class="actrow"><button type="button" class="act" data-act="plus" data-k="${ek}">${t('plus1')}</button><button type="button" class="act" data-act="reset" data-k="${ek}">${t('resetM')}</button>${textBtn(r.mi)}`+
       `<input class="note" type="text" data-note="${ek}" value="${esc(r.e.note||'')}" placeholder="${esc(t('notePh'))}" aria-label="${esc(t('notePh'))}" maxlength="200">`+
       `<span class="spacer"></span><button type="button" class="act quiet" data-act="drop" data-k="${ek}">${t('remove')}</button></div></div>`;}).join('');
   body.innerHTML=html;}
+
+/* ---------- mission texts ---------- */
+/* The English originals of the game data are packed into the page (deflate, base64) and unpacked on first use.
+   German page: a translation's text where the player chose its language file, here or in the reputation tab
+   (same keys, IndexedDB scha_rep_texts); missing ones in the English original, with a note. */
+let ENMAP=null, TXMI=null, TXOWN;
+async function enTexts(){if(ENMAP) return ENMAP; if(!RAW.TX) return ENMAP={};
+  const b=Uint8Array.from(atob(RAW.TX),c=>c.charCodeAt(0));
+  return ENMAP=JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).text());}
+function idb(name){return new Promise(res=>{let r; try{r=indexedDB.open(name,1);}catch(e){return res(null);}
+  r.onupgradeneeded=()=>r.result.createObjectStore('t'); r.onsuccess=()=>res(r.result); r.onerror=()=>res(null);});}
+async function idbGet(name){const db=await idb(name); if(!db) return null;
+  return new Promise(res=>{try{const q=db.transaction('t').objectStore('t').get('map'); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null);}catch(e){res(null);}});}
+async function idbPut(name,v){const db=await idb(name); if(!db) return;
+  await new Promise(res=>{try{const tx=db.transaction('t','readwrite'); tx.objectStore('t').put(v,'map'); tx.oncomplete=res; tx.onerror=res;}catch(e){res();}});}
+const isEn=l=>/^english/i.test(l||'');
+// Ini value as plain text: "\n" to line breaks, markup removed, the system filled in, other placeholders shortened.
+function iniText(v,m){const s=sysOf(m).join(' / ');
+  return String(v||'').replace(/\\n/g,'\n').replace(/<\/?[A-Za-z][^>]*>/g,'').replace(/~mission\(System\)/gi,s||'[System]')
+    .replace(/~mission\(Contractor\|SignOff\)/gi,'').replace(/~mission\(([^)|]*)(?:\|[^)]*)?\)/g,'[$1]').replace(/\n{3,}/g,'\n\n').trim();}
+async function showText(mi){const m=M[mi], dlg=$('txtDlg'), box=$('txtBody'), note=$('txtNote'); TXMI=mi;
+  $('txtH').textContent=titles(m).join(' / ')||t('noTitle');
+  const p=placesFull(m); $('txtWhere').textContent=[m[0],sysOf(m).join(' / ')].filter(Boolean).join(' · ')+(p.length?` · 📍 ${t('offerIn')}: ${p.join(' · ')}`:'');
+  box.textContent=t('txtRead'); note.textContent=''; if(!dlg.open) dlg.showModal();
+  let en; try{en=await enTexts();}catch(e){box.textContent=t('txtFail'); return;}
+  if(TXOWN===undefined) TXOWN=await idbGet('scbt_texts');
+  const ruf=LANG==='de'?await idbGet('scha_rep_texts'):null;
+  const srcs=LANG==='de'?[['own',TXOWN],['ruf',ruf]].filter(([,v])=>v&&v.map&&!isEn(v.lang)):[];
+  const got=(m[10]||[]).map(k=>{for(const [n,v] of srcs) if(v.map[k]) return {t:v.map[k],src:n}; return en[k]?{t:en[k],src:'en'}:null;}).filter(Boolean);
+  if(TXMI!==mi) return;
+  if(!got.length){box.textContent=t('txtNone'); return;}
+  box.innerHTML=got.map((g,i)=>(got.length>1?`<p class="tvar">${esc(t('txtVar')(i+1,got.length))}</p>`:'')+
+    `<p class="ttext"${g.src==='en'?' lang="en"':''}>${esc(iniText(g.t,m))}</p>`).join('');
+  const usedEn=got.some(g=>g.src==='en'), usedDe=got.find(g=>g.src!=='en'), parts=[];
+  if(usedDe) parts.push(esc(t(usedDe.src==='own'?'txtOwn':'txtRuf'))+(usedEn?' '+esc(t('txtMixed')):''));
+  if(usedEn) parts.push(esc(t('txtSrc')(RAW.TXS||'')));
+  if(LANG==='de'&&usedEn&&!usedDe) parts.push(esc(t('txtEnDe')));
+  if(LANG==='de') parts.push(pickBtn());
+  note.innerHTML=parts.join('<br>');}
+const pickBtn=()=>`<button type="button" class="act" id="txtPick">${esc(t(TXOWN?'txtPickAgain':'txtPick'))}</button>`;
+// A language file the player picked: keep the texts the tracker knows (only their keys).
+async function pickedIni(f){const note=$('txtNote'); if(!f) return; let map={};
+  try{const need=new Set(Object.keys(await enTexts()));
+    for(const line of (await f.text()).split(/\r?\n/)){const i=line.indexOf('='); if(i<0) continue;
+      const k=line.slice(0,i).split(',')[0].replace(/^\uFEFF/,'').toLowerCase(); if(need.has(k)) map[k]=line.slice(i+1);}}
+  catch(e){note.innerHTML=esc(t('txtBad'))+' '+pickBtn(); return;}
+  const n=Object.keys(map).length; if(!n){note.innerHTML=esc(t('txtNoIni')(f.name))+' '+pickBtn(); return;}
+  TXOWN={map,lang:'',t:f.lastModified,saved:new Date().toISOString()}; await idbPut('scbt_texts',TXOWN);
+  toast(t('txtSaved')(n)); if(TXMI!=null) showText(TXMI);}
+$('txtClose').addEventListener('click',()=>$('txtDlg').close());
+$('txtDlg').addEventListener('click',e=>{if(e.target.id==='txtPick') $('fileIni').click();});
+$('fileIni').addEventListener('change',e=>{const f=e.target.files[0]; e.target.value=''; pickedIni(f);});
 
 /* ---------- common ---------- */
 function empty(){body.innerHTML=`<p class="empty">${t('emptyHit')} <button class="btn" type="button" id="resetBtn">${t('reset')}</button></p>`;}
@@ -704,6 +818,7 @@ body.addEventListener('click',e=>{if(e.target.id==='resetBtn') return resetFilte
     case 'plus': if(en){en.m=(en.m||0)+1; listSave(); render();} break;
     case 'reset': if(en){en.t=now(); en.m=0; listSave(); render();} break;
     case 'drop': if(en){delete LIST.mis[k]; listSave(); toast(t('removed')(k.split('|')[3]||k)); render();} break;
+    case 'text': showText(+a.dataset.mi); break;
     case 'tobp': VIEW='bp'; save(LS.view,VIEW); render(); break;}});
 body.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.note; if(k==null||!LIST.mis[k]) return; LIST.mis[k].note=e.target.value.trim(); listSave();});
 $('logRead').addEventListener('click',logFromDir);

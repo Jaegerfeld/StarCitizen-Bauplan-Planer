@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.0.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.22.0] – 2026-12-20
+
+### Hinzugefügt
+- **Blueprint Tracker: Missionstext und Ort.** An jeder Mission steht jetzt **„📄 Missionstext“**, in den Ansichten Baupläne, Missionen und Merkliste. Der Knopf öffnet die Beschreibung aus dem Spiel in einem Fenster; hat eine Mission mehrere Texte, stehen sie als Varianten untereinander. 540 der 545 Missionen haben einen Text.
+- **„📍 Angebot in“** nennt, wo das Spiel eine Mission anbietet, zum Beispiel „Hurston und Umgebung (Stanton)“, „Levski (Nyx)“ oder „ganzes System Nyx“. Im Textfenster stehen alle Orte, die die Spieldaten dazu nennen (Lagrange-Punkte, Monde, Stationen). Das kommt aus den Spieldaten (Bedingung des Auftrags) und gilt für 343 Missionen; im Spiel ist es noch nicht gegengeprüft. Die Suche findet auch diese Orte.
+- Fehlte bisher das System einer Mission, nimmt der Tracker es jetzt von diesem Ort: 36 der 150 Missionen mit „System offen“ haben jetzt ein System, auch im Filter.
+- Die Texte sind im englischen Original eingebaut (© Cloud Imperium Games). Für deutsche Texte nutzt der Tracker die Sprachdatei einer Übersetzung: die im Ruf-Reiter gewählte oder eine, die du im Textfenster wählst. Fehlende Texte bleiben englisch, mit Hinweis.
+- Gemerkte Missionen bleiben gültig: Die Kennung einer Mission ändert sich nicht.
+
 ## [1.21.0] – 2026-12-20
 
 ### Geändert
